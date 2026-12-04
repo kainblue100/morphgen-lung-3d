@@ -1,0 +1,100 @@
+extraction complete: 12808 conditions
+training on GPU 0
+[transformers] Disabling PyTorch because PyTorch >= 2.6 is required but found 2.4.1+cu124
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+dataset: 12808 patches
+/mnt/storage/bzhang/morphgen/src/morphgen/train_diffusion.py:63: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=scaler_enabled)
+/mnt/storage/bzhang/morphgen/src/morphgen/train_diffusion.py:68: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  ck = torch.load(args.resume, map_location="device")
+Traceback (most recent call last):
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/mnt/storage/bzhang/morphgen/src/morphgen/train_diffusion.py", line 122, in <module>
+    main()
+  File "/mnt/storage/bzhang/morphgen/src/morphgen/train_diffusion.py", line 68, in main
+    ck = torch.load(args.resume, map_location="device")
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 1097, in load
+    return _load(
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 1525, in _load
+    result = unpickler.load()
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 1492, in persistent_load
+    typed_storage = load_tensor(dtype, nbytes, key, _maybe_decode_ascii(location))
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 1466, in load_tensor
+    wrap_storage=restore_location(storage, location),
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 1389, in restore_location
+    return default_restore_location(storage, map_location)
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 417, in default_restore_location
+    raise RuntimeError("don't know how to restore data location of "
+RuntimeError: don't know how to restore data location of torch.storage.UntypedStorage (tagged with device)
+[transformers] Disabling PyTorch because PyTorch >= 2.6 is required but found 2.4.1+cu124
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+/mnt/storage/bzhang/morphgen/src/morphgen/gen_zstack.py:35: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  ck = torch.load(ckpt, map_location=device)
+Traceback (most recent call last):
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/mnt/storage/bzhang/morphgen/src/morphgen/gen_zstack.py", line 77, in <module>
+    main()
+  File "/mnt/storage/bzhang/morphgen/src/morphgen/gen_zstack.py", line 35, in main
+    ck = torch.load(ckpt, map_location=device)
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 1065, in load
+    with _open_file_like(f, 'rb') as opened_file:
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 468, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 449, in __init__
+    super().__init__(open(name, mode))
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/storage/bzhang/morphgen/runs/diffusion_hn/latest.pt'
+/mnt/storage/bzhang/morphgen/scripts/export3d_hi.py:18: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  vol = torch.load(SRC, map_location="cpu")["volume"].numpy().astype(np.float32)  # (Z,3,H,W) [-1,1]
+Traceback (most recent call last):
+  File "/mnt/storage/bzhang/morphgen/scripts/export3d_hi.py", line 18, in <module>
+    vol = torch.load(SRC, map_location="cpu")["volume"].numpy().astype(np.float32)  # (Z,3,H,W) [-1,1]
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 1065, in load
+    with _open_file_like(f, 'rb') as opened_file:
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 468, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 449, in __init__
+    super().__init__(open(name, mode))
+FileNotFoundError: [Errno 2] No such file or directory: 'runs/zstack_hn/volume3d.pt'
+CHAIN_DONE
+chain2 on GPU 0
+[transformers] Disabling PyTorch because PyTorch >= 2.6 is required but found 2.4.1+cu124
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+/mnt/storage/bzhang/morphgen/src/morphgen/validate3d.py:50: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  vol = torch.load(args.volume, map_location="cpu")["volume"]  # (Z,3,H,W)
+Traceback (most recent call last):
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/mnt/storage/bzhang/morphgen/src/morphgen/validate3d.py", line 90, in <module>
+    main()
+  File "/mnt/storage/bzhang/morphgen/src/morphgen/validate3d.py", line 50, in main
+    vol = torch.load(args.volume, map_location="cpu")["volume"]  # (Z,3,H,W)
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 1065, in load
+    with _open_file_like(f, 'rb') as opened_file:
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 468, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 449, in __init__
+    super().__init__(open(name, mode))
+FileNotFoundError: [Errno 2] No such file or directory: 'runs/zstack_hn/volume3d.pt'
+/mnt/storage/bzhang/morphgen/scripts/render3d_hn.py:7: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  vol = torch.load("runs/zstack_hn/volume3d.pt", map_location="cpu")["volume"]  # (Z,3,H,W)
+Traceback (most recent call last):
+  File "/mnt/storage/bzhang/morphgen/scripts/render3d_hn.py", line 7, in <module>
+    vol = torch.load("runs/zstack_hn/volume3d.pt", map_location="cpu")["volume"]  # (Z,3,H,W)
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 1065, in load
+    with _open_file_like(f, 'rb') as opened_file:
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 468, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+  File "/home/bzhang/miniforge3/envs/morphgen/lib/python3.10/site-packages/torch/serialization.py", line 449, in __init__
+    super().__init__(open(name, mode))
+FileNotFoundError: [Errno 2] No such file or directory: 'runs/zstack_hn/volume3d.pt'
