@@ -1,0 +1,61 @@
+# MorphGen base configuration
+project_root: /mnt/storage/bzhang/morphgen
+
+data:
+  svs_dir: /mnt/storage/bzhang/TCGA/svs
+  patch_dir: /mnt/storage/bzhang/morphgen/data/patches        # 512px @ ~0.5um/px, JPEG
+  cond_dir: /mnt/storage/bzhang/morphgen/data/conditions_hn   # HoverNet PanNuke conditions
+  patch_size: 512            # extraction size in pixels at target mpp
+  target_mpp: 0.5            # ~20x
+  max_patches_per_slide: 400
+  tissue_thresh: 0.70        # min tissue fraction inside patch
+  workers: 16
+
+cell:
+  backend: hovernet_ts   # torchscript pannuke hovernet          # hovernet | hcd (hematoxylin color deconvolution fallback)
+  hovernet_repo: /home/bzhang/hover_net
+  hovernet_weights: /mnt/storage/bzhang/morphgen/weights/hovernet_fast_pannuke_type_tf2pytorch.tar
+  density_size: 64           # density map resolution (per patch)
+  n_types: 5                 # pannuke: neoplastic, inflammatory, connective, dead, epithelial
+  gpu_batch: 16
+
+diffusion:
+  image_size: 256
+  in_channels: 3
+  cond_map_channels: 1       # density map concatenated to input
+  base_channels: 96
+  channel_mults: [1, 2, 2, 4]
+  num_res_blocks: 2
+  attention_resolutions: [16]
+  num_train_timesteps: 1000
+  beta_schedule: squaredcos_cap_v2
+  lr: 2.0e-5     # fine-tune lr
+  batch_size: 6
+  grad_accum: 4
+  max_steps: 80000    # resume at 60k, +20k fine-tune on HoverNet conditions
+  save_every: 5000
+  sample_every: 2500
+  ema_decay: 0.9995
+  mixed_precision: bf16
+  out_dir: /mnt/storage/bzhang/morphgen/runs/diffusion_hn
+
+judge:
+  image_size: 256
+  backbone: resnet18
+  lr: 2.0e-4
+  batch_size: 32
+  epochs: 10
+  out_dir: /mnt/storage/bzhang/morphgen/runs/judge
+  pass_threshold: 0.5
+
+zstack:
+  n_slices: 128              # Z depth of the 3D module
+  sdedit_strength: 0.45      # partial noising strength between adjacent slices
+  cond_smooth_sigma: 1.5     # smoothing of density condition passed to next slice
+  cond_jitter: 0.05          # stochastic perturbation of type vector along Z
+  num_inference_steps: 50
+  out_dir: /mnt/storage/bzhang/morphgen/runs/zstack_hn
+
+validate:
+  n_volumes: 4
+  out_dir: /mnt/storage/bzhang/morphgen/runs/validate

@@ -1,0 +1,80 @@
+== regenerate virtual sections (EMA, 60k) ==
+[transformers] Disabling PyTorch because PyTorch >= 2.6 is required but found 2.4.1+cu124
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+/mnt/storage/bzhang/morphgen/src/morphgen/sample.py:50: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  ck = torch.load(ckpt, map_location=device)
+generated 4/256
+generated 8/256
+generated 12/256
+generated 16/256
+generated 20/256
+generated 24/256
+generated 28/256
+generated 32/256
+generated 36/256
+generated 40/256
+generated 44/256
+generated 48/256
+generated 52/256
+generated 56/256
+generated 60/256
+generated 64/256
+generated 68/256
+generated 72/256
+generated 76/256
+generated 80/256
+generated 84/256
+generated 88/256
+generated 92/256
+generated 96/256
+generated 100/256
+generated 104/256
+generated 108/256
+generated 112/256
+generated 116/256
+generated 120/256
+generated 124/256
+generated 128/256
+generated 132/256
+generated 136/256
+generated 140/256
+generated 144/256
+generated 148/256
+generated 152/256
+generated 156/256
+generated 160/256
+generated 164/256
+generated 168/256
+generated 172/256
+generated 176/256
+generated 180/256
+generated 184/256
+generated 188/256
+generated 192/256
+generated 196/256
+generated 200/256
+generated 204/256
+generated 208/256
+generated 212/256
+generated 216/256
+generated 220/256
+generated 224/256
+generated 228/256
+generated 232/256
+generated 236/256
+generated 240/256
+generated 244/256
+generated 248/256
+generated 252/256
+generated 256/256
+SAMPLE_DONE runs/final/virtual_sections/virtual_sections.png
+== retrain judge ==
+[transformers] Disabling PyTorch because PyTorch >= 2.6 is required but found 2.4.1+cu124
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+/mnt/storage/bzhang/morphgen/src/morphgen/train_judge.py:48: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  d = torch.load(pt_path, map_location="cpu")
+e0 it0 loss 1.3976 acc 0.469
+e0 it100 loss 0.6309 acc 0.922
+e0 it200 loss 0.4821 acc 0.969
