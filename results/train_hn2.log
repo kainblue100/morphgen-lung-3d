@@ -161,3 +161,101 @@ step 74900 loss 1.3652
 step 75000 loss 1.4287
 step 75100 loss 1.3888
 step 75200 loss 1.1473
+step 75300 loss 1.1800
+step 75400 loss 1.4231
+step 75500 loss 1.2779
+step 75600 loss 1.4154
+step 75700 loss 1.3086
+step 75800 loss 1.4203
+step 75900 loss 1.3275
+step 76000 loss 1.3726
+step 76100 loss 1.2273
+step 76200 loss 1.3325
+step 76300 loss 1.4562
+step 76400 loss 1.3249
+step 76500 loss 1.3483
+step 76600 loss 1.3647
+step 76700 loss 1.2973
+step 76800 loss 1.2709
+step 76900 loss 1.3562
+step 77000 loss 1.4481
+step 77100 loss 1.3393
+step 77200 loss 1.4345
+step 77300 loss 1.4511
+step 77400 loss 1.4103
+step 77500 loss 1.2952
+step 77600 loss 1.1931
+step 77700 loss 1.3228
+step 77800 loss 1.4436
+step 77900 loss 1.3182
+step 78000 loss 1.2938
+step 78100 loss 1.2892
+step 78200 loss 1.2639
+step 78300 loss 1.1659
+step 78400 loss 1.4386
+step 78500 loss 1.5794
+step 78600 loss 1.3919
+step 78700 loss 1.3149
+step 78800 loss 1.3755
+step 78900 loss 1.4370
+step 79000 loss 1.4272
+step 79100 loss 1.4289
+step 79200 loss 1.4683
+step 79300 loss 1.2362
+step 79400 loss 1.3334
+step 79500 loss 1.3090
+step 79600 loss 1.4330
+step 79700 loss 1.4163
+step 79800 loss 1.4455
+step 79900 loss 1.3934
+TRAIN_DONE
+TRAIN_DONE
+[transformers] Disabling PyTorch because PyTorch >= 2.6 is required but found 2.4.1+cu124
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+/mnt/storage/bzhang/morphgen/src/morphgen/gen_zstack.py:35: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  ck = torch.load(ckpt, map_location=device)
+slice 8/128
+slice 16/128
+slice 24/128
+slice 32/128
+slice 40/128
+slice 48/128
+slice 56/128
+slice 64/128
+slice 72/128
+slice 80/128
+slice 88/128
+slice 96/128
+slice 104/128
+slice 112/128
+slice 120/128
+ZSTACK_DONE /mnt/storage/bzhang/morphgen/runs/zstack_hn/volume3d.pt
+/mnt/storage/bzhang/morphgen/scripts/export3d_hi.py:18: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  vol = torch.load(SRC, map_location="cpu")["volume"].numpy().astype(np.float32)  # (Z,3,H,W) [-1,1]
+volume: (128, 3, 256, 256)
+tiff saved
+nrrd saved
+raw saved EXPORT_HI_DONE
+EXPORT_DONE
+[transformers] Disabling PyTorch because PyTorch >= 2.6 is required but found 2.4.1+cu124
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+/mnt/storage/bzhang/morphgen/src/morphgen/validate3d.py:50: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  vol = torch.load(args.volume, map_location="cpu")["volume"]  # (Z,3,H,W)
+/mnt/storage/bzhang/morphgen/src/morphgen/validate3d.py:52: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  ck = torch.load(os.path.join(cfg["judge"]["out_dir"], "judge.pt"), map_location=device)
+REAL: mean=0.907 pass_rate=1.000
+XY: mean=0.003 pass_rate=0.000
+XZ: mean=0.060 pass_rate=0.031
+YZ: mean=0.051 pass_rate=0.023
+REJECTED
+VALIDATE_DONE
+/mnt/storage/bzhang/morphgen/scripts/render3d_hn.py:7: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  vol = torch.load("runs/zstack_hn/volume3d.pt", map_location="cpu")["volume"]  # (Z,3,H,W)
+volume (128, 256, 256, 3)
+frame 0
+frame 12
+frame 24
+frame 36
+GIF_DONE
