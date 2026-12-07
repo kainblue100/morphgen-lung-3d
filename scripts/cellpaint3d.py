@@ -56,23 +56,30 @@ for z in range(Z):
     h01 = ndi.gaussian_filter(h01, 1.2)
     od = hed[..., 0] + hed[..., 1]
     tissue = (od > np.percentile(od, 30)).astype(np.float32)
-    dens256 = np.maximum(h01, 0.07 * tissue)   # stromal floor
-    target = int(dens256.sum() / 40.0)
+    dens256 = np.maximum(h01, 0.045 * tissue)   # stromal floor
+    target = int(dens256.sum() / 70.0)
     if target <= 0:
         continue
     prob = dens256 ** 1.3
     prob /= prob.sum() + 1e-9
-    idx = rng.choice(prob.size, size=target * 2, replace=True, p=prob.ravel())
+    idx = rng.choice(prob.size, size=target * 3, replace=True, p=prob.ravel())
     ys, xs = np.divmod(idx, W)
-    per_px = {}
+    occ = {}
+    G = 14.0    # occupancy grid, px at SS2
+
+    def far_enough(sx, sy, r):
+        cx0, cy0 = int(sx // G), int(sy // G)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for (px, py, pr) in occ.get((cx0 + dx, cy0 + dy), ()):  # noqa
+                    if (px - sx) ** 2 + (py - sy) ** 2 < ((pr + r) * 0.55) ** 2:
+                        return False
+        return True
+
     born = 0
     for gy, gx in zip(ys, xs):
         if born >= target:
             break
-        k = (int(gy), int(gx))
-        per_px[k] = per_px.get(k, 0) + 1
-        if per_px[k] > 2:
-            continue
         dense_here = h01[gy, gx] > 0.10
         my, mx = int(gy - OFF), int(gx - OFF)
         t = int(tp_map[z, my, mx]) if (0 <= my < GH and 0 <= mx < GH) else 0
@@ -84,10 +91,13 @@ for z in range(Z):
         sy = (gy + rng.normal(0, 0.5)) * SS
         if not (4 < sx < W * SS - 4 and 4 < sy < H * SS - 4):
             continue
+        if not far_enough(sx, sy, r):
+            continue
         bc = np.array(st["col"], np.float32)
         col = tuple(np.clip(bc + rng.normal(0, 10, 3), 20, 200).astype(int).tolist())
         cells.append((sx, sy, z, int(rng.integers(st["life"][0], st["life"][1] + 1)),
                       t, r, rng.uniform(*st["ar"]), rng.uniform(0, np.pi), col))
+        occ.setdefault((int(sx // G), int(sy // G)), []).append((sx, sy, r))
         born += 1
     if z % 32 == 0 or z == Z - 1:
         print(f"sample z {z}/{Z} cells {len(cells)} {time.time()-t0:.0f}s", flush=True)
