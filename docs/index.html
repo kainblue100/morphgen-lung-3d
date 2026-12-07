@@ -38,8 +38,8 @@
   </div>
   <button id="loadvol">加载 H&E 组织体渲染（约 21 MB）</button>
   <div id="volprog"></div>
-  <label>胞质晕影 <span id="cyv">0.03</span></label>
-  <input id="cy" type="range" min="0" max="0.3" step="0.01" value="0.03">
+  <label>胞质不透明度 <span id="cyv">0.38</span></label>
+  <input id="cy" type="range" min="0" max="0.8" step="0.02" value="0.38">
   <label>Z 剖切 <span id="cutv">关闭</span></label>
   <input id="cut" type="range" min="0" max="1" step="0.01" value="1">
   <label><input id="rot" type="checkbox" checked> 自动旋转</label>
@@ -178,9 +178,12 @@ document.getElementById('loadvol').onclick = () => loadVolume().catch(e => {
 // ── 细胞实例层 ──
 const cellGroup = new THREE.Group();
 root.add(cellGroup);
-const CYT_OPACITY = [0.05, 0.05, 0.05, 0.04, 0.05];
+const CYT_OPACITY = [0.40, 0.38, 0.34, 0.30, 0.32];
 try {
   const cm = await (await fetch('./data/cells3d.json')).json();
+  // 参考肿瘤血管生成医学动画的配色：肿瘤紫、血管红、间质米色
+  cm.colors    = [[0.49, 0.13, 0.78], [0.15, 0.39, 0.92], [0.13, 0.64, 0.29], [0.78, 0.65, 0.47], [0.61, 0.61, 0.63]];
+  cm.colorsCss = ['#7e22ce', '#2563eb', '#16a34a', '#c7a678', '#9c9ca1'];
   const cbuf = new Float32Array(await (await fetch('./data/cells3d.bin')).arrayBuffer());
   const N = cm.n, ST = 6;
   const byType = cm.types.map(() => []);
@@ -199,10 +202,11 @@ try {
     if (!idx.length) return;
     const col = new THREE.Color(...cm.colors[ti]);
     const nuc = new THREE.InstancedMesh(nucGeo, new THREE.MeshStandardMaterial({
-      color: col, roughness: 0.5, metalness: 0.08 }), idx.length);
-    const cyt = new THREE.InstancedMesh(cytGeo, new THREE.MeshStandardMaterial({
-      color: col.clone().lerp(new THREE.Color(1, 1, 1), 0.4),
-      transparent: true, opacity: CYT_OPACITY[ti] ?? 0.05, roughness: 0.95, depthWrite: false }), idx.length);
+      color: col.clone().multiplyScalar(0.55), roughness: 0.35, metalness: 0.05 }), idx.length);
+    const cyt = new THREE.InstancedMesh(cytGeo, new THREE.MeshPhysicalMaterial({
+      color: col.clone().lerp(new THREE.Color(1, 1, 1), 0.25),
+      transparent: true, opacity: CYT_OPACITY[ti] ?? 0.38, roughness: 0.18,
+      clearcoat: 0.7, clearcoatRoughness: 0.35, depthWrite: false }), idx.length);
     const rec = { nuc, cyt, pos: new Float32Array(idx.length * 3),
                   r: new Float32Array(idx.length), R: new Float32Array(idx.length) };
     idx.forEach((ci, k) => {

@@ -86,7 +86,7 @@ children = [[] for _ in range(len(nodes))]
 for i, p in enumerate(parent):
     if p >= 0:
         children[p].append(i)
-rad = np.full(len(nodes), 1.7, np.float32)
+rad = np.full(len(nodes), 2.2, np.float32)
 order = np.argsort([len(np.where(np.array(parent) == i)[0]) for i in range(len(nodes))])
 # simple post-order: repeatedly process nodes whose children all done
 done = np.zeros(len(nodes), bool)
@@ -97,7 +97,7 @@ while stack:
         continue
     if all(done[c] for c in children[i]):
         if children[i]:
-            rad[i] = min(9.0, float(np.sum(rad[children[i]] ** 3) ** (1 / 3)))
+            rad[i] = min(12.0, float(np.sum(rad[children[i]] ** 3) ** (1 / 3)))
         done[i] = True
         if parent[i] >= 0:
             stack.append(parent[i])
