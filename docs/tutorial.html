@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MorphGen 3D 方法教程</title>
+<style>
+  body { max-width: 860px; margin: 0 auto; padding: 32px 20px 80px; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; color: #24292f; line-height: 1.75; background: #fafaf9; }
+  h1 { font-size: 1.75rem; border-bottom: 2px solid #2563eb; padding-bottom: 10px; }
+  h2 { font-size: 1.3rem; margin-top: 2.2em; border-left: 4px solid #2563eb; padding-left: 10px; }
+  blockquote { margin: 1em 0; padding: 10px 16px; background: #eef2ff; border-left: 4px solid #2563eb; border-radius: 0 8px 8px 0; }
+  code, pre { font-family: ui-monospace, Consolas, monospace; background: #f0efed; border-radius: 5px; }
+  code { padding: 1px 5px; font-size: 0.92em; }
+  pre { padding: 14px; overflow-x: auto; line-height: 1.5; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1em 0; width: 100%; font-size: 0.95em; }
+  th, td { border: 1px solid #d6d3d0; padding: 7px 12px; text-align: left; }
+  th { background: #f0efed; }
+  img { max-width: 100%; border-radius: 8px; box-shadow: 0 1px 6px rgba(0,0,0,.12); }
+  a { color: #2563eb; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .topnav { font-size: 0.9em; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+<div class="topnav"><a href="index.html">▶ 3D 查看器</a> · <a href="https://github.com/kainblue100/morphgen-lung-3d">GitHub 仓库</a></div>
+<h1>MorphGen 3D：从学习到的模式到细胞级虚拟肺癌组织</h1>
+<blockquote>
+<p>本教程完整介绍 MorphGen 3D 管线的每一步：如何以<strong>学习到的模式</strong>（而非真实切片）为种子，
+生成一个 128 层、256×256 µm、含 27,895 个五类细胞、带血管与腺体结构的虚拟肺癌组织模块。</p>
+<p><a href="index.html">▶ 打开 3D 结果查看器</a></p>
+</blockquote>
+<hr />
+<h2>0. 总体思路</h2>
+<p>传统数字病理 3D 重建依赖真实连续切片（如 Wirtz 实验室的 CODA），采集成本高、周期长。
+MorphGen 的问题是：<strong>能否用生成模型&quot;凭空&quot;造出一个细胞级、统计上可信的 3D 组织模块？</strong></p>
+<pre><code>PanNuke 真实切片 ──HoverNet──▶ 细胞类型条件（12,808 条）
+                                    │
+                                    ▼
+                    3D 扩散模型（80k 步条件微调）
+                                    │
+                                    ▼
+              128 层 z-stack 组织体（256×256 px / 层）
+                                    │
+            ┌───────────────────────┼────────────────────────┐
+            ▼                       ▼                        ▼
+     细胞化管线               腺腔分割                   程序化血管树
+  (细胞图→绘制→立体化)      (3D连通域→marching cubes)   (空间殖民+Murray定律)
+            │                       │                        │
+            └───────────────────────┼────────────────────────┘
+                                    ▼
+                     three.js 交互式 3D 查看器（本站点）
+</code></pre>
+<hr />
+<h2>1. 条件提取：PanNuke + HoverNet</h2>
+<ul>
+<li><strong>PanNuke</strong>（Gamper et al.）是一个泛癌种细胞核分割数据集，含 19 种组织、
+5 类细胞核标注（肿瘤、上皮、炎症、结缔组织、坏死）。</li>
+<li>我们用 TorchScript 版 <strong>HoverNet</strong>（Graham et al.）对切片做推理，
+从 <code>np_map</code>（核概率）与 <code>tp_map</code>（类型图）中提取了 <strong>12,808 条细胞类型条件</strong>，
+作为扩散模型的条件输入。</li>
+</ul>
+<h2>2. 3D 扩散模型与 80k 步微调</h2>
+<ul>
+<li>种子不是任何一张真实切片，而是模型从 PanNuke 分布中<strong>学习到的组织模式</strong>。</li>
+<li>基础模型先预训练，再在肺鳞癌/肿瘤相关数据上做 <strong>80,000 步</strong>条件微调
+（训练日志见 <code>results/train_hn2.log</code>）。</li>
+<li>生成参数：层内分辨率 256×256 px（约 1 µm/px），共 128 层，层距约 2 µm。</li>
+</ul>
+<h2>3. z-stack 生成与定量验证</h2>
+<p>生成 128 层连续切片后，用自研 validate3d 模块做定量验证
+（对每层切片与真实分布在四个维度上做判别器打分）：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>含义</th>
+<th>基础模型</th>
+<th>80k 微调后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REAL</td>
+<td>整体真实感（越高越好）</td>
+<td>0.918</td>
+<td>0.907</td>
+</tr>
+<tr>
+<td>XY</td>
+<td>层内保真误差（越低越好）</td>
+<td>0.019</td>
+<td><strong>0.003</strong></td>
+</tr>
+<tr>
+<td>XZ</td>
+<td>层间一致性误差</td>
+<td>0.057</td>
+<td>0.060</td>
+</tr>
+<tr>
+<td>YZ</td>
+<td>层间一致性误差</td>
+<td>0.043</td>
+<td>0.051</td>
+</tr>
+</tbody>
+</table>
+<p>微调使层内保真度提升约 <strong>6 倍</strong>，层间一致性基本持平。</p>
+<table>
+<thead>
+<tr>
+<th>XY 切面</th>
+<th>XZ 纵切</th>
+<th>YZ 纵切</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="figures/val_xy.png" alt="xy" /></td>
+<td><img src="figures/val_xz.png" alt="xz" /></td>
+<td><img src="figures/val_yz.png" alt="yz" /></td>
+</tr>
+</tbody>
+</table>
+<p>3D 体旋转预览：</p>
+<p><img src="figures/volume3d_rotation_hi.gif" alt="rotation" /></p>
+<h2>4. 细胞化：从纹理到一个个细胞</h2>
+<p>分三步把&quot;组织纹理&quot;变成&quot;细胞实体&quot;：</p>
+<ol>
+<li><strong>细胞图提取</strong>（<code>cellmaps_zstack.py</code>）：对每层 256×256 切片跑 HoverNet，
+得到核概率图 np_map 与类型图 tp_map。</li>
+<li><strong>程序化细胞绘制</strong>（<code>cellpaint3d.py</code>）：
+<ul>
+<li>密度驱动 = 切片自身的<strong>苏木精光密度</strong>（颜色反卷积），间质区设密度下限 0.06；</li>
+<li>细胞类型 = 局部 HoverNet 类型 argmax + 全局/间质先验；</li>
+<li><strong>飞镖投掷</strong>最小间距约束：两核中心距 &lt; (r_i+r_j)×0.92 即拒绝，
+保证细胞近乎相切但不重叠——既像组织又可分辨；</li>
+<li>细胞核为跨 1–4 层的椭球体（Z 方向连续）。</li>
+</ul>
+</li>
+<li><strong>CellSqueeze3D 立体化</strong>（<code>cellsqueeze3d.py</code>，复现 Kong &amp; Lu 的方法）：
+粒子群优化（PSO，28 粒子 × 80 迭代）调整每个细胞的 z 偏移（±4 层）与胞体半径
+（核质比 1.5–2.5），罚函数 λR=5e4 / λZ=1e4 / λO=1e6，KD-Tree 邻域分块计算。</li>
+</ol>
+<p>最终得到 <strong>27,895 个细胞</strong>：肿瘤 17,945 / 炎症 3,261 / 上皮 2,852 / 结缔组织 2,672 / 坏死 1,165。</p>
+<table>
+<thead>
+<tr>
+<th>z=16</th>
+<th>z=64</th>
+<th>z=112</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="figures/volume3d_cells_qc_z16.png" alt="z16" /></td>
+<td><img src="figures/volume3d_cells_qc_z64.png" alt="z64" /></td>
+<td><img src="figures/volume3d_cells_qc_z112.png" alt="z112" /></td>
+</tr>
+</tbody>
+</table>
+<h2>5. 管道结构：腺腔与血管</h2>
+<ul>
+<li><strong>腺体/气道（数据驱动）</strong>：在 H&amp;E 体数据中提取&quot;亮且低饱和&quot;的白色内腔，
+取不接触体积边界的 3D 连通域（排除玻片背景），共发现 <strong>53 个腺腔</strong>，
+用 marching cubes 重建为光滑表面网格（约 60k 三角面）。</li>
+<li><strong>血管（程序化支架）</strong>：⚠️ 当前体积分辨率不足以分割真实血管网，
+故用<strong>空间殖民算法</strong>程序化生长血管树作为占位支架：
+2 个根节点、4,171 个节点，半径按 <strong>Murray 定律</strong>（r³ = r₁³ + r₂³）从末梢 1.7 px
+渐变到主干 9 px，输出锥形管道网格（63k 面）。
+将来接入 CD31 等血管染色数据后可替换为数据驱动版本。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>腺腔分割 QC</th>
+<th>血管树投影</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="figures/mesh_qc.png" alt="ducts" /></td>
+<td><img src="figures/mesh_tree_qc.png" alt="tree" /></td>
+</tr>
+</tbody>
+</table>
+<h2>6. 可视化</h2>
+<p>查看器（<a href="index.html">打开</a>）基于 three.js：</p>
+<ul>
+<li>H&amp;E 体数据：raymarch 体渲染（伊红→苏木精调色板 + 密度梯度光照），按需加载；</li>
+<li>细胞：双层 InstancedMesh（实心核 + 半透明胞质晕影），五型可开关；</li>
+<li>管道：MeshPhysicalMaterial 实体网格（血管带自发光强调）；</li>
+<li>交互：Z 剖切滑块、胞质透明度、自动旋转。</li>
+</ul>
+<h2>7. 局限与下一步</h2>
+<ol>
+<li><strong>血管为程序化占位</strong>，非真实数据；需 CD31/血管染色或更高分辨率生成。</li>
+<li>层间一致性（XZ/YZ ≈ 0.05–0.06）仍有提升空间，可引入 3D 感知微调。</li>
+<li>体积仅 256×256×256 µm 级；向 cm 级扩展需要分层生成或 out-core 渲染。</li>
+<li>乳腺癌数字孪生姊妹项目（<a href="https://github.com/kainblue100/breast3d-digital-twin">breast3d-digital-twin</a>）
+正在用真实 Xenium/Visium 连续切片（VALIS 配准）走另一条数据驱动路线。</li>
+</ol>
+<h2>参考</h2>
+<ul>
+<li>Gamper et al. <em>PanNuke Dataset</em> · Graham et al. <em>HoverNet</em> (MedIA 2019)</li>
+<li>Kong &amp; Lu. <em>CellSqueeze3D</em> (Adv. Sci., ADVS-13-e18706)</li>
+<li>Kiemen et al. <em>CODA</em> (Nat. Methods 2022) —— Wirtz Lab, Johns Hopkins</li>
+</ul>
+
+</body>
+</html>
