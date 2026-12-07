@@ -1,5 +1,5 @@
 {
- "n": 27895,
+ "n": 31673,
  "types": [
   "tumor",
   "epithelial",
@@ -49,11 +49,11 @@
   "#9333ea"
  ],
  "counts": [
-  17945,
-  2852,
-  3261,
-  2672,
-  1165
+  11081,
+  3923,
+  6734,
+  7506,
+  2429
  ],
  "fields": [
   "x",
@@ -64,5 +64,5 @@
   "type"
  ],
  "method": "CellSqueeze3D-style PSO unsqueeze (Kong&Lu 2026)",
- "z_final_loss": 543827689472.0
+ "z_final_loss": 328448791040.0
 }

@@ -56,8 +56,8 @@ for z in range(Z):
     h01 = ndi.gaussian_filter(h01, 1.2)
     od = hed[..., 0] + hed[..., 1]
     tissue = (od > np.percentile(od, 30)).astype(np.float32)
-    dens256 = np.maximum(h01, 0.045 * tissue)   # stromal floor
-    target = int(dens256.sum() / 70.0)
+    dens256 = np.maximum(h01, 0.06 * tissue)   # stromal floor
+    target = int(dens256.sum() / 38.0)
     if target <= 0:
         continue
     prob = dens256 ** 1.3
@@ -72,7 +72,7 @@ for z in range(Z):
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
                 for (px, py, pr) in occ.get((cx0 + dx, cy0 + dy), ()):  # noqa
-                    if (px - sx) ** 2 + (py - sy) ** 2 < ((pr + r) * 0.55) ** 2:
+                    if (px - sx) ** 2 + (py - sy) ** 2 < ((pr + r) * 0.92) ** 2:
                         return False
         return True
 
