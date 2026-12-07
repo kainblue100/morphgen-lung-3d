@@ -34,6 +34,7 @@ print(f"vol {Z}x{H}x{W} {time.time()-t0:.0f}s", flush=True)
 # ── white corridors: bright, unsaturated ──
 hsv = rgb2hsv(vol)
 sat, val = hsv[..., 1], hsv[..., 2]
+# ── white corridors: bright, unsaturated; interior comps = gland/duct lumens ──
 white = (val > 0.85) & (sat < 0.16)
 white = ndi.binary_opening(white, iterations=1)
 white = ndi.binary_closing(white, structure=np.ones((3, 1, 1)))   # bridge z gaps
@@ -53,17 +54,7 @@ for k in range(1, ncomp + 1):
     if k in border or sizes[k] < 150:
         continue
     comp = lab == k
-    # ring check: a true lumen is enclosed by more-saturated tissue
-    ring = ndi.binary_dilation(comp, iterations=2) & ~comp
-    if ring.sum() < 50 or sat[ring].mean() < sat[comp].mean() + 0.02:
-        continue
-    zz, yy, xx = np.where(comp)
-    dims = np.sort([np.ptp(zz) + 1, np.ptp(yy) + 1, np.ptp(xx) + 1])
-    elong = dims[2] / max(dims[1], 1)
-    if elong > 2.2 and sizes[k] > 800:
-        masks["vessels"] |= comp; nv += 1
-    else:
-        masks["ducts"] |= comp; nd += 1
+    masks["ducts"] |= comp; nd += 1
 print(f"vessel comps {nv} duct comps {nd} {time.time()-t0:.0f}s", flush=True)
 
 # ── marching cubes per class -> viewer coords (x,y xSS; z slice) ──
