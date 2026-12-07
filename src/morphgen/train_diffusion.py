@@ -65,7 +65,7 @@ def main():
 
     start_step = 0
     if args.resume and os.path.exists(args.resume):
-        ck = torch.load(args.resume, map_location="device")
+        ck = torch.load(args.resume, map_location=device)
         model.load_state_dict(ck["model"])
         ema.shadow.load_state_dict(ck["ema"])
         opt.load_state_dict(ck["opt"])

@@ -41,6 +41,7 @@ def main():
     # --- seed from the learned pattern distribution ---
     density, types = sample_conditions(cfg, 1, device, rng)
     slices = []
+    cond_d, cond_t = [density[0, 0].cpu().numpy()], [types[0].cpu().numpy()]
     with torch.no_grad():
         img = model.sample(density, types, num_steps=z["num_inference_steps"])
         img = color_fix(img, mean, std)
@@ -58,6 +59,8 @@ def main():
             t_np = np.clip(t_np, 0, None)
             t_np = t_np / max(t_np.sum(), 1e-6)
             types = torch.from_numpy(t_np)[None].float().to(device)
+            cond_d.append(density[0, 0].cpu().numpy())
+            cond_t.append(types[0].cpu().numpy())
             # SDEdit: partially re-noise previous slice and re-denoise
             img = model.sample(density, types, num_steps=z["num_inference_steps"],
                                start_image=img, start_strength=z["sdedit_strength"])
@@ -68,6 +71,9 @@ def main():
 
     vol = torch.stack(slices)  # (Z, 3, H, W) in [-1,1]
     torch.save({"volume": vol, "cfg": cfg}, os.path.join(out_dir, "volume3d.pt"))
+    import numpy as _np
+    _np.savez_compressed(os.path.join(out_dir, 'conditions.npz'),
+                         density=_np.stack(cond_d), types=_np.stack(cond_t))
     vutils.save_image(vol[:32], os.path.join(out_dir, "zstack_xy.png"),
                       nrow=8, normalize=True, value_range=(-1, 1))
     print("ZSTACK_DONE", os.path.join(out_dir, "volume3d.pt"), flush=True)

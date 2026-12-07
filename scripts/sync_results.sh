@@ -13,8 +13,12 @@ cd $R || exit 1
 mkdir -p results
 if [ "$PROJ" = morphgen ]; then
   for f in runs/zstack_hn/zstack_xy.png runs/zstack_hn/volume3d_rotation_hi.gif \
-           runs/zstack_hn/validate_hn.json runs/zstack_hi/zstack_xy.png \
-           runs/zstack_hi/volume3d_rotation_hi.gif runs/train_hn.log; do
+           runs/zstack_hn/validate_hn.json/report.json \
+           runs/zstack_hn/validate_hn.json/val_xy.png \
+           runs/zstack_hn/validate_hn.json/val_xz.png \
+           runs/zstack_hn/validate_hn.json/val_yz.png \
+           runs/zstack_hi/zstack_xy.png runs/zstack_hi/volume3d_rotation_hi.gif \
+           runs/train_hn.log runs/train_hn2.log; do
     [ -f "$f" ] && cp -u "$f" results/ 2>/dev/null
   done
 else
