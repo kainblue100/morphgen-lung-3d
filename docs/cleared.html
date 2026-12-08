@@ -27,13 +27,15 @@
 <div id="ui">
   <b>透明化肺转移灶 · 荧光体渲染</b><br>
   <span style="font-size:11.5px;color:#888">LeGO-3D 光片显微 · MDA-MB-231 肺转移小鼠</span>
-  <div class="chrow"><input type="checkbox" id="cR" checked><span style="color:#ff5040">■</span> 血管/自发荧光 638nm <input id="gR" type="range" min="0" max="4" step="0.1" value="1.5"></div>
-  <div class="chrow"><input type="checkbox" id="cG" checked><span style="color:#30d158">■</span> 肿瘤灶 488nm（210 个）<input id="gG" type="range" min="0" max="4" step="0.1" value="2.6"></div>
-  <div class="chrow"><input type="checkbox" id="cB" checked><span style="color:#bf5af2">■</span> 肿瘤灶 561nm（49 个）<input id="gB" type="range" min="0" max="4" step="0.1" value="2.6"></div>
-  <div class="chrow"><input type="checkbox" id="mV" checked><span style="color:#ff1a10">▬</span> 血管树 mesh</div>
-  <div class="chrow"><input type="checkbox" id="mL" checked><span style="color:#8a95a5">▭</span> 肺叶表面</div>
-  <label>信号阈值 <span id="thv">0.10</span></label>
-  <input id="th" type="range" min="0" max="0.6" step="0.01" value="0.10">
+  <div class="chrow"><input type="checkbox" id="cR" checked><span style="color:#d0d3da">■</span> 血管铸型 638nm <input id="gR" type="range" min="0" max="4" step="0.1" value="1.2"></div>
+  <div class="chrow"><input type="checkbox" id="cG" checked><span style="color:#9dff1f">■</span> 转移灶 488nm（Venus/tSapphire）<input id="gG" type="range" min="0" max="4" step="0.1" value="3.2"></div>
+  <div class="chrow"><input type="checkbox" id="cB" checked><span style="color:#ff40cc">■</span> 转移灶 561nm（tdTomato）<input id="gB" type="range" min="0" max="4" step="0.1" value="3.2"></div>
+  <div class="chrow"><input type="checkbox" id="mV" checked><span style="color:#c9ccd4">▬</span> 血管树 mesh</div>
+  <div class="chrow"><input type="checkbox" id="mT1" checked><span style="color:#9dff1f">●</span> 转移灶实体 488</div>
+  <div class="chrow"><input type="checkbox" id="mT2" checked><span style="color:#ff40cc">●</span> 转移灶实体 561</div>
+  <div class="chrow"><input type="checkbox" id="mL"><span style="color:#8a95a5">▭</span> 肺叶表面</div>
+  <label>信号阈值 <span id="thv">0.12</span></label>
+  <input id="th" type="range" min="0" max="0.6" step="0.01" value="0.12">
   <label>曝光 <span id="exv">1.6</span></label>
   <input id="ex" type="range" min="0.3" max="4" step="0.1" value="1.6">
   <label>Z 剖切 <span id="cutv">关闭</span></label>
@@ -110,8 +112,8 @@ const edges = new THREE.LineSegments(
 root.add(edges);
 
 const uniforms = {
-  uVol: { value: tex }, uThreshold: { value: 0.10 }, uExposure: { value: 1.6 },
-  uGain: { value: new THREE.Vector3(1.5, 2.6, 2.6) },
+  uVol: { value: tex }, uThreshold: { value: 0.12 }, uExposure: { value: 1.6 },
+  uGain: { value: new THREE.Vector3(1.2, 3.2, 3.2) },
   uOn: { value: new THREE.Vector3(1, 1, 1) },
   uInvModel: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Vector3() },
   uCut: { value: 2.0 },
@@ -132,12 +134,14 @@ const material = new THREE.ShaderMaterial({
       vec3 ro=(uInvModel*vec4(uCamWorld,1.0)).xyz+0.5; vec3 rd=normalize(vLocal-ro);
       vec2 tt=hitBox(ro,rd); float t=max(tt.x,0.0); if(tt.y<=t) discard;
       vec3 p=ro+t*rd; float stepLen=(tt.y-t)/420.0;
-      vec3 cR=vec3(1.0,0.16,0.10), cG=vec3(0.16,1.0,0.35), cB=vec3(0.85,0.35,1.0);
+      // 对齐 LeGO-3D 原文: 血管铸型=灰白, Venus/tSapphire=黄绿, tdTomato=品红
+      vec3 cR=vec3(0.82,0.84,0.88), cG=vec3(0.62,1.0,0.12), cB=vec3(1.0,0.25,0.80);
       vec3 acc=vec3(0.0);
       for(int i=0;i<420;i++){
         if(t>tt.y) break;
         if(p.z<=uCut){
           vec3 s=texture(uVol,p).rgb;
+          s=pow(s,vec3(2.2));   // 压掉组织自发荧光背景, 只留亮结构
           vec3 e=cR*s.r*uGain.x*uOn.x + cG*s.g*uGain.y*uOn.y + cB*s.b*uGain.z*uOn.z;
           float m=max(e.r,max(e.g,e.b));
           float gate=smoothstep(uThreshold,uThreshold+0.10,m);
@@ -176,10 +180,17 @@ async function loadBin(url) {
 const meshLobes = new THREE.Mesh(await loadBin('./data/lego/mesh_lobes.bin.gz'),
   new THREE.MeshStandardMaterial({ color: 0x9db2c8, transparent: true, opacity: 0.10, roughness: 0.25, metalness: 0.05, side: THREE.DoubleSide, depthWrite: false }));
 const meshVessels = new THREE.Mesh(await loadBin('./data/lego/mesh_vessels.bin.gz'),
-  new THREE.MeshStandardMaterial({ color: 0xd42010, emissive: 0x6a0d05, roughness: 0.45, metalness: 0.1 }));
-root.add(meshLobes); root.add(meshVessels);
+  new THREE.MeshStandardMaterial({ color: 0xc9ccd4, emissive: 0x2e3036, roughness: 0.5, metalness: 0.15 }));
+const meshT488 = new THREE.Mesh(await loadBin('./data/lego/mesh_tumor488_phys.bin.gz'),
+  new THREE.MeshStandardMaterial({ color: 0x9dff1f, emissive: 0x3f6e00, roughness: 0.4 }));
+const meshT561 = new THREE.Mesh(await loadBin('./data/lego/mesh_tumor561_phys.bin.gz'),
+  new THREE.MeshStandardMaterial({ color: 0xff40cc, emissive: 0x6e0f55, roughness: 0.4 }));
+root.add(meshLobes); root.add(meshVessels); root.add(meshT488); root.add(meshT561);
+meshLobes.visible = false;   // 论文风格默认不显示肺叶壳, 可在 UI 打开
 document.getElementById('mV').onchange = e => meshVessels.visible = e.target.checked;
 document.getElementById('mL').onchange = e => meshLobes.visible = e.target.checked;
+document.getElementById('mT1').onchange = e => meshT488.visible = e.target.checked;
+document.getElementById('mT2').onchange = e => meshT561.visible = e.target.checked;
 
 const bind = (id, fn) => { const el = document.getElementById(id); el.oninput = () => fn(+el.value, el); };
 bind('th', v => { uniforms.uThreshold.value = v; document.getElementById('thv').textContent = v.toFixed(2); });
