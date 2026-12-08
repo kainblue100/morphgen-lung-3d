@@ -233,7 +233,7 @@ try {
 } catch (e) { window.__errs.push('cells: ' + String(e)); }
 
 // ── 管道结构层（血管 / 腺体·气道）──
-async function loadMeshLayer(name, labelText, opacity) {
+async function loadMeshLayer(name, labelText, opacity, defaultOn = true) {
   const r = await fetch(`./data/${name}3d.json`);
   if (!r.ok) return;
   const mj = await r.json();
@@ -258,17 +258,19 @@ async function loadMeshLayer(name, labelText, opacity) {
     emissive: new THREE.Color(...mj.color).multiplyScalar(0.25),
     roughness: 0.3, clearcoat: 0.6, side: THREE.DoubleSide }));
   mesh.renderOrder = 1;
+  mesh.visible = defaultOn;
   cellGroup.add(mesh);
   const lab = document.createElement('label');
   lab.style.cssText = 'display:block; margin:3px 0 0; font-size:12px';
   const css = `rgb(${mj.color.map(c => Math.round(c * 255)).join(',')})`;
-  lab.innerHTML = `<input type="checkbox" checked> <span style="color:${css}">■</span> ${labelText}（${mj.n_components} 段 · ${(nf / 1000).toFixed(0)}k 面）`;
+  lab.innerHTML = `<input type="checkbox" ${defaultOn ? 'checked' : ''}> <span style="color:${css}">■</span> ${labelText}（${mj.n_components} 段 · ${(nf / 1000).toFixed(0)}k 面）`;
   lab.querySelector('input').onchange = e => { mesh.visible = e.target.checked; };
   document.getElementById('cells-ui').appendChild(lab);
 }
 try {
-  await loadMeshLayer('mesh_vessels', '血管（程序化支架）', 1.0);
-  await loadMeshLayer('mesh_ducts', '腺体/气道（数据驱动）', 0.60);
+  await loadMeshLayer('mesh_vessels_real', '真实血管树（LeGO-3D 光片）', 1.0, true);
+  await loadMeshLayer('mesh_vessels', '血管（程序化支架）', 1.0, false);
+  await loadMeshLayer('mesh_ducts', '腺体/气道（数据驱动）', 0.60, true);
 } catch (e) { window.__errs.push('mesh: ' + String(e)); }
 
 document.getElementById('cy').oninput = e => {
