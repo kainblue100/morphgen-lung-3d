@@ -180,11 +180,12 @@ const cellGroup = new THREE.Group();
 root.add(cellGroup);
 const CYT_OPACITY = [0.40, 0.38, 0.34, 0.30, 0.32];
 try {
-  const cm = await (await fetch('./data/cells3d.json')).json();
+  const cellBase = new URLSearchParams(location.search).has('full') ? 'cells3d' : 'cells3d_lobe';
+  const cm = await (await fetch(`./data/${cellBase}.json`)).json();
   // 参考肿瘤血管生成医学动画的配色：肿瘤紫、血管红、间质米色
   cm.colors    = [[0.49, 0.13, 0.78], [0.15, 0.39, 0.92], [0.13, 0.64, 0.29], [0.78, 0.65, 0.47], [0.61, 0.61, 0.63]];
   cm.colorsCss = ['#7e22ce', '#2563eb', '#16a34a', '#c7a678', '#9c9ca1'];
-  const cbuf = new Float32Array(await (await fetch('./data/cells3d.bin')).arrayBuffer());
+  const cbuf = new Float32Array(await (await fetch(`./data/${cellBase}.bin`)).arrayBuffer());
   const N = cm.n, ST = 6;
   const byType = cm.types.map(() => []);
   for (let i = 0; i < N; i++) {
@@ -192,7 +193,7 @@ try {
     if (t >= 1 && t <= cm.types.length) byType[t - 1].push(i);
   }
   const cui = document.getElementById('cells-ui');
-  cui.innerHTML = `<b>细胞层</b>（<span>${N.toLocaleString()}</span> 个 · CellSqueeze3D 立体化）`;
+  cui.innerHTML = `<b>细胞层</b>（<span>${N.toLocaleString()}</span> 个 · ${cm.clipped_to ? '已裁剪至真实肺叶轮廓' : 'CellSqueeze3D 立体化'}）`;
   const nucGeo = new THREE.SphereGeometry(1, 9, 7);
   const cytGeo = new THREE.SphereGeometry(1, 7, 5);
   const dummy = new THREE.Object3D();
@@ -256,7 +257,8 @@ async function loadMeshLayer(name, labelText, opacity, defaultOn = true) {
   const mesh = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(...mj.color), transparent: opacity < 1, opacity,
     emissive: new THREE.Color(...mj.color).multiplyScalar(0.25),
-    roughness: 0.3, clearcoat: 0.6, side: THREE.DoubleSide }));
+    roughness: 0.3, clearcoat: 0.6, side: THREE.DoubleSide,
+    depthWrite: opacity >= 0.5 }));
   mesh.renderOrder = 1;
   mesh.visible = defaultOn;
   cellGroup.add(mesh);
@@ -268,9 +270,13 @@ async function loadMeshLayer(name, labelText, opacity, defaultOn = true) {
   document.getElementById('cells-ui').appendChild(lab);
 }
 try {
+  await loadMeshLayer('mesh_lobes', '真实肺叶轮廓（LeGO-3D 光片）', 0.10, true);
   await loadMeshLayer('mesh_vessels_real', '真实血管树（LeGO-3D 光片）', 1.0, true);
+  await loadMeshLayer('mesh_capillaries', '毛细血管网（LeGO-3D）', 0.55, true);
+  await loadMeshLayer('mesh_tumor488_', '肿瘤结节·488亚克隆（真实位置）', 0.95, true);
+  await loadMeshLayer('mesh_tumor561_', '肿瘤结节·561亚克隆（真实位置）', 0.95, true);
+  await loadMeshLayer('mesh_ducts', '腺体/气道（数据驱动）', 0.60, false);
   await loadMeshLayer('mesh_vessels', '血管（程序化支架）', 1.0, false);
-  await loadMeshLayer('mesh_ducts', '腺体/气道（数据驱动）', 0.60, true);
 } catch (e) { window.__errs.push('mesh: ' + String(e)); }
 
 document.getElementById('cy').oninput = e => {
