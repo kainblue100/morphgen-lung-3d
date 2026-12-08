@@ -59,6 +59,7 @@
 </script>
 <script type="module">
 import * as THREE from 'three';
+const DV = '?v=3';   // 数据缓存版本号：数据更新后递增以绕过 CDN/浏览器缓存
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c') });
@@ -181,11 +182,11 @@ root.add(cellGroup);
 const CYT_OPACITY = [0.40, 0.38, 0.34, 0.30, 0.32];
 try {
   const cellBase = new URLSearchParams(location.search).has('full') ? 'cells3d' : 'cells3d_lobe';
-  const cm = await (await fetch(`./data/${cellBase}.json`)).json();
+  const cm = await (await fetch(`./data/${cellBase}.json${DV}`)).json();
   // 参考肿瘤血管生成医学动画的配色：肿瘤紫、血管红、间质米色
   cm.colors    = [[0.49, 0.13, 0.78], [0.15, 0.39, 0.92], [0.13, 0.64, 0.29], [0.78, 0.65, 0.47], [0.61, 0.61, 0.63]];
   cm.colorsCss = ['#7e22ce', '#2563eb', '#16a34a', '#c7a678', '#9c9ca1'];
-  const cbuf = new Float32Array(await (await fetch(`./data/${cellBase}.bin`)).arrayBuffer());
+  const cbuf = new Float32Array(await (await fetch(`./data/${cellBase}.bin${DV}`)).arrayBuffer());
   const N = cm.n, ST = 6;
   const byType = cm.types.map(() => []);
   for (let i = 0; i < N; i++) {
@@ -235,11 +236,11 @@ try {
 
 // ── 管道结构层（血管 / 腺体·气道）──
 async function loadMeshLayer(name, labelText, opacity, defaultOn = true) {
-  const r = await fetch(`./data/${name}3d.json`);
+  const r = await fetch(`./data/${name}3d.json${DV}`);
   if (!r.ok) return;
   const mj = await r.json();
   if (!mj.n_faces) return;
-  const mbuf = await (await fetch(`./data/${name}3d.bin`)).arrayBuffer();
+  const mbuf = await (await fetch(`./data/${name}3d.bin${DV}`)).arrayBuffer();
   const nv = mj.n_verts, nf = mj.n_faces;
   const verts = new Float32Array(mbuf, 0, nv * 3);
   const norms = new Float32Array(mbuf, nv * 12, nv * 3);
