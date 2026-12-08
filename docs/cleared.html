@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>透明化肺转移灶 3D — LeGO-3D 光片数据</title>
+<style>
+  body { margin: 0; background: #05050a; color: #ddd; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; overflow: hidden; }
+  #ui { position: fixed; top: 12px; left: 12px; background: rgba(10,10,18,.82); padding: 12px 16px; border-radius: 10px; font-size: 13px; z-index: 10; box-shadow: 0 2px 14px rgba(0,0,0,.5); max-width: 270px; border: 1px solid #222; }
+  #ui label { display: block; margin: 6px 0 2px; }
+  #ui input[type=range] { width: 200px; }
+  #ui a { color: #7db4ff; text-decoration: none; }
+  #hdr { position: fixed; top: 12px; right: 12px; background: rgba(10,10,18,.82); padding: 10px 14px; border-radius: 10px; font-size: 12.5px; z-index: 10; text-align: right; line-height: 1.7; border: 1px solid #222; }
+  #info { position: fixed; bottom: 10px; left: 12px; font-size: 12px; color: #666; }
+  .chrow { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+  .chrow input[type=range] { width: 120px; }
+  #prog { font-size: 11.5px; color: #888; margin-top: 4px; min-height: 14px; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="ui">
+  <b>透明化肺转移灶 · 荧光体渲染</b><br>
+  <span style="font-size:11.5px;color:#888">LeGO-3D 光片显微 · MDA-MB-231 肺转移小鼠</span>
+  <div class="chrow"><input type="checkbox" id="cR" checked><span style="color:#ff5040">■</span> 血管/自发荧光 638nm <input id="gR" type="range" min="0" max="4" step="0.1" value="1.5"></div>
+  <div class="chrow"><input type="checkbox" id="cG" checked><span style="color:#30d158">■</span> 肿瘤灶 488nm（210 个）<input id="gG" type="range" min="0" max="4" step="0.1" value="2.6"></div>
+  <div class="chrow"><input type="checkbox" id="cB" checked><span style="color:#bf5af2">■</span> 肿瘤灶 561nm（49 个）<input id="gB" type="range" min="0" max="4" step="0.1" value="2.6"></div>
+  <div class="chrow"><input type="checkbox" id="mV" checked><span style="color:#ff1a10">▬</span> 血管树 mesh</div>
+  <div class="chrow"><input type="checkbox" id="mL" checked><span style="color:#8a95a5">▭</span> 肺叶表面</div>
+  <label>信号阈值 <span id="thv">0.10</span></label>
+  <input id="th" type="range" min="0" max="0.6" step="0.01" value="0.10">
+  <label>曝光 <span id="exv">1.6</span></label>
+  <input id="ex" type="range" min="0.3" max="4" step="0.1" value="1.6">
+  <label>Z 剖切 <span id="cutv">关闭</span></label>
+  <input id="cut" type="range" min="0" max="1" step="0.01" value="1">
+  <label><input id="rot" type="checkbox" checked> 自动旋转</label>
+  <div id="prog"></div>
+</div>
+<div id="hdr">
+  <b>组织透明化 + 光片成像 · 真实数据</b><br>
+  小鼠肺叶 8.6×10.7×1.3 mm · 439 层<br>
+  <a href="https://www.ebi.ac.uk/biostudies/studies/S-BIAD2145" target="_blank">S-BIAD2145 LeGO-3D</a> ·
+  <a href="index.html">虚拟肺癌模块</a> ·
+  <a href="https://github.com/kainblue100/morphgen-lung-3d">GitHub</a>
+</div>
+<div id="info">拖动旋转 · 滚轮缩放 · 右键平移</div>
+<canvas id="c"></canvas>
+<script>
+  window.__errs = [];
+  addEventListener('error', e => __errs.push(String(e.message || e.error)));
+  addEventListener('unhandledrejection', e => __errs.push('rej: ' + String(e.reason)));
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05050a);
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.01, 20);
+camera.position.set(1.3, 0.9, 1.6);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+const prog = document.getElementById('prog');
+prog.textContent = '下载体数据…';
+const meta = await (await fetch('./data/lego/fluoro3d.json')).json();
+const resp = await fetch('./data/lego/fluoro3d.rgb.gz');
+let rgb;
+const buf = new Uint8Array(await resp.arrayBuffer());
+if (buf[0] === 0x1f && buf[1] === 0x8b) {
+  // GitHub Pages 等静态托管不解压，这里手动 gunzip
+  const ds = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+  rgb = new Uint8Array(await new Response(ds).arrayBuffer());
+} else {
+  // 本地 dev 服务器以 Content-Encoding: gzip 传输，浏览器已透明解压
+  rgb = buf;
+}
+prog.textContent = `体数据就绪 ${(rgb.length / 1048576).toFixed(0)} MB`;
+const nvox = rgb.length / 3;
+const data = new Uint8Array(nvox * 4);
+for (let i = 0; i < nvox; i++) {
+  data[i * 4] = rgb[i * 3]; data[i * 4 + 1] = rgb[i * 3 + 1];
+  data[i * 4 + 2] = rgb[i * 3 + 2]; data[i * 4 + 3] = 255;
+}
+const tex = new THREE.Data3DTexture(data, meta.w, meta.h, meta.z);
+tex.format = THREE.RGBAFormat; tex.type = THREE.UnsignedByteType;
+tex.minFilter = tex.magFilter = THREE.LinearFilter;
+tex.unpackAlignment = 1; tex.needsUpdate = true;
+prog.textContent = '';
+
+// 物理尺寸比例 (voxel: 32.93 × 32.93 × 2.92 µm)；z 方向视觉放大 3.5 倍便于观察层次
+const vx = meta.voxel_um[0], vy = meta.voxel_um[1], vz = meta.voxel_um[2];
+const ZEX = 3.5;
+const sx = meta.w * vx, sy = meta.h * vy, sz = meta.z * vz * ZEX;
+const S = Math.max(sx, sy, sz);
+const root = new THREE.Group();
+root.scale.set(sx / S, sy / S, sz / S);
+scene.add(root);
+const edges = new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)),
+  new THREE.LineBasicMaterial({ color: 0x333344 }));
+root.add(edges);
+
+const uniforms = {
+  uVol: { value: tex }, uThreshold: { value: 0.10 }, uExposure: { value: 1.6 },
+  uGain: { value: new THREE.Vector3(1.5, 2.6, 2.6) },
+  uOn: { value: new THREE.Vector3(1, 1, 1) },
+  uInvModel: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Vector3() },
+  uCut: { value: 2.0 },
+};
+const material = new THREE.ShaderMaterial({
+  uniforms, glslVersion: THREE.GLSL3, side: THREE.BackSide, transparent: true,
+  blending: THREE.AdditiveBlending, depthWrite: false,
+  vertexShader: `varying vec3 vLocal; void main(){ vLocal = position + 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `
+    precision highp float; precision highp sampler3D; out vec4 fragColor;
+    uniform sampler3D uVol; uniform float uThreshold,uExposure,uCut;
+    uniform vec3 uGain,uOn; uniform mat4 uInvModel; uniform vec3 uCamWorld;
+    varying vec3 vLocal;
+    vec2 hitBox(vec3 ro, vec3 rd){ vec3 inv=1.0/rd; vec3 t1=-ro*inv, t2=(vec3(1.0)-ro)*inv;
+      vec3 tmin=min(t1,t2), tmax=max(t1,t2);
+      return vec2(max(max(tmin.x,tmin.y),tmin.z), min(min(tmax.x,tmax.y),tmax.z)); }
+    void main(){
+      vec3 ro=(uInvModel*vec4(uCamWorld,1.0)).xyz+0.5; vec3 rd=normalize(vLocal-ro);
+      vec2 tt=hitBox(ro,rd); float t=max(tt.x,0.0); if(tt.y<=t) discard;
+      vec3 p=ro+t*rd; float stepLen=(tt.y-t)/420.0;
+      vec3 cR=vec3(1.0,0.16,0.10), cG=vec3(0.16,1.0,0.35), cB=vec3(0.85,0.35,1.0);
+      vec3 acc=vec3(0.0);
+      for(int i=0;i<420;i++){
+        if(t>tt.y) break;
+        if(p.z<=uCut){
+          vec3 s=texture(uVol,p).rgb;
+          vec3 e=cR*s.r*uGain.x*uOn.x + cG*s.g*uGain.y*uOn.y + cB*s.b*uGain.z*uOn.z;
+          float m=max(e.r,max(e.g,e.b));
+          float gate=smoothstep(uThreshold,uThreshold+0.10,m);
+          acc+=e*gate*stepLen*3.2;
+        }
+        p+=rd*stepLen; t+=stepLen;
+      }
+      acc=vec3(1.0)-exp(-acc*uExposure);   // 软色调映射
+      fragColor=vec4(acc,1.0);
+    }`,
+});
+root.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), material));
+
+// ------- mesh 叠加层: 血管树 + 肺叶表面 (L2 11µm ch3 分割重建) -------
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const dirL = new THREE.DirectionalLight(0xffffff, 1.4); dirL.position.set(2, 3, 1.5);
+scene.add(dirL);
+async function loadBin(url) {
+  const r = await fetch(url);
+  let b = new Uint8Array(await r.arrayBuffer());
+  if (b[0] === 0x1f && b[1] === 0x8b) {
+    b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  }
+  const u32 = new Uint32Array(b.buffer, 0, 2);
+  const nv = u32[0], nf = u32[1];
+  const verts = new Float32Array(b.buffer, 8, nv * 3);
+  const norms = new Float32Array(b.buffer, 8 + nv * 12, nv * 3);
+  const faces = new Uint32Array(b.buffer, 8 + nv * 24, nf * 3);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(norms, 3));
+  g.setIndex(new THREE.BufferAttribute(faces, 1));
+  g.translate(-0.5, -0.5, -0.5);
+  return g;
+}
+const meshLobes = new THREE.Mesh(await loadBin('./data/lego/mesh_lobes.bin.gz'),
+  new THREE.MeshStandardMaterial({ color: 0x9db2c8, transparent: true, opacity: 0.10, roughness: 0.25, metalness: 0.05, side: THREE.DoubleSide, depthWrite: false }));
+const meshVessels = new THREE.Mesh(await loadBin('./data/lego/mesh_vessels.bin.gz'),
+  new THREE.MeshStandardMaterial({ color: 0xd42010, emissive: 0x6a0d05, roughness: 0.45, metalness: 0.1 }));
+root.add(meshLobes); root.add(meshVessels);
+document.getElementById('mV').onchange = e => meshVessels.visible = e.target.checked;
+document.getElementById('mL').onchange = e => meshLobes.visible = e.target.checked;
+
+const bind = (id, fn) => { const el = document.getElementById(id); el.oninput = () => fn(+el.value, el); };
+bind('th', v => { uniforms.uThreshold.value = v; document.getElementById('thv').textContent = v.toFixed(2); });
+bind('ex', v => { uniforms.uExposure.value = v; document.getElementById('exv').textContent = v.toFixed(1); });
+bind('cut', v => { uniforms.uCut.value = v >= 1 ? 2.0 : v; document.getElementById('cutv').textContent = v >= 1 ? '关闭' : Math.round(v * 100) + '%'; });
+bind('gR', v => uniforms.uGain.value.x = v);
+bind('gG', v => uniforms.uGain.value.y = v);
+bind('gB', v => uniforms.uGain.value.z = v);
+document.getElementById('cR').onchange = e => uniforms.uOn.value.x = e.target.checked ? 1 : 0;
+document.getElementById('cG').onchange = e => uniforms.uOn.value.y = e.target.checked ? 1 : 0;
+document.getElementById('cB').onchange = e => uniforms.uOn.value.z = e.target.checked ? 1 : 0;
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+function animate() {
+  requestAnimationFrame(animate);
+  if (document.getElementById('rot').checked) root.rotation.y += 0.004;
+  controls.update();
+  root.updateMatrixWorld();
+  uniforms.uInvModel.value.copy(root.matrixWorld).invert();
+  uniforms.uCamWorld.value.copy(camera.position);
+  renderer.render(scene, camera);
+}
+animate();
+window.__app = { renderer, scene, camera, root, THREE, uniforms, meta };
+</script>
+</body>
+</html>
