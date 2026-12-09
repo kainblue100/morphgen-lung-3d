@@ -1,45 +1,78 @@
-# MorphGen 3D — 细胞级虚拟肺癌组织生成
+# MorphGen 3D — 细胞级虚拟肺肿瘤组织：从生成模型到真实数据数字孪生
 
-以**学习到的组织模式**为种子（而非真实切片），用条件 3D 扩散模型生成
-128 层肺癌组织体积，再自下而上重建出 **27,895 个五类细胞**、
-**53 个腺体/气道腔**和一棵**程序化血管树**，全部可在浏览器中交互查看。
+本项目沿两条互补路线构建可交互的三维肺肿瘤组织：
+
+- **路线 A（生成路线）**：以**学习到的组织模式**为种子（而非真实切片），用条件 3D 扩散模型生成 128 层肺癌组织体积，自下而上重建 27,895 个五类细胞、53 个腺腔与程序化血管树。
+- **路线 B（真实数据路线）**：整合光片透明化成像、连续切片三维重建（CODA）、空间转录组（Visium）与单细胞转录组（scRNA-seq），构建带分子层与动态模拟的**合成混合器官**，所有元素按 实测 / 实测架构·变形合成 / 推断 / 文献常数 分级标注。
 
 ## 🔗 快速入口
 
-- **[3D 结果查看器（GitHub Pages）](https://kainblue100.github.io/morphgen-lung-3d/)**
+- **[3D 结果查看器（GitHub Pages）](https://kainblue100.github.io/morphgen-lung-3d/)** — 路线 A 生成组织
 - [方法教程（逐步讲解）](https://kainblue100.github.io/morphgen-lung-3d/tutorial.html)
-- 姊妹项目（真实数据路线）：[breast3d-digital-twin](https://github.com/kainblue100/breast3d-digital-twin)
+- **路线 B 混合器官查看器**：[`viewer/hybrid.html`](viewer/)（本地静态服务器打开，见 [viewer/README](viewer/README.md)）
+- 姊妹项目：[breast3d-digital-twin](https://github.com/kainblue100/breast3d-digital-twin)（人乳腺癌 CODEX 58.8 万细胞查看器）
 
-## 管线一览
+---
 
-| 步骤 | 方法 | 产物 |
-|---|---|---|
-| 1. 条件提取 | PanNuke + HoverNet (TorchScript) | 12,808 条细胞类型条件 |
-| 2. 3D 生成 | 条件扩散模型，80k 步微调 | 128×256×256 H&E 体 |
-| 3. 定量验证 | validate3d 判别器打分 | REAL 0.907 / XY 0.003 / XZ 0.060 / YZ 0.051 |
-| 4. 细胞化 | 光密度驱动绘制 + 飞镖投掷间距 + CellSqueeze3D (PSO) | 27,895 细胞（5 类） |
-| 5. 管道结构 | 腺腔 3D 连通域 + marching cubes；空间殖民血管树 + Murray 定律 | 53 腺腔网格 + 4,171 节点血管树 |
-| 6. 可视化 | three.js raymarch + 实例化细胞 + 实体网格 | 本 Pages 站点 |
+## 数据集清单
+
+| 数据集 | 来源 / 编号 | 物种与模型 | 内容 | 在项目中的用途 | 局限（如实标注） |
+|---|---|---|---|---|---|
+| PanNuke | Gamper et al.（公开） | 人，19 器官 H&E | 细胞核分割 + 5 类分型 | 路线 A：HoverNet 提取 12,808 条细胞类型条件 | 2D 切片，无 Z 信息 |
+| LeGO-3D `MDA_lung2` | S-BIAD2145（BioImage Archive） | NSG 免疫缺陷小鼠 + 人源 MDA-MB-231 **乳腺癌肺转移**模型 | 透明化全肺光片 4 通道体数据（L3: 439×324×262，xy=32.93µm z=2.92µm）：肺叶轮廓、转移灶 488/561nm、血管铸型 638nm | 路线 B 形态底座；ROI01 样板 | **不是人原发肺腺癌**；65535 饱和伪影需置零 |
+| CODA 教程数据集 | Kiemen et al., Nat Methods 2022（JHU Wirtz Lab） | 小鼠正常肺 | 150 层连续切片三维重建：血管树、细支气管树、肺泡、癌灶标注（4×4×10µm） | 路线 B：变形嵌入的实测架构；留出切片插值验证；结构统计先验 | 与 MDA_lung2 是**不同个体**，拼合变形为发明 |
+| GSE300613 | GEO（公开） | MDA-MB-231 异种移植瘤 | 10x Visium 空间转录组 2 片（S5 1170 / S7 1105 spots，20,092 基因） | 分子模块分数热图（缺氧/增殖/EMT/血管生成/髓系） | 与形态层同模型不同个体（跨样本整合） |
+| GSE299393 | GEO（公开），配套 AAnet 论文 | 同上，原发瘤 + 肺/肝/淋巴结转移 | 10x scRNA-seq 131,062 细胞 | 13 个 Leiden 簇细胞状态命名；点击细胞的 49 基因表达图谱；药物模拟基线状态构成 | **仅比对 GRCh38** → 捕获细胞全部为人源肿瘤细胞，小鼠宿主细胞不可识别 |
+| HT397B1 | HTAN（CODEX） | 人乳腺癌 | 588,479 细胞 CODEX 多重成像 | 姊妹项目坐标回溯机制验证 | 乳腺癌非肺；z 带与 manifest 不一致已修正 |
+
+## 方法清单
+
+| 方法 | 引用 / 出处 | 用途 | 关键产物 |
+|---|---|---|---|
+| HoverNet (TorchScript) | Graham et al., MedIA 2019 | PanNuke 细胞核分割与分型 → 条件向量 | 12,808 条件 |
+| 条件 3D 扩散模型 + 80k 步微调 | 本项目实现 | 生成 128×256×256 H&E 体 | 生成体（REAL 判别分 0.907） |
+| CellSqueeze3D (PSO) | Kong & Lu, Adv. Sci. 2024 (ADVS-13-e18706) | 细胞立体化分散排布 | 27,895 细胞（5 类） |
+| 光密度驱动绘制 + 飞镖投掷间距 | 本项目实现 | 细胞密度对齐生成体 | 同上 |
+| 3D 连通域 + marching cubes | scikit-image | 腺腔网格化 | 53 腺腔网格 |
+| 空间殖民 + Murray 定律 | 本项目实现 | 程序化血管树（占位支架） | 4,171 节点 |
+| CODA 管线复现 | Kiemen et al. 2022 | 连续切片 → 血管/气道/肺泡三维架构 | 150 层注册体 + 骨架 |
+| 骨架路径追踪 | 本项目实现 | 血流动画路径 | 264 条连续血管路径 |
+| 仿射变形嵌入（发明） | 本项目实现 | CODA 架构嵌入 MDA 肺叶 | 变形诚实度：CODA→MDA 表面 median 225.5µm，Hausdorff ≈1343µm |
+| scanpy 模块评分 + Leiden 聚类 | scanpy 1.11 | scRNA 细胞状态注释（簇级区分度命名） | 13 簇：增殖×4、免疫信号×3、代谢×3、EMT×2、缺氧×1 |
+| 留出切片插值验证 | 本项目实现 | 补层能力边界实测 | Dice：肺泡 0.35–0.39、血管 0.14–0.48（10µm 间距） |
+| 双房室 PK + Emax PD | 参数见 `drug_model.json` 逐项来源 | 药物模拟（阿霉素/紫杉醇） | 浓度曲线、负荷曲线、状态演变 |
+| 逐顶点血管距离（KD 树） | scipy | 药物递送梯度 exp(-d/150µm) | 3 个肿瘤网格的距离场 |
+
+## 定量质控摘要
+
+- 生成体判别验证：REAL 0.907 / XY 0.003 / XZ 0.060 / YZ 0.051（XY 各向同性良好，Z 方向仍弱）
+- ROI01 样板：留出层重叠率 0.9996；骨架断点 1、分叉 113；肿瘤边缘→实测血管中位 57.2µm vs 核心 66.0µm
+- 坐标回溯验收：210 个留出点 XYZ 偏差 0；独立几何误差无跨通道共视地标 → **标注 unverified，不报 0µm**
+- CODA 结构统计：血管直径 median 12.8µm、细支气管 14.3µm、分支点 21,287、肺泡密度 85.4%±8.6%
+- 缺氧–血管生成 spot 相关 r = -0.038 / 0.122（**弱，如实报告**）
+
+## 声明（务必阅读）
+
+- 路线 A 组织为**生成模型产物**，不对应任何真实病人样本；血管树为程序化占位支架。
+- 路线 B 混合器官为**合成拼合体**，不代表任何真实动物；跨标本变形为发明，不代表真实解剖关系。
+- NSG 宿主无 T/B/NK 细胞，免疫动态仅限髓系；药物 PK/PD 为文献典型值，**未在本模型实测**。
+- 校准所需补采的真实数据清单：[`viewer/data/hybrid/dynamics/drug_model.json`](viewer/data/hybrid/dynamics/drug_model.json) 的 `data_gaps_for_real_calibration` 字段。
 
 ## 仓库结构
 
 ```
-configs/            训练/生成配置
-results/            定量报告、QC 图、细胞与网格元数据、训练日志
-docs/               GitHub Pages 站点（查看器 + 教程 + 数据）
+configs/                 路线 A 训练/生成配置
+results/                 路线 A 定量报告、QC 图、训练日志
+docs/                    GitHub Pages 站点（路线 A 查看器 + 教程）
+viewer/                  路线 B 混合器官查看器（hybrid.html + 全部数据，见 viewer/README）
+scripts/viewer_pipeline/ 路线 B 服务器端构建脚本（可复现）
 ```
 
-主要管线脚本（服务器端运行环境）见 `results/` 中各阶段日志与产物；
-网页端数据为轻量版（体数据 256³ gzip，按需加载）。
+## 参考文献
 
-## 声明
-
-- 该组织模块为**生成模型产物**，不对应任何真实病人样本；
-- 血管树为程序化占位支架（体积分辨率不足以分割真实血管网），
-  腺腔网格为数据驱动分割结果。
-
-## 参考
-
-- Gamper et al., *PanNuke*; Graham et al., *HoverNet* (MedIA 2019)
-- Kong & Lu, *CellSqueeze3D* (Adv. Sci. ADVS-13-e18706)
+- Gamper et al., *PanNuke* (MICCAI 2019) · Graham et al., *HoverNet* (MedIA 2019)
 - Kiemen et al., *CODA* (Nat. Methods 2022), Wirtz Lab, JHU
+- Kong & Lu, *CellSqueeze3D* (Adv. Sci., ADVS-13-e18706)
+- LeGO-3D / S-BIAD2145（BioImage Archive 透明化肺成像）
+- AAnet（GSE299393/GSE300613 配套论文：单细胞 archetype 分析）
+- 阿霉素 MDA-MB-231 异种移植 PK/PD：PMC11683345（2.5 mg/kg i.p., IC50 0.42µM）等
