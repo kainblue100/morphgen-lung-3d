@@ -4,7 +4,9 @@
 
 ## 打开方式
 
-任意静态服务器指向本目录后打开 `hybrid.html`，例如：
+**在线打开**（GitHub Pages）：<https://kainblue100.github.io/morphgen-lung-3d/viewer/hybrid.html>
+
+或本地：任意静态服务器指向本目录后打开 `hybrid.html`，例如：
 
 ```bash
 cd viewer && npx serve .        # 或 python -m http.server
@@ -32,5 +34,5 @@ cd viewer && npx serve .        # 或 python -m http.server
 
 ## 服务器端产物溯源
 
-- 构建脚本：`scripts/`（服务器 `/mnt/storage/bzhang/morphgen/scripts/`：`hybrid_organ.py`、`spatial_dyn.py`、`scrna_annotate.py`、`scrna_cluster_labels.py`、`drug_dist.py`、`drug_model.py`）
+- 构建脚本：仓库 `scripts/viewer_pipeline/`（服务器 `/mnt/storage/bzhang/morphgen/scripts/`：`hybrid_organ.py`、`spatial_dyn.py`、`scrna_annotate.py`、`scrna_cluster_labels.py`、`drug_dist.py`、`drug_model.py`）
 - 产物：`/mnt/storage/bzhang/morphgen/runs/hybrid_web/`（+`dynamics/`）

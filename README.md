@@ -9,7 +9,7 @@
 
 - **[3D 结果查看器（GitHub Pages）](https://kainblue100.github.io/morphgen-lung-3d/)** — 路线 A 生成组织
 - [方法教程（逐步讲解）](https://kainblue100.github.io/morphgen-lung-3d/tutorial.html)
-- **路线 B 混合器官查看器**：[`viewer/hybrid.html`](viewer/)（本地静态服务器打开，见 [viewer/README](viewer/README.md)）
+- **[路线 B 混合器官查看器（在线）](https://kainblue100.github.io/morphgen-lung-3d/viewer/hybrid.html)**（[源码与说明](docs/viewer/README.md)）
 - 姊妹项目：[breast3d-digital-twin](https://github.com/kainblue100/breast3d-digital-twin)（人乳腺癌 CODEX 58.8 万细胞查看器）
 
 ---
@@ -56,7 +56,7 @@
 - 路线 A 组织为**生成模型产物**，不对应任何真实病人样本；血管树为程序化占位支架。
 - 路线 B 混合器官为**合成拼合体**，不代表任何真实动物；跨标本变形为发明，不代表真实解剖关系。
 - NSG 宿主无 T/B/NK 细胞，免疫动态仅限髓系；药物 PK/PD 为文献典型值，**未在本模型实测**。
-- 校准所需补采的真实数据清单：[`viewer/data/hybrid/dynamics/drug_model.json`](viewer/data/hybrid/dynamics/drug_model.json) 的 `data_gaps_for_real_calibration` 字段。
+- 校准所需补采的真实数据清单：[`viewer/data/hybrid/dynamics/drug_model.json`](docs/viewer/data/hybrid/dynamics/drug_model.json) 的 `data_gaps_for_real_calibration` 字段。
 
 ## 仓库结构
 
@@ -64,7 +64,7 @@
 configs/                 路线 A 训练/生成配置
 results/                 路线 A 定量报告、QC 图、训练日志
 docs/                    GitHub Pages 站点（路线 A 查看器 + 教程）
-viewer/                  路线 B 混合器官查看器（hybrid.html + 全部数据，见 viewer/README）
+docs/viewer/             路线 B 混合器官查看器（hybrid.html + 全部数据，Pages 在线可开）
 scripts/viewer_pipeline/ 路线 B 服务器端构建脚本（可复现）
 ```
 
