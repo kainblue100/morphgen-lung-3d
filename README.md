@@ -7,9 +7,11 @@
 
 ## 🔗 快速入口
 
-- **[3D 结果查看器（GitHub Pages）](https://kainblue100.github.io/morphgen-lung-3d/)** — 路线 A 生成组织
+- ### 🫁 [混合器官 3D 查看器（点击直接打开）](https://kainblue100.github.io/morphgen-lung-3d/viewer/)
+  实测光片形态 + CODA 血管/气道架构 + 血流与呼吸动态 + 单细胞面板 + 药物模拟（路线 B）
+- **[3D 结果查看器](https://kainblue100.github.io/morphgen-lung-3d/)** — 路线 A 生成组织
 - [方法教程（逐步讲解）](https://kainblue100.github.io/morphgen-lung-3d/tutorial.html)
-- **[路线 B 混合器官查看器（在线）](https://kainblue100.github.io/morphgen-lung-3d/viewer/hybrid.html)**（[源码与说明](docs/viewer/README.md)）
+- [混合器官查看器源码与说明](docs/viewer/README.md)
 - 姊妹项目：[breast3d-digital-twin](https://github.com/kainblue100/breast3d-digital-twin)（人乳腺癌 CODEX 58.8 万细胞查看器）
 
 ---
