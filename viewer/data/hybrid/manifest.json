@@ -1,0 +1,73 @@
+{
+ "title": "合成混合器官: MDA_lung2 (实测) + CODA 架构 (实测, 变形嵌入)",
+ "warning": "混合器官: CODA 血管/细支气管/癌灶架构经发明的仿射变形嵌入 MDA_lung2 肺叶轮廓。不代表任何真实动物。变形诚实度见 warp_honesty。",
+ "units": "um (x,y,z)",
+ "generated": "2026-12-09",
+ "elements": {
+  "mda_lobe_silhouette": {
+   "src": "MDA_lung2 c0 自发荧光 (实测)",
+   "label": "measured",
+   "file": "mda_lobe_silhouette.bin.gz",
+   "nv": 29992,
+   "nf": 60000
+  },
+  "mda_mets488": {
+   "src": "MDA_lung2 488nm Venus/tSapphire 转移灶 (实测)",
+   "label": "measured",
+   "file": "mda_mets488.bin.gz",
+   "nv": 17968,
+   "nf": 30000,
+   "n_nodules": 1097
+  },
+  "mda_mets561": {
+   "src": "MDA_lung2 561nm tdTomato 转移灶 (实测)",
+   "label": "measured",
+   "file": "mda_mets561.bin.gz",
+   "nv": 17178,
+   "nf": 29999,
+   "n_nodules": 400
+  },
+  "mda_vessel_cast": {
+   "src": "MDA_lung2 638nm 血管铸型 (实测)",
+   "label": "measured",
+   "file": "mda_vessel_cast.bin.gz",
+   "nv": 76380,
+   "nf": 149999
+  },
+  "coda_bronchioles_warped": {
+   "src": "CODA 小鼠肺细支气管 (实测架构, 发明的变形)",
+   "label": "measured-warped-synthetic",
+   "file": "coda_bronchioles_warped.bin.gz",
+   "nv": 58283,
+   "nf": 119998
+  },
+  "coda_vasculature_warped": {
+   "src": "CODA 小鼠肺血管 (实测架构, 发明的变形)",
+   "label": "measured-warped-synthetic",
+   "file": "coda_vasculature_warped.bin.gz",
+   "nv": 81118,
+   "nf": 150000
+  },
+  "coda_cancer_warped": {
+   "src": "CODA 小鼠肺癌灶 (实测架构, 发明的变形)",
+   "label": "measured-warped-synthetic",
+   "file": "coda_cancer_warped.bin.gz",
+   "nv": 14824,
+   "nf": 19999
+  }
+ },
+ "warp_honesty": {
+  "warp_type": "矩匹配仿射 (质心+主轴+各向异性缩放; 符号由轮廓中位距离最优选定)",
+  "note": "该变形是发明的: 把一个真实 CODA 组织块嵌入 MDA_lung2 肺叶轮廓, 产物不属于任何真实动物",
+  "coda_surface_to_mda_um": {
+   "median": 225.5,
+   "p90": 679.4
+  },
+  "mda_surface_to_coda_um": {
+   "median": 70.3,
+   "p90": 439.3
+  },
+  "approx_hausdorff_um": 1343.0
+ },
+ "coda_stats_prior": "结构统计见 coda_stats.json (血管直径 median 12.8µm, 细支气管 14.3µm, 分支点 21287, 肺泡密度 85.4%)"
+}

@@ -1,0 +1,141 @@
+{
+ "dataset": "GSE300613 MDA-MB-231 xenograft Visium (10x, 公开)",
+ "slices": [
+  {
+   "n_spots": 1170,
+   "n_genes": 20092,
+   "modules_present": {
+    "hypoxia": [
+     "HIF1A",
+     "VEGFA",
+     "CA9",
+     "LDHA",
+     "SLC2A1",
+     "BNIP3"
+    ],
+    "proliferation": [
+     "MKI67",
+     "TOP2A",
+     "PCNA",
+     "MCM2"
+    ],
+    "emt": [
+     "VIM",
+     "FN1",
+     "SNAI2",
+     "ZEB1"
+    ],
+    "angiogenesis": [
+     "VEGFA",
+     "KDR",
+     "PECAM1",
+     "VWF",
+     "ENG"
+    ],
+    "immune_myeloid": [
+     "PTPRC",
+     "CD68",
+     "CD14",
+     "CSF1R"
+    ]
+   },
+   "hypoxia": {
+    "median": 2.117,
+    "p90": 3.408,
+    "frac_spots_gt_p90": 0.1
+   },
+   "proliferation": {
+    "median": 1.516,
+    "p90": 1.997,
+    "frac_spots_gt_p90": 0.1
+   },
+   "emt": {
+    "median": 4.764,
+    "p90": 5.889,
+    "frac_spots_gt_p90": 0.1
+   },
+   "angiogenesis": {
+    "median": 0.428,
+    "p90": 0.666,
+    "frac_spots_gt_p90": 0.1
+   },
+   "immune_myeloid": {
+    "median": 0.327,
+    "p90": 0.557,
+    "frac_spots_gt_p90": 0.1
+   },
+   "corr_hypoxia_angiogenesis": -0.038
+  },
+  {
+   "n_spots": 1105,
+   "n_genes": 20092,
+   "modules_present": {
+    "hypoxia": [
+     "HIF1A",
+     "VEGFA",
+     "CA9",
+     "LDHA",
+     "SLC2A1",
+     "BNIP3"
+    ],
+    "proliferation": [
+     "MKI67",
+     "TOP2A",
+     "PCNA",
+     "MCM2"
+    ],
+    "emt": [
+     "VIM",
+     "FN1",
+     "SNAI2",
+     "ZEB1"
+    ],
+    "angiogenesis": [
+     "VEGFA",
+     "KDR",
+     "PECAM1",
+     "VWF",
+     "ENG"
+    ],
+    "immune_myeloid": [
+     "PTPRC",
+     "CD68",
+     "CD14",
+     "CSF1R"
+    ]
+   },
+   "hypoxia": {
+    "median": 2.661,
+    "p90": 4.118,
+    "frac_spots_gt_p90": 0.1
+   },
+   "proliferation": {
+    "median": 1.425,
+    "p90": 2.105,
+    "frac_spots_gt_p90": 0.1
+   },
+   "emt": {
+    "median": 7.349,
+    "p90": 8.918,
+    "frac_spots_gt_p90": 0.1
+   },
+   "angiogenesis": {
+    "median": 0.456,
+    "p90": 0.771,
+    "frac_spots_gt_p90": 0.1
+   },
+   "immune_myeloid": {
+    "median": 0.364,
+    "p90": 0.674,
+    "frac_spots_gt_p90": 0.1
+   },
+   "corr_hypoxia_angiogenesis": 0.122
+  }
+ ],
+ "module_summary": {},
+ "honest_notes": [
+  "宿主为 NSG 重度免疫缺陷小鼠: 无功能性 T/B/NK 细胞, 免疫模块仅反映髓系(单核/巨噬), 不代表完整免疫动态",
+  "Visium 为原发移植瘤切片(S5/S7), 非肺转移灶切片; 用于分子参数标定, 不声称空间位置对应",
+  "模块分数为 CPM10k 归一化的标记基因均值, 是相对指标"
+ ]
+}

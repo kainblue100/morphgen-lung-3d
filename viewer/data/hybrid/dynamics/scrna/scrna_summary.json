@@ -1,0 +1,96 @@
+{
+ "n_cells": 131062,
+ "n_genes": 20092,
+ "alignment_note": "reference organisms in matrix: {'grch38': 20092} -> all captured cells are human MDA-MB-231; mouse host cells not identifiable (raw FASTQ realignment to mixed reference needed)",
+ "tissue_counts": {
+  "Liver": 42647,
+  "LN": 42250,
+  "Primary": 28478,
+  "Lung": 17687
+ },
+ "sample_counts": {
+  "LN_3": 19224,
+  "Liver_3": 18671,
+  "Liver_2": 9030,
+  "LN_2": 8316,
+  "Primary_3": 8163,
+  "LN_4": 8106,
+  "Liver_4": 7810,
+  "Primary_1": 7606,
+  "Primary_4": 7591,
+  "Liver_1": 7136,
+  "LN_1": 6604,
+  "Lung_4": 6376,
+  "Lung_1": 5712,
+  "Lung_2": 5599,
+  "Primary_2": 5118
+ },
+ "tumor_state_counts": {
+  "metabolism": 89276,
+  "immune_signal": 16764,
+  "emt": 15456,
+  "proliferation": 7075,
+  "hypoxia": 2124,
+  "stress_apoptosis": 308,
+  "angiogenesis": 59
+ },
+ "state_by_tissue": {
+  "Liver": {
+   "metabolism": 31591,
+   "emt": 4796,
+   "immune_signal": 2806,
+   "proliferation": 2734,
+   "hypoxia": 647,
+   "stress_apoptosis": 68,
+   "angiogenesis": 5
+  },
+  "LN": {
+   "metabolism": 28802,
+   "immune_signal": 7225,
+   "emt": 3880,
+   "proliferation": 1472,
+   "hypoxia": 745,
+   "stress_apoptosis": 99,
+   "angiogenesis": 27
+  },
+  "Primary": {
+   "metabolism": 19486,
+   "immune_signal": 4051,
+   "emt": 3210,
+   "proliferation": 1010,
+   "hypoxia": 629,
+   "stress_apoptosis": 70,
+   "angiogenesis": 22
+  },
+  "Lung": {
+   "metabolism": 9397,
+   "emt": 3570,
+   "immune_signal": 2682,
+   "proliferation": 1859,
+   "hypoxia": 103,
+   "stress_apoptosis": 71,
+   "angiogenesis": 5
+  }
+ },
+ "data_gaps": [
+  "mouse host stromal/immune cells absent (human-only GRCh38 alignment; NSG host has only myeloid anyway)",
+  "no treatment arms in this dataset (drug response must use literature PK/PD parameters)"
+ ],
+ "state_method": "state = Leiden cluster labeled by its most distinctive literature module (cluster mean vs global, standardized); cluster-tagged, not an absolute classification",
+ "tumor_state_counts_subsample": {
+  "C3-proliferation": 6951,
+  "C10-metabolism": 3008,
+  "C0-immune_signal": 7115,
+  "C8-immune_signal": 3235,
+  "C7-hypoxia": 3822,
+  "C6-proliferation": 4295,
+  "C2-proliferation": 7054,
+  "C12-metabolism": 1831,
+  "C4-metabolism": 6047,
+  "C1-immune_signal": 7058,
+  "C5-emt": 4562,
+  "C9-proliferation": 3079,
+  "C11-emt": 1941
+ },
+ "state_counts_note": "counts from 60k stratified subsample (cluster labels); full-data per-cell argmax retained as tumor_state_counts"
+}

@@ -8,3 +8,7 @@ __pycache__/
 # GitHub Pages site data
 !docs/data/
 !docs/data/**
+
+# viewer data
+!viewer/data/
+!viewer/data/**

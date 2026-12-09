@@ -1,0 +1,44 @@
+{
+ "note": "小鼠肺循环文献常数, 用于动画时间/速度标定; 均为测量文献值, 非本数据测量",
+ "heart_rate_bpm": {
+  "value": 550,
+  "range": [
+   450,
+   700
+  ],
+  "src": "小鼠静息心率文献范围"
+ },
+ "breathing_per_min": {
+  "value": 180,
+  "range": [
+   150,
+   250
+  ],
+  "src": "小鼠呼吸频率文献范围"
+ },
+ "pulmonary_artery_pressure_mmHg": {
+  "value": 18,
+  "range": [
+   14,
+   25
+  ],
+  "src": "小鼠肺动脉压文献范围"
+ },
+ "capillary_rbc_velocity_mm_s": {
+  "value": 0.7,
+  "range": [
+   0.3,
+   1.5
+  ],
+  "src": "肺毛细血管红细胞速度文献范围"
+ },
+ "cardiac_output_ml_min": {
+  "value": 15,
+  "range": [
+   10,
+   25
+  ],
+  "src": "小鼠心输出量文献范围"
+ },
+ "time_scale_note": "查看器动画默认 1/50 慢放 (550bpm ≈ 9.2Hz 人眼不可辨)"
+}

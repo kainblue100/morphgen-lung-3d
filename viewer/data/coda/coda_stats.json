@@ -1,0 +1,506 @@
+{
+ "interpolation_validation": {
+  "method": "signed-distance 标签插值 (邻层 SDF 均值 + argmin), 体数据为 CODA 已配准已分类体, 隐藏层完全不参与",
+  "voxel_um": [
+   4.0,
+   4.0,
+   10.0
+  ],
+  "heldout_slices": [
+   40,
+   80,
+   120
+  ],
+  "results": [
+   {
+    "z0": 40,
+    "spacing_um": 10.0,
+    "dice": {
+     "bronchioles": 0.3373,
+     "alveoli": 0.3915,
+     "vasculature": 0.4826,
+     "cancer": 0.264,
+     "nonexpanded": 0.7943,
+     "stroma": 0.5512
+    }
+   },
+   {
+    "z0": 40,
+    "spacing_um": 20.0,
+    "dice": {
+     "bronchioles": 0.1745,
+     "alveoli": 0.3142,
+     "vasculature": 0.3001,
+     "cancer": 0.0858,
+     "nonexpanded": 0.7374,
+     "stroma": 0.4258
+    }
+   },
+   {
+    "z0": 40,
+    "spacing_um": 30.0,
+    "dice": {
+     "bronchioles": 0.1136,
+     "alveoli": 0.2923,
+     "vasculature": 0.2056,
+     "cancer": 0.0368,
+     "nonexpanded": 0.7226,
+     "stroma": 0.3321
+    }
+   },
+   {
+    "z0": 80,
+    "spacing_um": 10.0,
+    "dice": {
+     "bronchioles": 0.3135,
+     "alveoli": 0.3534,
+     "vasculature": 0.1359,
+     "cancer": 0.0,
+     "nonexpanded": 0.737,
+     "stroma": 0.3474
+    }
+   },
+   {
+    "z0": 80,
+    "spacing_um": 20.0,
+    "dice": {
+     "bronchioles": 0.3137,
+     "alveoli": 0.3079,
+     "vasculature": 0.2074,
+     "cancer": 0.0059,
+     "nonexpanded": 0.7521,
+     "stroma": 0.2827
+    }
+   },
+   {
+    "z0": 80,
+    "spacing_um": 30.0,
+    "dice": {
+     "bronchioles": 0.095,
+     "alveoli": 0.306,
+     "vasculature": 0.1217,
+     "cancer": 0.0,
+     "nonexpanded": 0.6618,
+     "stroma": 0.2504
+    }
+   },
+   {
+    "z0": 120,
+    "spacing_um": 10.0,
+    "dice": {
+     "bronchioles": 0.2553,
+     "alveoli": 0.3601,
+     "vasculature": 0.2416,
+     "cancer": 0.0,
+     "nonexpanded": 0.0,
+     "stroma": 0.2226
+    }
+   },
+   {
+    "z0": 120,
+    "spacing_um": 20.0,
+    "dice": {
+     "bronchioles": 0.15,
+     "alveoli": 0.2842,
+     "vasculature": 0.1257,
+     "cancer": 0.0,
+     "nonexpanded": 0.0,
+     "stroma": 0.148
+    }
+   },
+   {
+    "z0": 120,
+    "spacing_um": 30.0,
+    "dice": {
+     "bronchioles": 0.1321,
+     "alveoli": 0.2804,
+     "vasculature": 0.1154,
+     "cancer": 0.0,
+     "nonexpanded": 0.0,
+     "stroma": 0.1482
+    }
+   }
+  ]
+ },
+ "architecture_stats": {
+  "voxel_um": [
+   4.0,
+   4.0,
+   10.0
+  ],
+  "n_sections": 150,
+  "note": "统计来自真实 150 层配准分类体 (非模拟)",
+  "vasculature_diameter": {
+   "n": 27525,
+   "median_um": 12.8,
+   "p10_um": 7.8,
+   "p90_um": 40.4,
+   "max_um": 350.3
+  },
+  "bronchioles_diameter": {
+   "n": 36702,
+   "median_um": 14.3,
+   "p10_um": 7.8,
+   "p90_um": 54.3,
+   "max_um": 265.1
+  },
+  "vasculature_skeleton_8um": {
+   "crop_um": [
+    5600,
+    4800,
+    1500
+   ],
+   "skeleton_vox": 86613,
+   "endpoints": 12299,
+   "branchpoints": 21287,
+   "n_segments": 32774,
+   "segment_length_um": {
+    "median": 16.0,
+    "p90": 32.0,
+    "max": 160.0
+   }
+  },
+  "alveoli_density": {
+   "mean": 0.8544,
+   "std": 0.0859,
+   "z_profile": [
+    0.77,
+    0.766,
+    0.77,
+    0.767,
+    0.77,
+    0.758,
+    0.765,
+    0.755,
+    0.753,
+    0.758,
+    0.767,
+    0.754,
+    0.754,
+    0.752,
+    0.74,
+    0.741,
+    0.743,
+    0.737,
+    0.73,
+    0.732,
+    0.732,
+    0.73,
+    0.726,
+    0.736,
+    0.735,
+    0.737,
+    0.747,
+    0.736,
+    0.741,
+    0.742,
+    0.751,
+    0.745,
+    0.747,
+    0.748,
+    0.744,
+    0.739,
+    0.738,
+    0.745,
+    0.749,
+    0.744,
+    0.782,
+    0.786,
+    0.793,
+    0.794,
+    0.785,
+    0.773,
+    0.799,
+    0.797,
+    0.806,
+    0.81,
+    0.833,
+    0.82,
+    0.812,
+    0.822,
+    0.814,
+    0.813,
+    0.817,
+    0.816,
+    0.811,
+    0.825,
+    0.808,
+    0.809,
+    0.809,
+    0.805,
+    0.808,
+    0.789,
+    0.818,
+    0.804,
+    0.82,
+    0.82,
+    0.803,
+    0.824,
+    0.808,
+    0.813,
+    0.812,
+    0.796,
+    0.832,
+    0.852,
+    0.864,
+    0.869,
+    0.874,
+    0.894,
+    0.876,
+    0.888,
+    0.887,
+    0.898,
+    0.896,
+    0.901,
+    0.901,
+    0.906,
+    0.907,
+    0.914,
+    0.916,
+    0.918,
+    0.918,
+    0.926,
+    0.918,
+    0.921,
+    0.92,
+    0.937,
+    0.966,
+    0.95,
+    0.942,
+    0.939,
+    0.942,
+    0.943,
+    0.958,
+    0.949,
+    0.945,
+    0.955,
+    0.949,
+    0.946,
+    0.958,
+    0.952,
+    0.95,
+    0.934,
+    0.942,
+    0.95,
+    0.955,
+    0.948,
+    0.936,
+    0.944,
+    0.956,
+    0.956,
+    0.947,
+    0.943,
+    0.959,
+    0.948,
+    0.951,
+    0.942,
+    0.951,
+    0.949,
+    0.953,
+    0.961,
+    0.954,
+    0.959,
+    0.959,
+    0.955,
+    0.959,
+    0.956,
+    0.963,
+    0.966,
+    0.966,
+    0.967,
+    0.964,
+    0.96,
+    0.973,
+    0.972,
+    0.972,
+    0.968
+   ]
+  },
+  "cancer_foci": {
+   "n_total": 4325,
+   "n_ge_3x3x3_vox": 988,
+   "top": [
+    {
+     "voxels": 7418,
+     "equiv_diam_um": 131.4,
+     "centroid": [
+      1343,
+      15,
+      1818
+     ]
+    },
+    {
+     "voxels": 6282,
+     "equiv_diam_um": 124.3,
+     "centroid": [
+      1554,
+      94,
+      2387
+     ]
+    },
+    {
+     "voxels": 4429,
+     "equiv_diam_um": 110.6,
+     "centroid": [
+      1216,
+      40,
+      2453
+     ]
+    },
+    {
+     "voxels": 2875,
+     "equiv_diam_um": 95.8,
+     "centroid": [
+      1266,
+      28,
+      2163
+     ]
+    },
+    {
+     "voxels": 1916,
+     "equiv_diam_um": 83.7,
+     "centroid": [
+      717,
+      83,
+      2169
+     ]
+    },
+    {
+     "voxels": 1709,
+     "equiv_diam_um": 80.5,
+     "centroid": [
+      1033,
+      91,
+      2423
+     ]
+    },
+    {
+     "voxels": 1203,
+     "equiv_diam_um": 71.6,
+     "centroid": [
+      2023,
+      52,
+      1911
+     ]
+    },
+    {
+     "voxels": 1187,
+     "equiv_diam_um": 71.3,
+     "centroid": [
+      607,
+      51,
+      1992
+     ]
+    },
+    {
+     "voxels": 1142,
+     "equiv_diam_um": 70.4,
+     "centroid": [
+      923,
+      78,
+      2333
+     ]
+    },
+    {
+     "voxels": 1038,
+     "equiv_diam_um": 68.2,
+     "centroid": [
+      1070,
+      40,
+      1145
+     ]
+    },
+    {
+     "voxels": 1030,
+     "equiv_diam_um": 68.0,
+     "centroid": [
+      560,
+      61,
+      2175
+     ]
+    },
+    {
+     "voxels": 950,
+     "equiv_diam_um": 66.2,
+     "centroid": [
+      1099,
+      142,
+      2019
+     ]
+    },
+    {
+     "voxels": 846,
+     "equiv_diam_um": 63.7,
+     "centroid": [
+      1099,
+      18,
+      1276
+     ]
+    },
+    {
+     "voxels": 809,
+     "equiv_diam_um": 62.8,
+     "centroid": [
+      1793,
+      72,
+      2336
+     ]
+    },
+    {
+     "voxels": 796,
+     "equiv_diam_um": 62.4,
+     "centroid": [
+      1239,
+      76,
+      2482
+     ]
+    },
+    {
+     "voxels": 794,
+     "equiv_diam_um": 62.4,
+     "centroid": [
+      865,
+      72,
+      2286
+     ]
+    },
+    {
+     "voxels": 770,
+     "equiv_diam_um": 61.7,
+     "centroid": [
+      535,
+      7,
+      1955
+     ]
+    },
+    {
+     "voxels": 768,
+     "equiv_diam_um": 61.7,
+     "centroid": [
+      375,
+      50,
+      1807
+     ]
+    },
+    {
+     "voxels": 745,
+     "equiv_diam_um": 61.1,
+     "centroid": [
+      393,
+      62,
+      1800
+     ]
+    },
+    {
+     "voxels": 660,
+     "equiv_diam_um": 58.6,
+     "centroid": [
+      1069,
+      26,
+      1826
+     ]
+    }
+   ]
+  }
+ }
+}
