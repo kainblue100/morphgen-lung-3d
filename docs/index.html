@@ -28,6 +28,14 @@
 <div id="ui">
   <b>MorphGen 3D 组织模块</b><br>
   <span style="font-size:11.5px;color:#666">学习模式种子 → 3D 扩散模型 → 细胞级重建</span>
+  <div id="prov" style="margin:8px 0 4px; padding:6px 8px; background:#fff3; border:1px solid #ddd; border-radius:6px; font-size:11px; line-height:1.6">
+    <b>数据分级</b>：<span style="background:#16a34a;color:#fff;padding:0 4px;border-radius:3px">实测</span>
+    <span style="background:#2563eb;color:#fff;padding:0 4px;border-radius:3px">分割</span>
+    <span style="background:#b45309;color:#fff;padding:0 4px;border-radius:3px">推断</span>
+    <span style="background:#dc2626;color:#fff;padding:0 4px;border-radius:3px">合成</span><br>
+    实测/分割层来自 <b>LeGO-3D MDA_lung2</b>（MDA-MB-231 乳腺癌<b>小鼠肺转移模型</b>，非人原发 LUAD）。
+    <b>合成层与实测层未做验证配准</b>，默认仅显示实测/分割层。
+  </div>
   <div id="volctl">
     <label>密度阈值 <span id="thv">0.30</span></label>
     <input id="th" type="range" min="0.05" max="0.9" step="0.01" value="0.30">
@@ -36,7 +44,7 @@
     <label>光照强度 <span id="shv">0.8</span></label>
     <input id="sh" type="range" min="0" max="1.5" step="0.05" value="0.8">
   </div>
-  <button id="loadvol">加载 H&E 组织体渲染（约 21 MB）</button>
+  <button id="loadvol">加载 H&E 体渲染（合成 · 扩散模型 · 约 21 MB）</button>
   <div id="volprog"></div>
   <label>胞质不透明度 <span id="cyv">0.38</span></label>
   <input id="cy" type="range" min="0" max="0.8" step="0.02" value="0.38">
@@ -46,7 +54,8 @@
   <div id="cells-ui" style="margin-top:8px; border-top:1px solid #ddd; padding-top:6px"></div>
 </div>
 <div id="hdr">
-  <b>虚拟肺癌组织 · 细胞级 3D 重建</b><br>
+  <b>肺癌 3D 重建 · 实测 + 合成混合展示</b><br>
+  <span style="font-size:11px;color:#666">实测标本：LeGO-3D MDA_lung2（小鼠转移模型）· 合成层未验证配准</span><br>
   <a href="tutorial.html">方法教程</a> · <a href="cleared.html" style="color:#c0392b">透明化真实肺叶 3D</a> ·
   <a href="https://github.com/kainblue100/morphgen-lung-3d">GitHub 仓库</a>
 </div>
@@ -59,7 +68,7 @@
 </script>
 <script type="module">
 import * as THREE from 'three';
-const DV = '?v=4';   // 数据缓存版本号：数据更新后递增以绕过 CDN/浏览器缓存
+const DV = '?v=5';   // 数据缓存版本号：数据更新后递增以绕过 CDN/浏览器缓存
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c') });
@@ -194,7 +203,7 @@ try {
     if (t >= 1 && t <= cm.types.length) byType[t - 1].push(i);
   }
   const cui = document.getElementById('cells-ui');
-  cui.innerHTML = `<b>细胞层</b>（<span>${N.toLocaleString()}</span> 个 · ${cm.clipped_to ? '已裁剪至真实肺叶轮廓' : 'CellSqueeze3D 立体化'}）`;
+  cui.innerHTML = `<b>细胞层</b>（<span>${N.toLocaleString()}</span> 个 · <span style="background:#dc2626;color:#fff;padding:0 4px;border-radius:3px">合成</span> PSO 立体化，经仿射裁入 LeGO 肺叶轮廓，<b>未验证配准</b> · 默认隐藏）`;
   const nucGeo = new THREE.SphereGeometry(1, 9, 7);
   const cytGeo = new THREE.SphereGeometry(1, 7, 5);
   const dummy = new THREE.Object3D();
@@ -209,6 +218,7 @@ try {
       color: col.clone().lerp(new THREE.Color(1, 1, 1), 0.25),
       transparent: true, opacity: CYT_OPACITY[ti] ?? 0.38, roughness: 0.18,
       clearcoat: 0.7, clearcoatRoughness: 0.35, depthWrite: false }), idx.length);
+    nuc.visible = cyt.visible = false;   // 合成层默认隐藏（P0 审查）
     const rec = { nuc, cyt, pos: new Float32Array(idx.length * 3),
                   r: new Float32Array(idx.length), R: new Float32Array(idx.length) };
     idx.forEach((ci, k) => {
@@ -228,14 +238,19 @@ try {
     window.__cellData.push(rec);
     const lab = document.createElement('label');
     lab.style.cssText = 'display:block; margin:3px 0 0; font-size:12px';
-    lab.innerHTML = `<input type="checkbox" checked> <span style="color:${cm.colorsCss[ti]}">■</span> ${cm.labels[ti]}（${idx.length.toLocaleString()}）`;
+    lab.innerHTML = `<input type="checkbox"> <span style="color:${cm.colorsCss[ti]}">■</span> ${cm.labels[ti]}（${idx.length.toLocaleString()}）`;
     lab.querySelector('input').onchange = e => { nuc.visible = cyt.visible = e.target.checked; };
     cui.appendChild(lab);
   });
+  // PSO 未收敛警示（z_final_loss≈5.4e11）
+  const warn = document.createElement('div');
+  warn.style.cssText = 'font-size:10.5px;color:#b45309;margin-top:2px';
+  warn.textContent = '注：PSO z_final_loss≈5.4×10¹¹ 未收敛，细胞间距为非物理占位。';
+  cui.appendChild(warn);
 } catch (e) { window.__errs.push('cells: ' + String(e)); }
 
 // ── 管道结构层（血管 / 腺体·气道）──
-async function loadMeshLayer(name, labelText, opacity, defaultOn = true) {
+async function loadMeshLayer(name, labelText, opacity, defaultOn = true, badge = '') {
   const r = await fetch(`./data/${name}3d.json${DV}`);
   if (!r.ok) return;
   const mj = await r.json();
@@ -266,18 +281,18 @@ async function loadMeshLayer(name, labelText, opacity, defaultOn = true) {
   const lab = document.createElement('label');
   lab.style.cssText = 'display:block; margin:3px 0 0; font-size:12px';
   const css = `rgb(${mj.color.map(c => Math.round(c * 255)).join(',')})`;
-  lab.innerHTML = `<input type="checkbox" ${defaultOn ? 'checked' : ''}> <span style="color:${css}">■</span> ${labelText}（${mj.n_components} 段 · ${(nf / 1000).toFixed(0)}k 面）`;
+  lab.innerHTML = `<input type="checkbox" ${defaultOn ? 'checked' : ''}> <span style="color:${css}">■</span> ${badge ? `<span style="background:${badge[1]};color:#fff;padding:0 4px;border-radius:3px">${badge[0]}</span> ` : ''}${labelText}（${mj.n_components} 段 · ${(nf / 1000).toFixed(0)}k 面）`;
   lab.querySelector('input').onchange = e => { mesh.visible = e.target.checked; };
   document.getElementById('cells-ui').appendChild(lab);
 }
 try {
-  await loadMeshLayer('mesh_lobes', '真实肺叶轮廓（LeGO-3D 光片）', 0.10, true);
-  await loadMeshLayer('mesh_vessels_real', '真实血管树（LeGO-3D 光片）', 1.0, true);
-  await loadMeshLayer('mesh_capillaries', '毛细血管网（LeGO-3D）', 0.55, true);
-  await loadMeshLayer('mesh_tumor488_', '肿瘤结节·488亚克隆（真实位置）', 0.95, true);
-  await loadMeshLayer('mesh_tumor561_', '肿瘤结节·561亚克隆（真实位置）', 0.95, true);
-  await loadMeshLayer('mesh_ducts', '腺体/气道（数据驱动）', 0.60, false);
-  await loadMeshLayer('mesh_vessels', '血管（程序化支架）', 1.0, false);
+  await loadMeshLayer('mesh_lobes', '肺叶轮廓（LeGO-3D MDA_lung2 光片）', 0.10, true, ['分割', '#2563eb']);
+  await loadMeshLayer('mesh_vessels_real', '血管铸型树（LeGO-3D 638nm）', 1.0, true, ['分割', '#2563eb']);
+  await loadMeshLayer('mesh_capillaries', '毛细血管网（LeGO-3D L3）', 0.55, true, ['分割', '#2563eb']);
+  await loadMeshLayer('mesh_tumor488_', '转移灶结节·488 亚克隆', 0.95, true, ['分割', '#2563eb']);
+  await loadMeshLayer('mesh_tumor561_', '转移灶结节·561 亚克隆', 0.95, true, ['分割', '#2563eb']);
+  await loadMeshLayer('mesh_ducts', '腺体/气道（扩散体积分割，占位）', 0.60, false, ['合成', '#dc2626']);
+  await loadMeshLayer('mesh_vessels', '血管（程序化支架，占位）', 1.0, false, ['合成', '#dc2626']);
 } catch (e) { window.__errs.push('mesh: ' + String(e)); }
 
 document.getElementById('cy').oninput = e => {
