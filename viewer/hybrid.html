@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>合成混合器官 · MDA_lung2 + CODA 架构（明确标注）</title>
+<style>
+  body { margin: 0; background: #141419; color: #ddd; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; overflow: hidden; }
+  #c3d { position: fixed; left: 0; top: 0; width: 62vw; height: 100vh; }
+  #panel { position: fixed; right: 0; top: 0; width: 38vw; height: 100vh; overflow-y: auto; background: #22242a; padding: 10px 14px; box-sizing: border-box; font-size: 12.5px; }
+  h2 { font-size: 15px; margin: 4px 0; }
+  h3 { font-size: 13px; margin: 12px 0 4px; color: #9ab; }
+  .badge { display: inline-block; color: #fff; padding: 0 5px; border-radius: 3px; font-size: 11px; margin-right: 4px; }
+  .m { background: #16a34a; } .s { background: #2563eb; } .i { background: #b45309; } .y { background: #dc2626; } .u { background: #6b7280; }
+  .warn { background: #3a2410; border-left: 3px solid #b45309; padding: 8px 10px; font-size: 12px; line-height: 1.7; }
+  table { border-collapse: collapse; font-size: 11.5px; width: 100%; }
+  td, th { border: 1px solid #444; padding: 2px 6px; text-align: left; }
+  label { display: block; margin: 2px 0; font-size: 12px; }
+  a { color: #6ab0ff; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="c3d"></canvas>
+<div id="panel">
+  <h2>合成混合器官 · Hybrid Organ</h2>
+  <div class="warn">
+    ⚠ <b>这是合成混合器官，不代表任何真实动物。</b><br>
+    <span class="badge m">实测</span>MDA_lung2 元素（肺叶轮廓/转移灶/血管铸型）= NSG 小鼠 + 人源 MDA-MB-231 转移灶，光片实测。<br>
+    <span class="badge i">实测架构·变形合成</span>CODA 元素（血管/细支气管/癌灶树）= 另一只小鼠的 150 层连续切片实测架构，经<b>发明的仿射变形</b>嵌入 MDA 肺叶轮廓。
+    跨标本拼合的变形不代表真实解剖关系。变形误差见下表。
+  </div>
+  <h3>元素（点击勾选显隐）</h3>
+  <div id="layers"></div>
+  <h3>变形诚实度（发明的变形有多大误差）</h3>
+  <div id="honestBox" style="font-size:12px;line-height:1.8"></div>
+  <h3>结构统计先验（CODA 实测 → 模拟参数）</h3>
+  <div id="statBox" style="font-size:12px;line-height:1.8"></div>
+  <h3>分子动态层（数据驱动动画）</h3>
+  <div style="font-size:12px;line-height:1.8">
+    <label><input type="checkbox" id="flowOn"> 血流动画（CODA 骨架路径 + 小鼠肺循环文献参数）</label>
+    时间慢放 <input id="timeScale" type="range" min="5" max="200" value="50" style="width:120px"> 1/<span id="tsLabel">50</span>
+    <span style="color:#778">（真实心率 550bpm 人眼不可辨）</span>
+  </div>
+  <h3>分子模块分数（GSE300613 Visium 实测 · 原发移植瘤切片）</h3>
+  <div style="font-size:12px">
+    切片 <select id="vsSlice"><option value="S5">S5 (1170 spots)</option><option value="S7">S7 (1105 spots)</option></select>
+    模块 <select id="vsMod"><option value="hypoxia">缺氧 HIF1A/VEGFA/CA9…</option><option value="proliferation">增殖 MKI67/TOP2A…</option><option value="emt">EMT VIM/FN1…</option><option value="angiogenesis">血管生成 VEGFA/KDR/PECAM1…</option><option value="immune_myeloid">髓系免疫 PTPRC/CD68…</option></select>
+  </div>
+  <canvas id="vsCv" width="360" height="300" style="background:#111;margin-top:4px"></canvas>
+  <div id="vsStat" style="font-size:11.5px;line-height:1.7"></div>
+  <h3>生理参数（文献常数，非本数据测量）</h3>
+  <div id="physBox" style="font-size:11.5px;line-height:1.8"></div>
+  <h3>诚实声明</h3>
+  <div id="noteBox" style="font-size:11.5px;line-height:1.7;color:#caa"></div>
+  <h3>溯源</h3>
+  <div id="srcBox" style="font-size:11px;line-height:1.7;color:#bbc"></div>
+  <h3>器官动态（呼吸扩张 + 心搏血流）</h3>
+  <div style="font-size:12px;line-height:1.8">
+    <label><input type="checkbox" id="breathOn"> 呼吸扩张（小鼠 180/min 文献值，随慢放同步）</label>
+  </div>
+  <h3>单细胞层（GSE299393 · 131,062 细胞）</h3>
+  <div id="scrnaNote" style="font-size:11.5px;line-height:1.7;color:#caa"></div>
+  <div style="font-size:12px;margin-top:4px">
+    着色 <select id="scColor"><option value="state">细胞状态（优势模块）</option><option value="tissue">取材部位</option></select>
+    <span style="color:#778">点击散点 → 该细胞的基因表达图谱</span>
+  </div>
+  <canvas id="umapCv" width="360" height="280" style="background:#111;margin-top:4px;cursor:crosshair"></canvas>
+  <div id="cellInfo" style="font-size:11.5px;line-height:1.7;min-height:34px"></div>
+  <canvas id="geneCv" width="360" height="230" style="background:#111;margin-top:4px"></canvas>
+  <h3>药物模拟（文献 PK/PD 参数驱动）</h3>
+  <div style="font-size:12px;line-height:1.9">
+    药物 <select id="drugSel"><option value="doxorubicin">阿霉素 Doxorubicin</option><option value="paclitaxel">紫杉醇 Paclitaxel</option></select>
+    剂量 <input id="doseIn" type="number" value="2.5" step="0.5" min="0.5" max="20" style="width:56px"> mg/kg
+    <button id="doseBtn">💉 加药</button> <button id="resetBtn">重置</button><br>
+    模拟 <select id="simDays"><option value="3">3 天</option><option value="7" selected>7 天</option><option value="14">14 天</option><option value="30">30 天</option></select>
+    <label style="display:inline"><input type="checkbox" id="playSim" checked> 播放动态</label>
+    <span id="simClock" style="color:#7fd;font-weight:bold"></span>
+  </div>
+  <canvas id="pkCv" width="360" height="150" style="background:#111;margin-top:4px"></canvas>
+  <canvas id="volCv" width="360" height="180" style="background:#111;margin-top:4px"></canvas>
+  <div id="drugNote" style="font-size:11.5px;line-height:1.7;color:#caa"></div>
+</div>
+<script> window.__errs = []; addEventListener('error', e => __errs.push(String(e.message || e.error))); addEventListener('unhandledrejection', e => __errs.push('rej: '+String(e.reason))); </script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const D = './data/hybrid/';
+const man = await (await fetch(D + 'manifest.json')).json();
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c3d'), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x141419);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+function layout() {
+  const iw = Math.max(innerWidth || 0, 800), ih = Math.max(innerHeight || 0, 600);
+  renderer.setSize(iw * 0.62, ih);
+  camera.aspect = (iw * 0.62) / ih;
+  camera.updateProjectionMatrix();
+}
+layout();
+addEventListener('resize', layout);
+scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+const dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(2, 3, 4); scene.add(dl);
+const dl2 = new THREE.DirectionalLight(0x8899ff, 0.35); dl2.position.set(-3, -1, -2); scene.add(dl2);
+const root = new THREE.Group(); scene.add(root);
+
+async function gunz(url) {
+  const r = await fetch(url);
+  const buf = (r.headers.get('Content-Encoding') || '').includes('gzip')
+    ? await r.arrayBuffer()
+    : await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  return buf;
+}
+const STYLE = {
+  mda_lobe_silhouette: { color: 0xd8c9c0, opacity: 0.10, label: 'MDA 肺叶轮廓', badge: ['实测', '#16a34a'] },
+  mda_mets488: { color: 0x22c55e, opacity: 0.95, label: 'MDA 转移灶 488nm', badge: ['实测', '#16a34a'] },
+  mda_mets561: { color: 0xe879f9, opacity: 0.95, label: 'MDA 转移灶 561nm', badge: ['实测', '#16a34a'] },
+  mda_vessel_cast: { color: 0xd64545, opacity: 0.45, label: 'MDA 血管铸型 638nm', badge: ['实测', '#16a34a'] },
+  coda_bronchioles_warped: { color: 0xf5a623, opacity: 0.85, label: 'CODA 细支气管树(变形嵌入)', badge: ['实测架构·变形合成', '#b45309'] },
+  coda_vasculature_warped: { color: 0x4f9cf7, opacity: 0.8, label: 'CODA 血管树(变形嵌入)', badge: ['实测架构·变形合成', '#b45309'] },
+  coda_cancer_warped: { color: 0xff3030, opacity: 0.95, label: 'CODA 癌灶(变形嵌入)', badge: ['实测架构·变形合成', '#b45309'] }
+};
+const meshes = {};
+let min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9];
+for (const [key, el] of Object.entries(man.elements)) {
+  const buf = await gunz(D + el.file);
+  const dv = new DataView(buf);
+  const nv = dv.getUint32(0, true), nf = dv.getUint32(4, true);
+  const verts = new Float32Array(buf, 8, nv * 3);   // (x,y,z) µm
+  const faces = new Uint32Array(buf, 8 + nv * 12, nf * 3);
+  for (let i = 0; i < nv * 3; i += 3)
+    for (let k = 0; k < 3; k++) {
+      if (verts[i + k] < min[k]) min[k] = verts[i + k];
+      if (verts[i + k] > max[k]) max[k] = verts[i + k];
+    }
+  const st = STYLE[key];
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(verts), 3));
+  geo.setIndex(new THREE.BufferAttribute(faces, 1));
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+    color: st.color, transparent: true, opacity: st.opacity, roughness: 0.45, metalness: 0.05,
+    side: THREE.DoubleSide, depthWrite: st.opacity > 0.5 }));
+  mesh.userData = { key, label: st.label, badge: st.badge, nv, nf, src: el.src };
+  root.add(mesh);
+  meshes[key] = mesh;
+}
+// 归一化到单位盒并居中
+const scale = 1 / Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
+root.scale.setScalar(scale * 1.4);
+root.position.set(-(min[0] + max[0]) / 2 * scale * 1.4, -(min[1] + max[1]) / 2 * scale * 1.4, -(min[2] + max[2]) / 2 * scale * 1.4);
+camera.position.set(1.7, 1.2, 1.5);
+
+const layerDiv = document.getElementById('layers');
+Object.values(meshes).forEach(m => {
+  const lab = document.createElement('label');
+  const css = '#' + m.material.color.getHexString();
+  lab.innerHTML = `<input type="checkbox" checked> <span style="color:${css}">■</span> ` +
+    `<span class="badge" style="background:${m.userData.badge[1]}">${m.userData.badge[0]}</span> ${m.userData.label} <span style="color:#778">${m.userData.nv}v/${m.userData.nf}f</span>`;
+  lab.querySelector('input').onchange = e => { m.visible = e.target.checked; };
+  lab.title = m.userData.src;
+  layerDiv.appendChild(lab);
+});
+const wh = man.warp_honesty;
+document.getElementById('honestBox').innerHTML =
+  `变形类型: ${wh.warp_type}<br>` +
+  `CODA 表面 → MDA 轮廓距离: median <b>${wh.coda_surface_to_mda_um.median}µm</b> (p90 ${wh.coda_surface_to_mda_um.p90}µm)<br>` +
+  `MDA 轮廓 → CODA 表面距离: median <b>${wh.mda_surface_to_coda_um.median}µm</b> (p90 ${wh.mda_surface_to_coda_um.p90}µm)<br>` +
+  `近似 Hausdorff: ${wh.approx_hausdorff_um}µm<br>` +
+  `<span style="color:#caa">${wh.note}</span>`;
+const stats = await (await fetch('./data/coda/coda_stats.json')).json().catch(() => null);
+if (stats) {
+  const s = stats.architecture_stats;
+  document.getElementById('statBox').innerHTML =
+    `血管直径 median ${s.vasculature_diameter.median_um}µm (p10–p90: ${s.vasculature_diameter.p10_um}–${s.vasculature_diameter.p90_um}) · ` +
+    `细支气管 median ${s.bronchioles_diameter.median_um}µm · 分支点 ${s.vasculature_skeleton_8um.branchpoints} · ` +
+    `段长 median ${s.vasculature_skeleton_8um.segment_length_um.median}µm · 肺泡密度 ${(s.alveoli_density.mean * 100).toFixed(1)}%<br>` +
+    `<span style="color:#aab">本场景的血管/细支气管架构直接来自 CODA 实测体（仅变形为合成），无需程序化生成。</span>`;
+}
+document.getElementById('srcBox').innerHTML =
+  `生成脚本: 服务器 <code>/mnt/storage/bzhang/morphgen/scripts/hybrid_organ.py</code> + <code>spatial_dyn.py</code>（日志 <code>logs/hybrid_organ2.log</code> / <code>logs/spatial_dyn2.log</code>）<br>` +
+  `产物: <code>/mnt/storage/bzhang/morphgen/runs/hybrid_web/</code>（+dynamics/）· 坐标单位: µm (x,y,z)<br>` +
+  `MDA_lung2: LeGO-3D S-BIAD2145（L3, xy=32.93µm z=2.92µm）· CODA: Kiemen Nat Methods 2022 教程集复现（4×4×10µm）· ` +
+  `分子: GSE300613 Visium（MDA-MB-231 异种移植瘤）`;
+
+// ── 分子动态层 ──
+const DD = './data/hybrid/dynamics/';
+const physio = await (await fetch(DD + 'physiology_constants.json')).json();
+const mol = await (await fetch(DD + 'molecular_summary.json')).json();
+const affine = await (await fetch(D + 'warp_affine.json')).json();
+const flow = await (await fetch(DD + 'flow_paths.json')).json();
+document.getElementById('physBox').innerHTML = Object.entries(physio).filter(([k]) => !k.endsWith('note')).map(([k, v]) =>
+  `<b>${k}</b>: ${v.value}（范围 ${v.range[0]}–${v.range[1]}）· ${v.src}`).join('<br>') + `<br><span style="color:#778">${physio.time_scale_note}</span>`;
+document.getElementById('noteBox').innerHTML = mol.honest_notes.join('<br>');
+
+// Visium 模块分数散点
+const vsCache = {};
+const vsCv = document.getElementById('vsCv'), vsCtx = vsCv.getContext('2d');
+async function drawVisium() {
+  const tag = document.getElementById('vsSlice').value, mod = document.getElementById('vsMod').value;
+  if (!vsCache[tag]) vsCache[tag] = await (await fetch(DD + `visium_${tag}_scores.json`)).json();
+  const d = vsCache[tag], sc = d[mod], xy = d.xy;
+  const mx = Math.max(...sc), mn = Math.min(...sc);
+  const xs = xy.map(p => p[0]), ys = xy.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  vsCtx.fillStyle = '#111'; vsCtx.fillRect(0, 0, 360, 300);
+  const k = Math.min(340 / (x1 - x0), 280 / (y1 - y0));
+  for (let i = 0; i < sc.length; i++) {
+    const t = (sc[i] - mn) / (mx - mn || 1);
+    vsCtx.fillStyle = `rgb(${Math.round(40 + 215 * t)},${Math.round(60 + 100 * t)},${Math.round(140 - 100 * t)})`;
+    vsCtx.fillRect(10 + (xs[i] - x0) * k, 10 + (ys[i] - y0) * k, 3, 3);
+  }
+  const sl = mol.slices[tag === 'S5' ? 0 : 1];
+  document.getElementById('vsStat').innerHTML =
+    `${tag} · ${mod}: median ${sl[mod].median} p90 ${sl[mod].p90}（CPM10k 相对指标）· ` +
+    `缺氧-血管生成 spot 相关 r=${sl.corr_hypoxia_angiogenesis}（弱，如实报告）`;
+}
+document.getElementById('vsSlice').onchange = drawVisium;
+document.getElementById('vsMod').onchange = drawVisium;
+drawVisium();
+
+// 血流粒子动画: 路径(CODA 原始 (x,y,z)µm) -> (z,y,x) -> 仿射 -> (x,y,z) -> 场景
+const A = affine.A, cm = affine.c_mu_zyx, mm = affine.m_mu_zyx;
+function warpXYZ(p) {  // [x,y,z] -> [x,y,z]
+  const q = [p[2] - cm[0], p[1] - cm[1], p[0] - cm[2]];      // to zyx, minus c_mu
+  const r = [0, 1, 2].map(i => q[0] * A[0][i] + q[1] * A[1][i] + q[2] * A[2][i]);  // q @ A.T
+  return [r[2] + mm[2], r[1] + mm[1], r[0] + mm[0]];
+}
+const warpedPaths = flow.paths.map(path => path.map(warpXYZ));
+const pathLen = warpedPaths.map(p => { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0]-p[i-1][0], p[i][1]-p[i-1][1], p[i][2]-p[i-1][2]); return L; });
+const NPART = 1500;
+const part = [];   // {path, t(0..1), speed}
+for (let i = 0; i < NPART; i++) {
+  const pi = Math.floor(Math.random() * warpedPaths.length);
+  part.push({ pi, t: Math.random(), v: (0.3 + Math.random() * 1.2) * physio.capillary_rbc_velocity_mm_s.value * 1000 });  // µm/s
+}
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NPART * 3), 3));
+const pMat = new THREE.PointsMaterial({ color: 0xff5555, size: 1.6, transparent: true, opacity: 0.9, sizeAttenuation: false });
+const particles = new THREE.Points(pGeo, pMat);
+particles.visible = false;
+root.add(particles);
+document.getElementById('flowOn').onchange = e => { particles.visible = e.target.checked; };
+document.getElementById('timeScale').oninput = e => { document.getElementById('tsLabel').textContent = e.target.value; };
+const HR_HZ = physio.heart_rate_bpm.value / 60 / 50;   // 慢放 1/50 基准
+let lastT = performance.now();
+function stepFlow(now) {
+  if (!particles.visible) { lastT = now; return; }
+  const ts = +document.getElementById('timeScale').value;
+  const dt = (now - lastT) / 1000 / ts;  // 慢放后的真实秒
+  lastT = now;
+  const pulse = 0.6 + 0.4 * Math.sin(2 * Math.PI * HR_HZ * (now / 1000) * 50 / ts);  // 心搏波形
+  const pos = pGeo.attributes.position.array;
+  for (let i = 0; i < NPART; i++) {
+    const P = part[i], path = warpedPaths[P.pi], L = pathLen[P.pi];
+    P.t += P.v * pulse * dt / (L || 1);
+    if (P.t >= 1) { P.t = 0; P.pi = Math.floor(Math.random() * warpedPaths.length); }
+    const pth = warpedPaths[P.pi], fidx = P.t * (pth.length - 1), i0 = Math.floor(fidx), fr = fidx - i0;
+    const a = pth[i0], b = pth[Math.min(i0 + 1, pth.length - 1)];
+    pos[i * 3] = a[0] + (b[0] - a[0]) * fr;
+    pos[i * 3 + 1] = a[1] + (b[1] - a[1]) * fr;
+    pos[i * 3 + 2] = a[2] + (b[2] - a[2]) * fr;
+  }
+  pGeo.attributes.position.needsUpdate = true;
+}
+function loop(now) {
+  controls.update();
+  stepFlow(now || performance.now());
+  stepBreath(now || performance.now());
+  if (sim && simPlaying) {
+    simT += ((now - lastSimT) / 1000) * 24;   // 播放速度 1 天/秒
+    lastSimT = now;
+    const maxT = +document.getElementById('simDays').value * 24;
+    if (simT >= maxT) { simT = maxT; simPlaying = false; }
+    drawSim(); applyDrugToScene();
+  } else lastSimT = now || performance.now();
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+let lastSimT = performance.now();
+// ── 器官动态：呼吸扩张 ──
+const baseScale = scale * 1.4;
+const basePos = root.position.clone();
+const respBpm = (physio.respiration_rate_bpm || physio.respiratory_rate_bpm || { value: 180 }).value;
+const BREATH_HZ = respBpm / 60 / 50;   // 与血流同一慢放基准
+function stepBreath(now) {
+  const on = document.getElementById('breathOn').checked;
+  const ts = +document.getElementById('timeScale').value;
+  const s = on ? 1 + 0.035 * Math.sin(2 * Math.PI * BREATH_HZ * (now / 1000) * 50 / ts) : 1;
+  root.scale.setScalar(baseScale * s);
+  root.position.copy(basePos).multiplyScalar(s);
+}
+
+// ── 单细胞层（GSE299393）──
+const SD = DD + 'scrna/';
+const scrna = await (await fetch(SD + 'scrna_cells.json')).json();
+const scrnaSum = await (await fetch(SD + 'scrna_summary.json')).json();
+const gbuf = await (await fetch(SD + 'gene_panel.bin')).arrayBuffer();
+const gq = new Uint8Array(gbuf);
+const NGENE = scrna.genes.length, NCELL = scrna.n_cells_exported;
+const MODULE_COLORS = { proliferation: '#f87171', hypoxia: '#38bdf8', emt: '#a78bfa', metabolism: '#34d399', angiogenesis: '#fbbf24', stress_apoptosis: '#fb923c', immune_signal: '#e879f9', mixed: '#999999' };
+function moduleOf(label) { const p = String(label).split('-'); return p.length > 1 ? p[p.length - 1] : 'mixed'; }
+const STATE_COLORS = scrna.states.map(s => MODULE_COLORS[moduleOf(s)] || '#999');
+const TISSUE_COLORS = ['#4f9cf7', '#f5a623', '#22c55e', '#e879f9'];
+document.getElementById('scrnaNote').innerHTML =
+  `⚠ 该数据仅比对到人基因组（GRCh38）→ 捕获的 131,062 个细胞<b>全部是人源 MDA-MB-231 肿瘤细胞</b>；` +
+  `小鼠宿主细胞无法从此矩阵识别（需原始 FASTQ 重比对到混合参考基因组，已列入缺口清单）。` +
+  `下方 UMAP 为分层抽样 ${NCELL.toLocaleString()} 个细胞，按 7 个文献模块评分的优势状态着色。`;
+const umapCv = document.getElementById('umapCv'), uctx = umapCv.getContext('2d');
+const ux = scrna.umap.map(p => p[0]), uy = scrna.umap.map(p => p[1]);
+const ux0 = Math.min(...ux), ux1 = Math.max(...ux), uy0 = Math.min(...uy), uy1 = Math.max(...uy);
+const uk = Math.min(340 / (ux1 - ux0), 262 / (uy1 - uy0));
+function drawUMAP() {
+  uctx.fillStyle = '#111'; uctx.fillRect(0, 0, 360, 280);
+  const mode = document.getElementById('scColor').value;
+  for (let i = 0; i < NCELL; i++) {
+    const c = mode === 'state' ? STATE_COLORS[scrna.state_id[i]] : TISSUE_COLORS[scrna.tissue_id[i] % 4];
+    uctx.fillStyle = c;
+    uctx.fillRect(10 + (ux[i] - ux0) * uk, 8 + (uy[i] - uy0) * uk, 1.6, 1.6);
+  }
+  // 图例：按模块着色（同模块的簇同色）
+  const items = mode === 'state' ? Object.keys(MODULE_COLORS).filter(m => scrna.states.some(s => moduleOf(s) === m)) : scrna.tissues;
+  const cols = mode === 'state' ? items.map(m => MODULE_COLORS[m]) : TISSUE_COLORS;
+  uctx.font = '10px sans-serif';
+  items.forEach((s, i) => {
+    const lx = 12 + (i % 4) * 88, ly = 270 - Math.floor(i / 4) * 12;
+    uctx.fillStyle = cols[i % cols.length]; uctx.fillRect(lx, ly - 7, 8, 8);
+    uctx.fillStyle = '#bbc'; uctx.fillText(s, lx + 11, ly);
+  });
+}
+document.getElementById('scColor').onchange = drawUMAP;
+drawUMAP();
+function showCell(i) {
+  const st = scrna.states[scrna.state_id[i]], ti = scrna.tissues[scrna.tissue_id[i]];
+  document.getElementById('cellInfo').innerHTML =
+    `细胞 #${i} · 样本 <b>${scrna.sample[i]}</b> · 部位 <b>${ti}</b> · 状态 <b style="color:${STATE_COLORS[scrna.state_id[i]]}">${st}</b> · Leiden 簇 ${scrna.leiden[i]}` +
+    `<br><span style="color:#778">表达值 = log1p(CPM×10⁴)，按各基因最大值归一显示（括号内为原始值）</span>`;
+  const row = gq.subarray(i * NGENE, (i + 1) * NGENE);
+  const vals = scrna.genes.map((g, j) => [g, row[j] / 255 * scrna.gene_max[j], row[j] / 255]);
+  vals.sort((a, b) => b[1] - a[1]);
+  const gctx = document.getElementById('geneCv').getContext('2d');
+  gctx.fillStyle = '#111'; gctx.fillRect(0, 0, 360, 230);
+  const show = vals.slice(0, 18), vm = show[0][1] || 1;
+  gctx.font = '10px sans-serif';
+  show.forEach((v, k) => {
+    const y = 6 + k * 12.4;
+    gctx.fillStyle = '#9ab'; gctx.fillText(v[0], 4, y + 8);
+    gctx.fillStyle = STATE_COLORS[scrna.state_id[i]];
+    gctx.fillRect(70, y, v[2] * 250, 9);
+    gctx.fillStyle = '#bbc'; gctx.fillText(v[1].toFixed(2), 74 + v[2] * 250, y + 8);
+  });
+}
+umapCv.addEventListener('click', e => {
+  const r = umapCv.getBoundingClientRect();
+  const px = (e.clientX - r.left) * (360 / r.width), py = (e.clientY - r.top) * (280 / r.height);
+  let best = -1, bd = 1e9;
+  for (let i = 0; i < NCELL; i++) {
+    const dx = 10 + (ux[i] - ux0) * uk - px, dy = 8 + (uy[i] - uy0) * uk - py;
+    const d = dx * dx + dy * dy;
+    if (d < bd) { bd = d; best = i; }
+  }
+  if (best >= 0 && bd < 400) showCell(best);
+});
+
+// ── 药物模拟（文献 PK/PD 参数）──
+const drugModel = await (await fetch(DD + 'drug_model.json')).json();
+const STATE_KEYS = scrna.states;
+const _cnt = new Array(STATE_KEYS.length).fill(0);
+for (let i = 0; i < NCELL; i++) _cnt[scrna.state_id[i]]++;
+const _tot = _cnt.reduce((a, b) => a + b, 0);
+const stFrac0 = _cnt.map(c => c / _tot);   // 基线状态构成：来自 scRNA 实测（60k 分层抽样，簇标签）
+const TUMOR_KEYS = ['mda_mets488', 'mda_mets561', 'coda_cancer_warped'];
+// 每顶点血管距离（服务器预计算，存在则加载）
+const drugDist = {};
+for (const k of TUMOR_KEYS) {
+  try {
+    const b = await (await fetch(DD + `drugdist_${k}.bin`)).arrayBuffer();
+    if (b.byteLength > 16) drugDist[k] = new Float32Array(b);
+  } catch (e) { /* 缺失则均匀递送 */ }
+}
+TUMOR_KEYS.forEach(k => {
+  const m = meshes[k]; if (!m) return;
+  const n = m.geometry.attributes.position.count;
+  const base = new Float32Array(n * 3);
+  const c = new THREE.Color(STYLE[k].color);
+  for (let i = 0; i < n; i++) { base[i * 3] = c.r; base[i * 3 + 1] = c.g; base[i * 3 + 2] = c.b; }
+  m.geometry.setAttribute('color', new THREE.BufferAttribute(base.slice(), 3));
+  m.userData.baseColor = base;
+});
+let sim = null, simPlaying = false, simT = 0;  // simT in hours
+function runSim() {
+  const dk = document.getElementById('drugSel').value;
+  const dose = +document.getElementById('doseIn').value;
+  const days = +document.getElementById('simDays').value;
+  const drug = drugModel.drugs[dk];
+  const pk = drug.pk, pd = drug.pd;
+  const dt = 0.25, steps = Math.round(days * 24 / dt);
+  const ka = pk.ka_per_h, k10 = Math.log(2) / pk.t_half_beta_h, kα = Math.log(2) / pk.t_half_alpha_h;
+  const doseScale = dose / drug.dose_mgkg;
+  const g = drugModel.growth.growth_rate_per_hour, K = drugModel.growth.carrying_capacity_rel;
+  const sens = STATE_KEYS.map(s => (pd.state_sensitivity[s] != null ? pd.state_sensitivity[s] : (pd.state_sensitivity[moduleOf(s)] != null ? pd.state_sensitivity[moduleOf(s)] : 1.0)));
+  const N = stFrac0.slice(), Nctl = stFrac0.slice();
+  const out = { t: [], cp: [], ct: [], vol: [], volCtl: [], stateFrac: [], delay: pd.apoptosis_delay_h };
+  let gut = 1;
+  for (let s = 0; s <= steps; s++) {
+    const t = s * dt;
+    // 闭合形式血浆浓度（示意级双指数+吸收）
+    const abs = 1 - Math.exp(-ka * t);
+    let cp = drugModel.drugs[dk].pk.cmax_um_plasma * doseScale * abs *
+      (pk.alpha_fraction * Math.exp(-kα * t) + (1 - pk.alpha_fraction) * Math.exp(-k10 * t));
+    // 肿瘤浓度 ODE（显式欧拉，小 dt）
+    const prevCt = out.ct.length ? out.ct[out.ct.length - 1] : 0;
+    const ct = Math.max(0, prevCt + dt * (pk.tumor_uptake.k_in_per_h * cp - pk.tumor_uptake.k_out_per_h * prevCt));
+    const killF = t > pd.apoptosis_delay_h ? pd.emax_kill_per_h * Math.pow(ct, pd.hill) / (Math.pow(pd.ec50_um, pd.hill) + Math.pow(ct, pd.hill)) : 0;
+    let Nt = 0;
+    for (let i = 0; i < N.length; i++) {
+      N[i] = Math.max(0, N[i] + dt * (g * N[i] * (1 - 1 / K) - killF * sens[i] * N[i]) - dt * drugModel.myeloid_clearance.max_clearance_per_h * killF * N[i] * 10);
+      Nctl[i] = Nctl[i] + dt * g * Nctl[i] * (1 - 1 / K);
+      Nt += N[i];
+    }
+    const NtCtl = Nctl.reduce((a, b) => a + b, 0);
+    if (s % 4 === 0) {
+      out.t.push(t); out.cp.push(cp); out.ct.push(ct);
+      out.vol.push(Nt); out.volCtl.push(NtCtl);
+      out.stateFrac.push(N.map(x => x / (Nt || 1)));
+    }
+  }
+  return out;
+}
+function drawSim() {
+  if (!sim) return;
+  const pkc = document.getElementById('pkCv').getContext('2d');
+  pkc.fillStyle = '#111'; pkc.fillRect(0, 0, 360, 150);
+  const t72 = sim.t.filter(t => t <= 72);
+  const cpm = Math.max(...sim.cp, 1e-9), ctm = Math.max(...sim.ct, 1e-9);
+  pkc.strokeStyle = '#f59e0b'; pkc.beginPath();
+  t72.forEach((t, i) => { const x = 8 + t / 72 * 344, y = 138 - sim.cp[i] / cpm * 120; i ? pkc.lineTo(x, y) : pkc.moveTo(x, y); });
+  pkc.stroke();
+  pkc.strokeStyle = '#38bdf8'; pkc.beginPath();
+  t72.forEach((t, i) => { const x = 8 + t / 72 * 344, y = 138 - sim.ct[i] / ctm * 120; i ? pkc.lineTo(x, y) : pkc.moveTo(x, y); });
+  pkc.stroke();
+  pkc.fillStyle = '#f59e0b'; pkc.fillText('血浆浓度', 10, 12);
+  pkc.fillStyle = '#38bdf8'; pkc.fillText('肿瘤内浓度', 80, 12);
+  pkc.fillStyle = '#778'; pkc.fillText('0–72h（示意级 PK，文献参数）', 190, 12);
+  // 当前时间指针
+  if (simT <= 72) { pkc.strokeStyle = '#7fd'; pkc.beginPath(); pkc.moveTo(8 + simT / 72 * 344, 16); pkc.lineTo(8 + simT / 72 * 344, 140); pkc.stroke(); }
+  // 体积曲线
+  const vc = document.getElementById('volCv').getContext('2d');
+  vc.fillStyle = '#111'; vc.fillRect(0, 0, 360, 180);
+  const vm = Math.max(...sim.volCtl, 1e-9);
+  vc.strokeStyle = '#666'; vc.setLineDash([4, 3]); vc.beginPath();
+  sim.t.forEach((t, i) => { const x = 8 + t / sim.t[sim.t.length - 1] * 344, y = 166 - sim.volCtl[i] / vm * 140; i ? vc.lineTo(x, y) : vc.moveTo(x, y); });
+  vc.stroke(); vc.setLineDash([]);
+  vc.strokeStyle = '#f87171'; vc.beginPath();
+  sim.t.forEach((t, i) => { const x = 8 + t / sim.t[sim.t.length - 1] * 344, y = 166 - sim.vol[i] / vm * 140; i ? vc.lineTo(x, y) : vc.moveTo(x, y); });
+  vc.stroke();
+  vc.fillStyle = '#666'; vc.fillText('对照（未给药）', 10, 12);
+  vc.fillStyle = '#f87171'; vc.fillText('给药组', 90, 12);
+  // 状态堆叠条（当前时刻）
+  const si = Math.min(sim.stateFrac.length - 1, Math.floor(simT / (sim.t[sim.t.length - 1]) * (sim.stateFrac.length - 1)));
+  const frac = sim.stateFrac[Math.max(0, si)];
+  let bx = 8;
+  frac.forEach((f, i) => {
+    const w = f * 344;
+    vc.fillStyle = STATE_COLORS[i]; vc.fillRect(bx, 172, w, 6); bx += w;
+  });
+  vc.fillStyle = '#bbc'; vc.fillText('肿瘤细胞状态构成（当前时刻）', 170, 178);
+}
+function applyDrugToScene() {
+  if (!sim) return;
+  const days = +document.getElementById('simDays').value;
+  const i = Math.min(sim.t.length - 1, Math.max(0, Math.floor(simT / (days * 24) * (sim.t.length - 1))));
+  const killFrac = 1 - sim.vol[i] / sim.volCtl[i];
+  const vScale = Math.pow(sim.vol[i] / (sim.vol[0] || 1), 1 / 3);
+  const L = drugModel.diffusion.vessel_diffusion_length_um;
+  for (const k of TUMOR_KEYS) {
+    const m = meshes[k]; if (!m) continue;
+    const col = m.geometry.attributes.color;
+    const base = m.userData.baseColor, dd = drugDist[k];
+    if (!col || !base) continue;
+    for (let v = 0; v < col.count; v++) {
+      const delivery = dd ? Math.exp(-dd[v] / L) : 1;
+      const dead = Math.min(1, killFrac * delivery * 1.6);
+      col.array[v * 3] = base[v * 3] * (1 - dead) + 0.25 * dead;
+      col.array[v * 3 + 1] = base[v * 3 + 1] * (1 - dead) + 0.25 * dead;
+      col.array[v * 3 + 2] = base[v * 3 + 2] * (1 - dead) + 0.25 * dead;
+    }
+    col.needsUpdate = true;
+    m.material.vertexColors = true;
+    m.scale.setScalar(Math.max(0.35, vScale));
+  }
+  document.getElementById('simClock').textContent = `T = ${(simT / 24).toFixed(1)} 天 · 肿瘤负荷 ${(sim.vol[i] * 100).toFixed(0)}%（对照 ${(sim.volCtl[i] * 100).toFixed(0)}%）· 杀伤 ${(killFrac * 100).toFixed(0)}%`;
+}
+document.getElementById('doseBtn').onclick = () => {
+  sim = runSim(); simT = 0; simPlaying = document.getElementById('playSim').checked;
+  const dk = document.getElementById('drugSel').value, drug = drugModel.drugs[dk];
+  document.getElementById('drugNote').innerHTML =
+    `参数来源：剂量 ${drug.dose_source}；IC50 ${drug.ic50_source}；PK ${drug.pk.pk_source}。<br>` +
+    `<span style="color:#caa">⚠ ${drugModel.meta.honesty}</span><br>` +
+    `<span style="color:#caa">NSG 宿主无 T/B/NK，仅模拟弱髓系清除；状态敏感性为定性假设（缺氧/EMT 耐药）。</span>`;
+  drawSim(); applyDrugToScene();
+};
+document.getElementById('resetBtn').onclick = () => {
+  sim = null; simPlaying = false; simT = 0;
+  document.getElementById('simClock').textContent = '';
+  for (const k of TUMOR_KEYS) {
+    const m = meshes[k]; if (!m || !m.userData.baseColor) continue;
+    m.geometry.attributes.color.array.set(m.userData.baseColor);
+    m.geometry.attributes.color.needsUpdate = true;
+    m.scale.setScalar(1);
+  }
+  document.getElementById('pkCv').getContext('2d').clearRect(0, 0, 360, 150);
+  document.getElementById('volCv').getContext('2d').clearRect(0, 0, 360, 180);
+  document.getElementById('drugNote').innerHTML = '';
+};
+// 缺口清单
+document.getElementById('drugNote').dataset.gaps = JSON.stringify(drugModel.data_gaps_for_real_calibration);
+
+window.__app = { renderer, scene, camera, controls, THREE };
+window.__simCtl = {
+  setT(h) { simT = h; if (sim) { drawSim(); applyDrugToScene(); } },
+  getT() { return simT; },
+  hasSim() { return !!sim; }
+};
+loop(performance.now());
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# 混合器官查看器（Hybrid Organ Viewer）
+
+本目录是一个自包含的 Three.js 交互查看器，展示 **合成混合器官**：MDA_lung2 光片实测标本（NSG 小鼠 + 人源 MDA-MB-231 乳腺癌肺转移模型）为形态底座，CODA 小鼠肺连续切片实测架构（血管树/细支气管树/癌灶）经**发明的仿射变形**嵌入。页面内所有元素按 实测 / 实测架构·变形合成 / 推断 / 文献常数 分级标注。
+
+## 打开方式
+
+任意静态服务器指向本目录后打开 `hybrid.html`，例如：
+
+```bash
+cd viewer && npx serve .        # 或 python -m http.server
+# 浏览器打开 http://localhost:3000/hybrid.html
+```
+
+## 功能
+
+| 模块 | 内容 | 数据来源 |
+|---|---|---|
+| 3D 器官 | 肺叶轮廓、转移灶（488/561nm）、血管铸型、变形嵌入的 CODA 血管/细支气管/癌灶 | LeGO-3D S-BIAD2145（实测）；CODA 教程集复现（实测架构，变形为合成） |
+| 血流动画 | 1500 粒子沿 CODA 实测骨架 264 条路径，心搏波形调制 | 骨架实测；生理参数为小鼠文献常数 |
+| 呼吸扩张 | 器官随小鼠呼吸频率（180/min 文献值）节律膨胀 | 文献常数，非本数据测量 |
+| 分子模块 | Visium spot 热图（缺氧/增殖/EMT/血管生成/髓系） | GSE300613（实测，MDA-MB-231 异种移植瘤 S5/S7 切片） |
+| 单细胞层 | 131,062 细胞 UMAP（13 个 Leiden 簇按区分度模块命名），点击细胞显示 49 基因表达图谱 | GSE299393（实测） |
+| 药物模拟 | 阿霉素/紫杉醇 PK/PD：浓度曲线、肿瘤负荷 vs 对照、状态构成演变、按血管距离的递送梯度着色 | PK/PD 参数为文献值（见 drug_model.json 逐项来源）；状态敏感性为定性假设 |
+
+## 诚实声明（重要）
+
+- **这是合成混合器官，不代表任何真实动物。** 跨标本拼合的变形是发明的，变形误差在页面"变形诚实度"面板量化（CODA→MDA 表面 median 225.5µm）。
+- GSE299393 单细胞数据仅比对到人基因组（GRCh38），**捕获细胞全部为人源肿瘤细胞**；小鼠宿主细胞不可识别（需原始 FASTQ 重比对混合参考基因组）。
+- 药物模拟 PK 为小鼠文献典型值，**未在本模型实测**；用于校准所需采集的真实数据清单见 `data/hybrid/dynamics/drug_model.json` 的 `data_gaps_for_real_calibration`。
+- 缺氧-血管生成 spot 相关性实测 r = -0.038 / 0.122（弱），页面如实报告。
+- 宿主为 NSG 重度免疫缺陷小鼠，免疫动态仅限髓系。
+
+## 服务器端产物溯源
+
+- 构建脚本：`scripts/`（服务器 `/mnt/storage/bzhang/morphgen/scripts/`：`hybrid_organ.py`、`spatial_dyn.py`、`scrna_annotate.py`、`scrna_cluster_labels.py`、`drug_dist.py`、`drug_model.py`）
+- 产物：`/mnt/storage/bzhang/morphgen/runs/hybrid_web/`（+`dynamics/`）
