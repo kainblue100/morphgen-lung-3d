@@ -50,7 +50,7 @@
   <canvas id="hetCv" width="360" height="150" style="background:#111;margin-top:4px"></canvas>
   <h3>分子动态层（数据驱动动画）</h3>
   <div style="font-size:12px;line-height:1.8">
-    <label><input type="checkbox" id="flowOn"> 血流动画（CODA 骨架路径 + 小鼠肺循环文献参数）</label>
+    <label><input type="checkbox" id="flowOn" checked> 血流动画（CODA 骨架路径 + 小鼠肺循环文献参数）</label>
     时间慢放 <input id="timeScale" type="range" min="5" max="200" value="50" style="width:120px"> 1/<span id="tsLabel">50</span>
     <span style="color:#778">（真实心率 550bpm 人眼不可辨）</span>
   </div>
@@ -268,7 +268,7 @@ function warpXYZ(p) {  // [x,y,z] -> [x,y,z]
 }
 const warpedPaths = flow.paths.map(path => path.map(warpXYZ));
 const pathLen = warpedPaths.map(p => { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0]-p[i-1][0], p[i][1]-p[i-1][1], p[i][2]-p[i-1][2]); return L; });
-const NPART = 1500;
+const NPART = 4000;
 const part = [];   // {path, t(0..1), speed}
 for (let i = 0; i < NPART; i++) {
   const pi = Math.floor(Math.random() * warpedPaths.length);
@@ -276,9 +276,9 @@ for (let i = 0; i < NPART; i++) {
 }
 const pGeo = new THREE.BufferGeometry();
 pGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NPART * 3), 3));
-const pMat = new THREE.PointsMaterial({ color: 0xff5555, size: 1.6, transparent: true, opacity: 0.9, sizeAttenuation: false });
+const pMat = new THREE.PointsMaterial({ color: 0xff4a3d, size: 2.6, transparent: true, opacity: 0.95, sizeAttenuation: false, blending: THREE.AdditiveBlending, depthWrite: false });
 const particles = new THREE.Points(pGeo, pMat);
-particles.visible = false;
+particles.visible = true;
 root.add(particles);
 document.getElementById('flowOn').onchange = e => { particles.visible = e.target.checked; };
 document.getElementById('timeScale').oninput = e => { document.getElementById('tsLabel').textContent = e.target.value; };
@@ -507,7 +507,7 @@ const immPoints = new THREE.Points(immGeo, immMat);
 immPoints.visible = false;
 root.add(immPoints);
 // 药物粒子（沿血管网络输送，青色，给药后血浆存在期间可见）
-const NDRUG = 900;
+const NDRUG = 1500;
 const dpart = [];
 for (let i = 0; i < NDRUG; i++) {
   const pi = Math.floor(Math.random() * warpedPaths.length);
@@ -515,7 +515,7 @@ for (let i = 0; i < NDRUG; i++) {
 }
 const dpGeo = new THREE.BufferGeometry();
 dpGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NDRUG * 3), 3));
-const dpMat = new THREE.PointsMaterial({ color: 0x7fffff, size: 2.2, transparent: true, opacity: 0, sizeAttenuation: false });
+const dpMat = new THREE.PointsMaterial({ color: 0xffe066, size: 3.0, transparent: true, opacity: 0, sizeAttenuation: false, blending: THREE.AdditiveBlending, depthWrite: false });
 const drugParticles = new THREE.Points(dpGeo, dpMat);
 drugParticles.visible = false;
 root.add(drugParticles);
@@ -664,14 +664,19 @@ function applyDrugToScene() {
     m.material.vertexColors = true;
     m.scale.setScalar(Math.max(0.35, vScale));
   }
-  // 血管输送：血浆存在期间（前 ~120h）血管发光 + 药物粒子
-  const plasmaOn = simT <= 120;
+  // 血管输送：血浆存在期间（前 ~168h）血管发光 + 药物粒子；肿瘤近血管区出现青色药物到达光晕
+  const plasmaOn = simT <= 168;
   drugParticles.visible = plasmaOn && cpNorm > 0.02;
-  dpMat.opacity = cpNorm * 0.95;
+  dpMat.opacity = Math.min(1, cpNorm * 1.2);
   for (const vk of VESSEL_KEYS) {
     const vm = meshes[vk]; if (!vm) continue;
     vm.material.emissive = vm.material.emissive || new THREE.Color(0, 0, 0);
     vm.material.emissive.setRGB(cpNorm * 0.5, cpNorm * 0.15, cpNorm * 0.08);
+  }
+  for (const k of TUMOR_KEYS) {
+    const tm = meshes[k]; if (!tm) continue;
+    tm.material.emissive = tm.material.emissive || new THREE.Color(0, 0, 0);
+    tm.material.emissive.setRGB(cpNorm * 0.10, cpNorm * 0.22, cpNorm * 0.22);
   }
   // 免疫浸润：文献 ICD 曲线（onset 72h, tau 96h, NSG 限制见声明）
   const im = drugModel.immune_response || { influx_onset_h: 72, influx_tau_h: 96, fold_change_plateau: 2 };
@@ -720,6 +725,7 @@ document.getElementById('resetBtn').onclick = () => {
   drugParticles.visible = false; dpMat.opacity = 0;
   immPoints.visible = false; immMat.opacity = 0;
   for (const vk of VESSEL_KEYS) { const vm = meshes[vk]; if (vm && vm.material.emissive) vm.material.emissive.setRGB(0, 0, 0); }
+  for (const k of TUMOR_KEYS) { const tm = meshes[k]; if (tm && tm.material.emissive) tm.material.emissive.setRGB(0, 0, 0); }
   document.getElementById('pkCv').getContext('2d').clearRect(0, 0, 360, 150);
   document.getElementById('volCv').getContext('2d').clearRect(0, 0, 360, 180);
   document.getElementById('drugNote').innerHTML = '';
