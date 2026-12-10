@@ -84,7 +84,7 @@
   <div style="font-size:12px;line-height:1.9">
     药物 <select id="drugSel"><option value="doxorubicin">阿霉素 Doxorubicin</option><option value="paclitaxel">紫杉醇 Paclitaxel</option></select>
     剂量 <input id="doseIn" type="number" value="2.5" step="0.5" min="0.5" max="20" style="width:56px"> mg/kg
-    <button id="doseBtn">💉 加药</button> <button id="resetBtn">重置</button><br>
+    <button id="doseBtn">💉 加药</button> <button id="resetBtn">重置</button> <button id="drugViewBtn">🎬 给药特写</button><br>
     模拟 <select id="simDays"><option value="3">3 天</option><option value="7" selected>7 天</option><option value="14">14 天</option><option value="30">30 天</option></select>
     <label style="display:inline"><input type="checkbox" id="playSim" checked> 播放动态</label>
     <span id="simClock" style="color:#7fd;font-weight:bold"></span>
@@ -521,9 +521,9 @@ try {
   root.add(cloudPoints);
 } catch (e) { /* 缺失则药物均匀循环 */ }
 // 药物粒子（80% 走肿瘤供血路径，到达渗出位点后穿出管壁向组织漂移）
-const NDRUG = 1500;
+const NDRUG = 3000;
 function pickDrugPath(i) {
-  return FEED_PATHS.length && (i % 5 !== 0)
+  return FEED_PATHS.length && (i % 10 !== 0)
     ? FEED_PATHS[Math.floor(Math.random() * FEED_PATHS.length)]
     : Math.floor(Math.random() * warpedPaths.length);
 }
@@ -532,7 +532,7 @@ for (let i = 0; i < NDRUG; i++) {
   dpart.push({
     pi: pickDrugPath(i), t: Math.random(),
     v: (0.4 + Math.random() * 1.0) * physio.capillary_rbc_velocity_mm_s.value * 1000,
-    leak: 0, lx: 0, ly: 0, lz: 0, vx: 0, vy: 0, vz: 0,
+    leak: 0, bound: false, lx: 0, ly: 0, lz: 0, vx: 0, vy: 0, vz: 0,
   });
 }
 const dpGeo = new THREE.BufferGeometry();
@@ -559,7 +559,7 @@ TUMOR_KEYS.forEach(k => {
   for (let i = 0; i < n; i++) { cen[0] += pa[i * 3]; cen[1] += pa[i * 3 + 1]; cen[2] += pa[i * 3 + 2]; }
   m.userData.centroid = [cen[0] / n, cen[1] / n, cen[2] / n];
 });
-// 药物粒子沿血管网络输送动画：供血路径流动 → 渗出位点穿出管壁 → 组织内漂移（参考药物递送视频）
+// 药物粒子动画：药峰波前涌入 → 供血路径 → 渗出位点穿出（青色）→ 沉积在肿瘤周围蓄积 → 血浆清除后回流
 let lastDPT = performance.now();
 function stepDrugFlow(now) {
   if (!drugParticles.visible) { lastDPT = now; return; }
@@ -569,29 +569,52 @@ function stepDrugFlow(now) {
   lastDPT = now;
   const pos = dpGeo.attributes.position.array;
   const colr = dpGeo.attributes.color.array;
+  const plasmaOn = !!(sim && simT <= 168);
   for (let i = 0; i < NDRUG; i++) {
     const P = dpart[i];
-    if (P.leak > 0) {   // 渗出态：组织内漂移（变青色），真实时间 3~6 秒后回到循环
+    if (P.bound) {   // 沉积态：锚定在肿瘤旁扩散云种子附近（小抖动）
+      if (!plasmaOn) {   // 血浆清除后回到循环
+        P.bound = false; P.t = 0; P.pi = pickDrugPath(i);
+        colr[i * 3] = 1; colr[i * 3 + 1] = 0.88; colr[i * 3 + 2] = 0.4;
+        continue;
+      }
+      pos[i * 3] = P.lx + Math.sin(now * 0.001 + i) * 2;
+      pos[i * 3 + 1] = P.ly + Math.cos(now * 0.0013 + i * 1.7) * 2;
+      pos[i * 3 + 2] = P.lz + Math.sin(now * 0.0009 + i * 2.3) * 2;
+      continue;
+    }
+    if (P.leak > 0) {   // 渗出态：组织内漂移（青色）
       P.leak -= realDt;
       pos[i * 3] = P.lx += P.vx * dt;
       pos[i * 3 + 1] = P.ly += P.vy * dt;
       pos[i * 3 + 2] = P.lz += P.vz * dt;
       colr[i * 3] = 0.25; colr[i * 3 + 1] = 0.75; colr[i * 3 + 2] = 1.0;
       if (P.leak <= 0) {
-        P.t = 0; P.pi = pickDrugPath(i);
-        colr[i * 3] = 1.0; colr[i * 3 + 1] = 0.88; colr[i * 3 + 2] = 0.4;
+        const site = siteByPath[P.pi];
+        if (site && plasmaOn && Math.random() < 0.85) {   // 85% 沉积在渗出位点附近
+          const c = site.cloud[Math.floor(Math.random() * site.cloud.length)];
+          P.lx = c[0]; P.ly = c[1]; P.lz = c[2]; P.bound = true;
+        } else {
+          P.t = 0; P.pi = pickDrugPath(i);
+          colr[i * 3] = 1; colr[i * 3 + 1] = 0.88; colr[i * 3 + 2] = 0.4;
+        }
       }
       continue;
     }
     const path = warpedPaths[P.pi], L = pathLen[P.pi];
     P.t += P.v * dt / (L || 1);
     if (P.t >= 1) { P.t = 0; P.pi = pickDrugPath(i); }
+    if (P.t < 0) {   // 药峰尚未释放：停留在路径起点（波前效果）
+      const p0 = path[0];
+      pos[i * 3] = p0[0]; pos[i * 3 + 1] = p0[1]; pos[i * 3 + 2] = p0[2];
+      continue;
+    }
     const site = siteByPath[P.pi];
     if (site && P.t >= site.frac && P.t < site.frac + 0.015) {   // 到达渗出位点：穿出管壁
       P.leak = 3 + Math.random() * 3;
       P.lx = site.site[0]; P.ly = site.site[1]; P.lz = site.site[2];
       const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
-      const spd = 200 + Math.random() * 400;   // µm/s 漂移速度（显示参数）
+      const spd = 200 + Math.random() * 400;
       P.vx = Math.sin(ph) * Math.cos(th) * spd; P.vy = Math.sin(ph) * Math.sin(th) * spd; P.vz = Math.cos(ph) * spd;
       pos[i * 3] = P.lx; pos[i * 3 + 1] = P.ly; pos[i * 3 + 2] = P.lz;
       continue;
@@ -758,6 +781,13 @@ function applyDrugToScene() {
 }
 document.getElementById('doseBtn').onclick = () => {
   sim = runSim(); simT = 0; simPlaying = document.getElementById('playSim').checked;
+  // 药峰波前：全部粒子退回路径起点，按 0~0.6 路径分数错峰释放
+  const _col = dpGeo.attributes.color.array;
+  for (let i = 0; i < NDRUG; i++) {
+    const P = dpart[i];
+    P.t = -Math.random() * 0.25; P.leak = 0; P.bound = false; P.pi = pickDrugPath(i);
+    _col[i * 3] = 1; _col[i * 3 + 1] = 0.88; _col[i * 3 + 2] = 0.4;
+  }
   const dk = document.getElementById('drugSel').value, drug = drugModel.drugs[dk];
   const dv = drugModel.delivery_v2;
   document.getElementById('drugNote').innerHTML =
@@ -781,6 +811,7 @@ document.getElementById('resetBtn').onclick = () => {
     m.scale.setScalar(1);
   }
   drugParticles.visible = false; dpMat.opacity = 0;
+  for (let i = 0; i < NDRUG; i++) { const P = dpart[i]; P.t = Math.random(); P.leak = 0; P.bound = false; }
   immPoints.visible = false; immMat.opacity = 0;
   if (cloudPoints) { cloudPoints.visible = false; cloudMat.opacity = 0; }
   for (const vk of VESSEL_KEYS) { const vm = meshes[vk]; if (vm && vm.material.emissive) vm.material.emissive.setRGB(0, 0, 0); }
@@ -789,6 +820,31 @@ document.getElementById('resetBtn').onclick = () => {
   document.getElementById('volCv').getContext('2d').clearRect(0, 0, 360, 180);
   document.getElementById('drugNote').innerHTML = '';
 };
+// 给药特写视图：隐藏干扰图层，镜头推进到 CODA 癌灶（给药故事独占画面）
+let drugViewOn = false, savedVis = null;
+document.getElementById('drugViewBtn').onclick = () => {
+  drugViewOn = !drugViewOn;
+  if (drugViewOn) {
+    savedVis = {
+      flow: document.getElementById('flowOn').checked,
+      bronchio: meshes.coda_bronchioles_warped.visible,
+      lobeOp: meshes.mda_lobe_silhouette.material.opacity,
+    };
+    document.getElementById('flowOn').checked = false; particles.visible = false;
+    meshes.coda_bronchioles_warped.visible = false;
+    meshes.mda_lobe_silhouette.material.opacity = 0.1;
+    const bb = new THREE.Box3().setFromObject(meshes.coda_cancer_warped);
+    const c = bb.getCenter(new THREE.Vector3());
+    controls.target.copy(c);
+    camera.position.set(c.x + 0.55, c.y + 0.35, c.z + 0.55);
+    document.getElementById('drugViewBtn').textContent = '🔙 退出特写';
+  } else {
+    document.getElementById('flowOn').checked = savedVis.flow; particles.visible = savedVis.flow;
+    meshes.coda_bronchioles_warped.visible = savedVis.bronchio;
+    meshes.mda_lobe_silhouette.material.opacity = savedVis.lobeOp;
+    document.getElementById('drugViewBtn').textContent = '🎬 给药特写';
+  }
+};
 // 缺口清单
 document.getElementById('drugNote').dataset.gaps = JSON.stringify(drugModel.data_gaps_for_real_calibration);
 
@@ -796,7 +852,8 @@ window.__app = { renderer, scene, camera, controls, THREE };
 window.__simCtl = {
   setT(h) { simT = h; if (sim) { drawSim(); applyDrugToScene(); } },
   getT() { return simT; },
-  hasSim() { return !!sim; }
+  hasSim() { return !!sim; },
+  pump(frames, dtMs) { let t = performance.now(); for (let f = 0; f < (frames || 60); f++) { t += (dtMs || 33); stepDrugFlow(t); } }   // 验证用：手动推进粒子动画
 };
 loop(performance.now());
 </script>
