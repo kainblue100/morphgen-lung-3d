@@ -1,5 +1,5 @@
 {
-  "preview_url_temporary": "http://127.0.0.1:45481/drug_demo_preview.html",
+  "preview_url_temporary": "http://127.0.0.1:33203/drug_demo_preview.html",
   "server_root": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview",
   "checks": {
     "zero_console_errors": true,
@@ -41,13 +41,13 @@
     "events": [],
     "targetColorHash": "fc957345",
     "nonTargetHashes": {
-      "mda_lobe_silhouette": "39690659:1.00000",
-      "mda_mets488": "5824f7d5:1.00000",
-      "mda_mets561": "e606b9d5:1.00000",
-      "mda_vessel_cast": "1f5ebf91:1.00000",
-      "coda_bronchioles_warped": "36cb6b2d:1.00000",
-      "coda_vasculature_warped": "47a0e1c6:1.00000",
-      "coda_cancer_warped": "f885caa5:1.00000"
+      "mda_lobe_silhouette": "dae16e35:1.00000",
+      "mda_mets488": "7bdaeb5:1.00000",
+      "mda_mets561": "4a8f7a8d:1.00000",
+      "mda_vessel_cast": "ed9af57d:1.00000",
+      "coda_bronchioles_warped": "8122bcf1:1.00000",
+      "coda_vasculature_warped": "2890187a:1.00000",
+      "coda_cancer_warped": "1023454d:1.00000"
     },
     "tracerVisible": false,
     "oldDrugVisible": false,
@@ -114,15 +114,15 @@
         "t": 0
       }
     ],
-    "targetColorHash": "da43eac5",
+    "targetColorHash": "af36d3be",
     "nonTargetHashes": {
-      "mda_lobe_silhouette": "39690659:1.00000",
-      "mda_mets488": "5824f7d5:1.00000",
-      "mda_mets561": "e606b9d5:1.00000",
-      "mda_vessel_cast": "5e0e2e64:1.00000",
-      "coda_bronchioles_warped": "36cb6b2d:1.00000",
-      "coda_vasculature_warped": "47a0e1c6:1.00000",
-      "coda_cancer_warped": "f885caa5:1.00000"
+      "mda_lobe_silhouette": "dae16e35:1.00000",
+      "mda_mets488": "7bdaeb5:1.00000",
+      "mda_mets561": "4a8f7a8d:1.00000",
+      "mda_vessel_cast": "ed9af57d:1.00000",
+      "coda_bronchioles_warped": "8122bcf1:1.00000",
+      "coda_vasculature_warped": "2890187a:1.00000",
+      "coda_cancer_warped": "1023454d:1.00000"
     },
     "tracerVisible": true,
     "oldDrugVisible": false,
@@ -158,15 +158,15 @@
         "t": 0
       }
     ],
-    "targetColorHash": "da43eac5",
+    "targetColorHash": "af36d3be",
     "nonTargetHashes": {
-      "mda_lobe_silhouette": "39690659:1.00000",
-      "mda_mets488": "5824f7d5:1.00000",
-      "mda_mets561": "e606b9d5:1.00000",
-      "mda_vessel_cast": "5e0e2e64:1.00000",
-      "coda_bronchioles_warped": "36cb6b2d:1.00000",
-      "coda_vasculature_warped": "47a0e1c6:1.00000",
-      "coda_cancer_warped": "f885caa5:1.00000"
+      "mda_lobe_silhouette": "dae16e35:1.00000",
+      "mda_mets488": "7bdaeb5:1.00000",
+      "mda_mets561": "4a8f7a8d:1.00000",
+      "mda_vessel_cast": "ed9af57d:1.00000",
+      "coda_bronchioles_warped": "8122bcf1:1.00000",
+      "coda_vasculature_warped": "2890187a:1.00000",
+      "coda_cancer_warped": "1023454d:1.00000"
     },
     "tracerVisible": true,
     "oldDrugVisible": false,
@@ -212,15 +212,15 @@
         "after_arrival": true
       }
     ],
-    "targetColorHash": "4ecf1278",
+    "targetColorHash": "9e20c0f3",
     "nonTargetHashes": {
-      "mda_lobe_silhouette": "39690659:1.00000",
-      "mda_mets488": "5824f7d5:1.00000",
-      "mda_mets561": "e606b9d5:1.00000",
-      "mda_vessel_cast": "5e0e2e64:1.00000",
-      "coda_bronchioles_warped": "36cb6b2d:1.00000",
-      "coda_vasculature_warped": "47a0e1c6:1.00000",
-      "coda_cancer_warped": "f885caa5:1.00000"
+      "mda_lobe_silhouette": "dae16e35:1.00000",
+      "mda_mets488": "7bdaeb5:1.00000",
+      "mda_mets561": "4a8f7a8d:1.00000",
+      "mda_vessel_cast": "ed9af57d:1.00000",
+      "coda_bronchioles_warped": "8122bcf1:1.00000",
+      "coda_vasculature_warped": "2890187a:1.00000",
+      "coda_cancer_warped": "1023454d:1.00000"
     },
     "tracerVisible": true,
     "oldDrugVisible": false,
@@ -266,15 +266,15 @@
         "after_arrival": true
       }
     ],
-    "targetColorHash": "da43eac5",
+    "targetColorHash": "af36d3be",
     "nonTargetHashes": {
-      "mda_lobe_silhouette": "39690659:1.00000",
-      "mda_mets488": "5824f7d5:1.00000",
-      "mda_mets561": "e606b9d5:1.00000",
-      "mda_vessel_cast": "1f5ebf91:1.00000",
-      "coda_bronchioles_warped": "36cb6b2d:1.00000",
-      "coda_vasculature_warped": "47a0e1c6:1.00000",
-      "coda_cancer_warped": "f885caa5:1.00000"
+      "mda_lobe_silhouette": "dae16e35:1.00000",
+      "mda_mets488": "7bdaeb5:1.00000",
+      "mda_mets561": "4a8f7a8d:1.00000",
+      "mda_vessel_cast": "ed9af57d:1.00000",
+      "coda_bronchioles_warped": "8122bcf1:1.00000",
+      "coda_vasculature_warped": "2890187a:1.00000",
+      "coda_cancer_warped": "1023454d:1.00000"
     },
     "tracerVisible": false,
     "oldDrugVisible": false,
@@ -303,7 +303,7 @@
     "t": 6,
     "arrived": true,
     "arrivalThreshold": 3.2,
-    "firstSignal": 3.4946999999523176,
+    "firstSignal": 3.2815,
     "events": [
       {
         "type": "start",
@@ -311,24 +311,24 @@
       },
       {
         "type": "arrival_threshold_crossed",
-        "detected_at": 3.4946999999523176,
+        "detected_at": 3.2815,
         "threshold_time": 3.2
       },
       {
         "type": "first_local_signal",
-        "t": 3.4946999999523176,
+        "t": 3.2815,
         "after_arrival": true
       }
     ],
-    "targetColorHash": "da43eac5",
+    "targetColorHash": "af36d3be",
     "nonTargetHashes": {
-      "mda_lobe_silhouette": "39690659:1.00000",
-      "mda_mets488": "5824f7d5:1.00000",
-      "mda_mets561": "e606b9d5:1.00000",
-      "mda_vessel_cast": "1f5ebf91:1.00000",
-      "coda_bronchioles_warped": "36cb6b2d:1.00000",
-      "coda_vasculature_warped": "47a0e1c6:1.00000",
-      "coda_cancer_warped": "f885caa5:1.00000"
+      "mda_lobe_silhouette": "dae16e35:1.00000",
+      "mda_mets488": "7bdaeb5:1.00000",
+      "mda_mets561": "4a8f7a8d:1.00000",
+      "mda_vessel_cast": "ed9af57d:1.00000",
+      "coda_bronchioles_warped": "8122bcf1:1.00000",
+      "coda_vasculature_warped": "2890187a:1.00000",
+      "coda_cancer_warped": "1023454d:1.00000"
     },
     "tracerVisible": false,
     "oldDrugVisible": false,
@@ -357,7 +357,7 @@
     "t": 6,
     "arrived": true,
     "arrivalThreshold": 3.2,
-    "firstSignal": 3.4946999999523176,
+    "firstSignal": 3.2815,
     "events": [
       {
         "type": "start",
@@ -365,24 +365,24 @@
       },
       {
         "type": "arrival_threshold_crossed",
-        "detected_at": 3.4946999999523176,
+        "detected_at": 3.2815,
         "threshold_time": 3.2
       },
       {
         "type": "first_local_signal",
-        "t": 3.4946999999523176,
+        "t": 3.2815,
         "after_arrival": true
       }
     ],
-    "targetColorHash": "da43eac5",
+    "targetColorHash": "af36d3be",
     "nonTargetHashes": {
-      "mda_lobe_silhouette": "39690659:1.00000",
-      "mda_mets488": "5824f7d5:1.00000",
-      "mda_mets561": "e606b9d5:1.00000",
-      "mda_vessel_cast": "1f5ebf91:1.00000",
-      "coda_bronchioles_warped": "36cb6b2d:1.00000",
-      "coda_vasculature_warped": "47a0e1c6:1.00000",
-      "coda_cancer_warped": "f885caa5:1.00000"
+      "mda_lobe_silhouette": "dae16e35:1.00000",
+      "mda_mets488": "7bdaeb5:1.00000",
+      "mda_mets561": "4a8f7a8d:1.00000",
+      "mda_vessel_cast": "ed9af57d:1.00000",
+      "coda_bronchioles_warped": "8122bcf1:1.00000",
+      "coda_vasculature_warped": "2890187a:1.00000",
+      "coda_cancer_warped": "1023454d:1.00000"
     },
     "tracerVisible": false,
     "oldDrugVisible": false,
@@ -409,8 +409,8 @@
     "page_errors": [],
     "request_failures": [],
     "http_errors": [],
-    "resource_count": 38,
-    "resource_transfer_bytes": 24714709
+    "resource_count": 41,
+    "resource_transfer_bytes": 26194456
   },
   "online_control": {
     "url": "https://kainblue100.github.io/morphgen-lung-3d/viewer/hybrid.html",
@@ -421,16 +421,16 @@
   },
   "all_pass": true,
   "log": [
-    "[2026-12-10 15:20:19] private server preview http://127.0.0.1:45481/drug_demo_preview.html",
-    "[2026-12-10 15:20:19] load preview",
-    "[2026-12-10 15:20:22] run deterministic acceptance",
-    "[2026-12-10 15:20:22] capture 0/2/4/6 second keyframes",
-    "[2026-12-10 15:20:28] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_0s.png",
-    "[2026-12-10 15:20:37] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_2s.png",
-    "[2026-12-10 15:20:45] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_4s.png",
-    "[2026-12-10 15:20:53] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_6s.png",
-    "[2026-12-10 15:20:53] check cutaway, data colours, rotation and reset",
-    "[2026-12-10 15:21:17] load current public version as control",
-    "[2026-12-10 15:21:51] temporary server stopped"
+    "[2026-12-10 16:14:59] private server preview http://127.0.0.1:33203/drug_demo_preview.html",
+    "[2026-12-10 16:14:59] load preview",
+    "[2026-12-10 16:15:02] run deterministic acceptance",
+    "[2026-12-10 16:15:02] capture 0/2/4/6 second keyframes",
+    "[2026-12-10 16:15:06] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_0s.png",
+    "[2026-12-10 16:15:11] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_2s.png",
+    "[2026-12-10 16:15:16] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_4s.png",
+    "[2026-12-10 16:15:20] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_6s.png",
+    "[2026-12-10 16:15:20] check cutaway, data colours, rotation and reset",
+    "[2026-12-10 16:15:39] load current public version as control",
+    "[2026-12-10 16:16:17] temporary server stopped"
   ]
 }
