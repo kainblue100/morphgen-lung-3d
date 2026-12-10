@@ -276,7 +276,7 @@ for (let i = 0; i < NPART; i++) {
 }
 const pGeo = new THREE.BufferGeometry();
 pGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NPART * 3), 3));
-const pMat = new THREE.PointsMaterial({ color: 0xff4a3d, size: 2.6, transparent: true, opacity: 0.95, sizeAttenuation: false, blending: THREE.AdditiveBlending, depthWrite: false });
+const pMat = new THREE.PointsMaterial({ color: 0xff4a3d, size: 2.2, transparent: true, opacity: 0.55, sizeAttenuation: false, blending: THREE.AdditiveBlending, depthWrite: false });
 const particles = new THREE.Points(pGeo, pMat);
 particles.visible = true;
 root.add(particles);
@@ -506,16 +506,41 @@ const immMat = new THREE.PointsMaterial({ color: 0x8cff70, size: 2.0, transparen
 const immPoints = new THREE.Points(immGeo, immMat);
 immPoints.visible = false;
 root.add(immPoints);
-// 药物粒子（沿血管网络输送，青色，给药后血浆存在期间可见）
+// 肿瘤供血路径 + 渗出位点 + 扩散云种子（服务器 delivery_sites.py，基于实测血管几何计算）
+let siteByPath = {}, FEED_PATHS = [], cloudPoints = null, cloudMat = null, cloudGeo = null;
+try {
+  const dsites = await (await fetch(DD + 'delivery_sites.json')).json();
+  for (const s of dsites.sites) { siteByPath[s.path_index] = s; FEED_PATHS.push(s.path_index); }
+  const all = [];
+  for (const s of dsites.sites) for (const c of s.cloud) all.push(c[0], c[1], c[2]);
+  cloudGeo = new THREE.BufferGeometry();
+  cloudGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(all), 3));
+  cloudMat = new THREE.PointsMaterial({ color: 0x2f9dff, size: 2.8, transparent: true, opacity: 0, sizeAttenuation: false, blending: THREE.AdditiveBlending, depthWrite: false });
+  cloudPoints = new THREE.Points(cloudGeo, cloudMat);
+  cloudPoints.visible = false;
+  root.add(cloudPoints);
+} catch (e) { /* 缺失则药物均匀循环 */ }
+// 药物粒子（80% 走肿瘤供血路径，到达渗出位点后穿出管壁向组织漂移）
 const NDRUG = 1500;
+function pickDrugPath(i) {
+  return FEED_PATHS.length && (i % 5 !== 0)
+    ? FEED_PATHS[Math.floor(Math.random() * FEED_PATHS.length)]
+    : Math.floor(Math.random() * warpedPaths.length);
+}
 const dpart = [];
 for (let i = 0; i < NDRUG; i++) {
-  const pi = Math.floor(Math.random() * warpedPaths.length);
-  dpart.push({ pi, t: Math.random(), v: (0.4 + Math.random() * 1.0) * physio.capillary_rbc_velocity_mm_s.value * 1000 });
+  dpart.push({
+    pi: pickDrugPath(i), t: Math.random(),
+    v: (0.4 + Math.random() * 1.0) * physio.capillary_rbc_velocity_mm_s.value * 1000,
+    leak: 0, lx: 0, ly: 0, lz: 0, vx: 0, vy: 0, vz: 0,
+  });
 }
 const dpGeo = new THREE.BufferGeometry();
 dpGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NDRUG * 3), 3));
-const dpMat = new THREE.PointsMaterial({ color: 0xffe066, size: 3.0, transparent: true, opacity: 0, sizeAttenuation: false, blending: THREE.AdditiveBlending, depthWrite: false });
+const _dpc = new Float32Array(NDRUG * 3);
+for (let i = 0; i < NDRUG; i++) { _dpc[i * 3] = 1.0; _dpc[i * 3 + 1] = 0.88; _dpc[i * 3 + 2] = 0.4; }   // 血管内 = 黄色
+dpGeo.setAttribute('color', new THREE.BufferAttribute(_dpc, 3));
+const dpMat = new THREE.PointsMaterial({ color: 0xffffff, size: 3.0, transparent: true, opacity: 0, sizeAttenuation: false, blending: THREE.AdditiveBlending, depthWrite: false, vertexColors: true });
 const drugParticles = new THREE.Points(dpGeo, dpMat);
 drugParticles.visible = false;
 root.add(drugParticles);
@@ -534,18 +559,43 @@ TUMOR_KEYS.forEach(k => {
   for (let i = 0; i < n; i++) { cen[0] += pa[i * 3]; cen[1] += pa[i * 3 + 1]; cen[2] += pa[i * 3 + 2]; }
   m.userData.centroid = [cen[0] / n, cen[1] / n, cen[2] / n];
 });
-// 药物粒子沿血管网络输送动画（给药后血浆存在期间可见）
+// 药物粒子沿血管网络输送动画：供血路径流动 → 渗出位点穿出管壁 → 组织内漂移（参考药物递送视频）
 let lastDPT = performance.now();
 function stepDrugFlow(now) {
   if (!drugParticles.visible) { lastDPT = now; return; }
   const ts = +document.getElementById('timeScale').value;
-  const dt = (now - lastDPT) / 1000 / ts;
+  const realDt = (now - lastDPT) / 1000;
+  const dt = realDt / ts;   // 慢放后的物理秒
   lastDPT = now;
   const pos = dpGeo.attributes.position.array;
+  const colr = dpGeo.attributes.color.array;
   for (let i = 0; i < NDRUG; i++) {
-    const P = dpart[i], path = warpedPaths[P.pi], L = pathLen[P.pi];
+    const P = dpart[i];
+    if (P.leak > 0) {   // 渗出态：组织内漂移（变青色），真实时间 3~6 秒后回到循环
+      P.leak -= realDt;
+      pos[i * 3] = P.lx += P.vx * dt;
+      pos[i * 3 + 1] = P.ly += P.vy * dt;
+      pos[i * 3 + 2] = P.lz += P.vz * dt;
+      colr[i * 3] = 0.25; colr[i * 3 + 1] = 0.75; colr[i * 3 + 2] = 1.0;
+      if (P.leak <= 0) {
+        P.t = 0; P.pi = pickDrugPath(i);
+        colr[i * 3] = 1.0; colr[i * 3 + 1] = 0.88; colr[i * 3 + 2] = 0.4;
+      }
+      continue;
+    }
+    const path = warpedPaths[P.pi], L = pathLen[P.pi];
     P.t += P.v * dt / (L || 1);
-    if (P.t >= 1) { P.t = 0; P.pi = Math.floor(Math.random() * warpedPaths.length); }
+    if (P.t >= 1) { P.t = 0; P.pi = pickDrugPath(i); }
+    const site = siteByPath[P.pi];
+    if (site && P.t >= site.frac && P.t < site.frac + 0.015) {   // 到达渗出位点：穿出管壁
+      P.leak = 3 + Math.random() * 3;
+      P.lx = site.site[0]; P.ly = site.site[1]; P.lz = site.site[2];
+      const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+      const spd = 200 + Math.random() * 400;   // µm/s 漂移速度（显示参数）
+      P.vx = Math.sin(ph) * Math.cos(th) * spd; P.vy = Math.sin(ph) * Math.sin(th) * spd; P.vz = Math.cos(ph) * spd;
+      pos[i * 3] = P.lx; pos[i * 3 + 1] = P.ly; pos[i * 3 + 2] = P.lz;
+      continue;
+    }
     const pth = warpedPaths[P.pi], fidx = P.t * (pth.length - 1), i0 = Math.floor(fidx), fr = fidx - i0;
     const a = pth[i0], b = pth[Math.min(i0 + 1, pth.length - 1)];
     pos[i * 3] = a[0] + (b[0] - a[0]) * fr;
@@ -553,6 +603,7 @@ function stepDrugFlow(now) {
     pos[i * 3 + 2] = a[2] + (b[2] - a[2]) * fr;
   }
   dpGeo.attributes.position.needsUpdate = true;
+  dpGeo.attributes.color.needsUpdate = true;
 }
 let sim = null, simPlaying = false, simT = 0;  // simT in hours
 function runSim() {
@@ -678,6 +729,13 @@ function applyDrugToScene() {
     tm.material.emissive = tm.material.emissive || new THREE.Color(0, 0, 0);
     tm.material.emissive.setRGB(cpNorm * 0.10, cpNorm * 0.22, cpNorm * 0.22);
   }
+  // 渗出扩散云：随肿瘤组织内浓度 ct 出现（渗出位点周围的组织扩散，显示模型 推断）
+  if (cloudPoints) {
+    const ctm = Math.max(...sim.ct, 1e-9);
+    const cf = Math.min(1, sim.ct[i] / ctm);
+    cloudPoints.visible = cf > 0.03;
+    cloudMat.opacity = cf * 0.55;
+  }
   // 免疫浸润：文献 ICD 曲线（onset 72h, tau 96h, NSG 限制见声明）
   const im = drugModel.immune_response || { influx_onset_h: 72, influx_tau_h: 96, fold_change_plateau: 2 };
   const influx = simT > im.influx_onset_h ? 1 - Math.exp(-(simT - im.influx_onset_h) / im.influx_tau_h) : 0;
@@ -724,6 +782,7 @@ document.getElementById('resetBtn').onclick = () => {
   }
   drugParticles.visible = false; dpMat.opacity = 0;
   immPoints.visible = false; immMat.opacity = 0;
+  if (cloudPoints) { cloudPoints.visible = false; cloudMat.opacity = 0; }
   for (const vk of VESSEL_KEYS) { const vm = meshes[vk]; if (vm && vm.material.emissive) vm.material.emissive.setRGB(0, 0, 0); }
   for (const k of TUMOR_KEYS) { const tm = meshes[k]; if (tm && tm.material.emissive) tm.material.emissive.setRGB(0, 0, 0); }
   document.getElementById('pkCv').getContext('2d').clearRect(0, 0, 360, 150);
