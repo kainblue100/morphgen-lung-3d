@@ -1,0 +1,145 @@
+{
+  "dataset": "GSE300613 MDA-MB-231 xenograft Visium",
+  "expression_scale": "Stored log-normalized h5ad X; unitless; not raw UMI counts",
+  "mapping_status": "FORCED_CROSS_SPECIMEN_DISPLAY_MAPPING",
+  "mapping_note": "S5/S7 are primary xenograft sections, not MDA_lung2 lung sections. A uniform source-XY scale and target-lesion PCA plane embed measured spots for display only. No expression is interpolated or replicated along Z.",
+  "target_roi_id": "MDA_lung2:ROI01:c2:label-4",
+  "slices": {
+    "S5": {
+      "file": "spatial_S5_overlay.json",
+      "n_spots": 1170,
+      "genes": [
+        "EPCAM",
+        "KRT19",
+        "KRT8",
+        "KRT18",
+        "MKI67",
+        "TOP2A",
+        "PCNA",
+        "HIF1A",
+        "VEGFA",
+        "CA9",
+        "LDHA",
+        "SLC2A1",
+        "VIM",
+        "FN1",
+        "SNAI2",
+        "ZEB1",
+        "PECAM1",
+        "VWF",
+        "KDR",
+        "PTPRC",
+        "CD68",
+        "CSF1R",
+        "COL1A1",
+        "COL1A2"
+      ],
+      "source_sample": "GSM9065344_processed_spatial_1_GEO.h5ad",
+      "mapping": {
+        "status": "FORCED_CROSS_SPECIMEN_DISPLAY_MAPPING",
+        "target_roi_id": "MDA_lung2:ROI01:c2:label-4",
+        "source_xy_key": "X_spatial",
+        "source_xy_units": "full-resolution image coordinates stored in h5ad",
+        "source_center_xy": [
+          24985.33,
+          25181.655
+        ],
+        "target_center_um": [
+          7108.9097,
+          7692.5293,
+          410.3082
+        ],
+        "target_plane_axes_rows": [
+          [
+            -0.7220885,
+            0.06536604,
+            0.68870566
+          ],
+          [
+            -0.49660882,
+            0.64410623,
+            -0.58181341
+          ]
+        ],
+        "uniform_um_per_source_unit": 0.0113488891,
+        "source_xy_p01_p99_span": [
+          16833.62,
+          25791.79
+        ],
+        "target_pc_p01_p99_span_um": [
+          555.5985,
+          385.1423
+        ],
+        "z_policy": "One measured section on one target PCA plane; no Z replication"
+      }
+    },
+    "S7": {
+      "file": "spatial_S7_overlay.json",
+      "n_spots": 1105,
+      "genes": [
+        "EPCAM",
+        "KRT19",
+        "KRT8",
+        "KRT18",
+        "MKI67",
+        "TOP2A",
+        "PCNA",
+        "HIF1A",
+        "VEGFA",
+        "CA9",
+        "LDHA",
+        "SLC2A1",
+        "VIM",
+        "FN1",
+        "SNAI2",
+        "ZEB1",
+        "PECAM1",
+        "VWF",
+        "KDR",
+        "PTPRC",
+        "CD68",
+        "CSF1R",
+        "COL1A1",
+        "COL1A2"
+      ],
+      "source_sample": "GSM9065345_processed_spatial_2_GEO.h5ad",
+      "mapping": {
+        "status": "FORCED_CROSS_SPECIMEN_DISPLAY_MAPPING",
+        "target_roi_id": "MDA_lung2:ROI01:c2:label-4",
+        "source_xy_key": "X_spatial",
+        "source_xy_units": "full-resolution image coordinates stored in h5ad",
+        "source_center_xy": [
+          21254.92,
+          25389.46
+        ],
+        "target_center_um": [
+          7108.9097,
+          7692.5293,
+          410.3082
+        ],
+        "target_plane_axes_rows": [
+          [
+            -0.7220885,
+            0.06536604,
+            0.68870566
+          ],
+          [
+            -0.49660882,
+            0.64410623,
+            -0.58181341
+          ]
+        ],
+        "uniform_um_per_source_unit": 0.0145462976,
+        "source_xy_p01_p99_span": [
+          24987.52,
+          20122.52
+        ],
+        "target_pc_p01_p99_span_um": [
+          555.5985,
+          385.1423
+        ],
+        "z_policy": "One measured section on one target PCA plane; no Z replication"
+      }
+    }
+  }
+}

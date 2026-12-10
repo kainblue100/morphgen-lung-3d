@@ -1,0 +1,249 @@
+{
+  "lung_components": {
+    "file": "mda_lobe_silhouette_smooth.bin.gz",
+    "n_components_ge_10_faces": 8,
+    "components": [
+      {
+        "component_id": 1,
+        "n_vertices": 15062,
+        "n_faces": 30178,
+        "centroid_um": [
+          2436.212890625,
+          4971.60400390625,
+          701.4769897460938
+        ],
+        "bbox_min_um": [
+          1.3329999446868896,
+          1.3609999418258667,
+          4.017000198364258
+        ],
+        "bbox_max_um": [
+          5121.466796875,
+          9583.400390625,
+          1275.251953125
+        ]
+      },
+      {
+        "component_id": 0,
+        "n_vertices": 9351,
+        "n_faces": 18696,
+        "centroid_um": [
+          6944.63818359375,
+          5088.43212890625,
+          792.6929931640625
+        ],
+        "bbox_min_um": [
+          5471.4228515625,
+          1.3200000524520874,
+          4.013999938964844
+        ],
+        "bbox_max_um": [
+          8593.482421875,
+          9608.3271484375,
+          1275.14501953125
+        ]
+      },
+      {
+        "component_id": 2,
+        "n_vertices": 2797,
+        "n_faces": 5590,
+        "centroid_um": [
+          4514.337890625,
+          2661.22412109375,
+          639.364013671875
+        ],
+        "bbox_min_um": [
+          3738.052978515625,
+          1798.6700439453125,
+          4.114999771118164
+        ],
+        "bbox_max_um": [
+          5166.64892578125,
+          3563.110107421875,
+          1274.7099609375
+        ]
+      },
+      {
+        "component_id": 3,
+        "n_vertices": 2717,
+        "n_faces": 5430,
+        "centroid_um": [
+          4509.412109375,
+          6792.5419921875,
+          642.6290283203125
+        ],
+        "bbox_min_um": [
+          3812.485107421875,
+          5923.0517578125,
+          4.0329999923706055
+        ],
+        "bbox_max_um": [
+          5146.44384765625,
+          7678.9501953125,
+          1274.85205078125
+        ]
+      },
+      {
+        "component_id": 10,
+        "n_vertices": 14,
+        "n_faces": 24,
+        "centroid_um": [
+          3426.681884765625,
+          4480.0419921875,
+          894.7349853515625
+        ],
+        "bbox_min_um": [
+          3385.614013671875,
+          4349.8779296875,
+          874.72802734375
+        ],
+        "bbox_max_um": [
+          3462.199951171875,
+          4627.7978515625,
+          915.760009765625
+        ]
+      },
+      {
+        "component_id": 6,
+        "n_vertices": 13,
+        "n_faces": 22,
+        "centroid_um": [
+          3423.010986328125,
+          2826.6240234375,
+          552.1530151367188
+        ],
+        "bbox_min_um": [
+          3379.782958984375,
+          2755.840087890625,
+          533.1749877929688
+        ],
+        "bbox_max_um": [
+          3476.424072265625,
+          2902.010009765625,
+          574.7969970703125
+        ]
+      },
+      {
+        "component_id": 13,
+        "n_vertices": 11,
+        "n_faces": 18,
+        "centroid_um": [
+          5837.77783203125,
+          6624.466796875,
+          1244.126953125
+        ],
+        "bbox_min_um": [
+          5811.31591796875,
+          6555.3359375,
+          1226.885986328125
+        ],
+        "bbox_max_um": [
+          5866.0341796875,
+          6706.3662109375,
+          1261.4759521484375
+        ]
+      },
+      {
+        "component_id": 8,
+        "n_vertices": 7,
+        "n_faces": 10,
+        "centroid_um": [
+          3390.89404296875,
+          6484.8359375,
+          692.6129760742188
+        ],
+        "bbox_min_um": [
+          3350.572021484375,
+          6446.38818359375,
+          682.5339965820312
+        ],
+        "bbox_max_um": [
+          3423.60498046875,
+          6534.34716796875,
+          699.906005859375
+        ]
+      }
+    ],
+    "note": "Geometric connected components of c0-derived lung silhouette; no anatomical lobe labels in source manifest."
+  },
+  "visium": {
+    "S5": {
+      "path": "/home/bzhang/Kludt/spatial_dyn/GSM9065344_processed_spatial_1_GEO.h5ad",
+      "shape": [
+        1170,
+        20092
+      ],
+      "layers": [],
+      "obsm": [
+        "X_spatial"
+      ],
+      "obs_columns": [
+        "in_tissue",
+        "array_row",
+        "array_col"
+      ],
+      "x_dtype": "float32",
+      "x_sample_min": 0.0,
+      "x_sample_max": 7.062762260437012,
+      "x_sample_noninteger_fraction": 0.24334809874576946,
+      "x_sample_negative_fraction": 0.0,
+      "uns_keys": [
+        "images",
+        "scalefactors"
+      ],
+      "first_var_names": [
+        "AL627309.1",
+        "AL669831.5",
+        "FAM87B",
+        "LINC00115",
+        "FAM41C",
+        "AL645608.3",
+        "AL645608.5",
+        "SAMD11",
+        "NOC2L",
+        "KLHL17",
+        "PLEKHN1",
+        "PERM1"
+      ]
+    },
+    "S7": {
+      "path": "/home/bzhang/Kludt/spatial_dyn/GSM9065345_processed_spatial_2_GEO.h5ad",
+      "shape": [
+        1105,
+        20092
+      ],
+      "layers": [],
+      "obsm": [
+        "X_spatial"
+      ],
+      "obs_columns": [
+        "in_tissue",
+        "array_row",
+        "array_col"
+      ],
+      "x_dtype": "float32",
+      "x_sample_min": 0.0,
+      "x_sample_max": 6.409955024719238,
+      "x_sample_noninteger_fraction": 0.19934401751941072,
+      "x_sample_negative_fraction": 0.0,
+      "uns_keys": [
+        "images",
+        "scalefactors"
+      ],
+      "first_var_names": [
+        "AL627309.1",
+        "AL669831.5",
+        "FAM87B",
+        "LINC00115",
+        "FAM41C",
+        "AL645608.3",
+        "AL645608.5",
+        "SAMD11",
+        "NOC2L",
+        "KLHL17",
+        "PLEKHN1",
+        "PERM1"
+      ]
+    }
+  }
+}

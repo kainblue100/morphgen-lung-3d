@@ -1,0 +1,207 @@
+{
+  "preview_url_temporary": "http://127.0.0.1:56953/drug_demo_preview.html",
+  "server_root": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview",
+  "checks": {
+    "atlas_initially_visible": true,
+    "future_organ_slots_disabled": true,
+    "lung_entry_works": true,
+    "airway_button_reveals_coda_bronchioles": true,
+    "s5_real_spot_count": true,
+    "finite_embedded_positions": true,
+    "log_scale_not_raw_count_claim": true,
+    "forced_mapping_explicit": true,
+    "gene_selector_updates_layer": true,
+    "spot_click_displays_expression": true,
+    "s7_slice_switch_works": true,
+    "spatial_close_restores_camera": true,
+    "spatial_close_hides_points": true,
+    "back_to_atlas_works": true,
+    "keyboard_lung_entry_works": true,
+    "drug_baseline_no_drug_no_tracer": true,
+    "drug_target_dark_before_arrival": true,
+    "drug_non_target_lesions_unchanged": true,
+    "drug_low_frame_jump_does_not_miss_arrival": true,
+    "drug_first_signal_after_arrival": true,
+    "drug_no_immune_or_tumor_shrink": true,
+    "drug_diffusion_confined_to_declared_paths": true,
+    "drug_route_confined_to_vessel": true,
+    "drug_replay_deterministic": true,
+    "drug_reset_restores": true,
+    "drug_missing_path_or_data_blocks_delivery": true,
+    "zero_console_errors": true,
+    "zero_404": true,
+    "zero_request_failures": true
+  },
+  "screenshots": {
+    "atlas": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_atlas_spatial/atlas.png",
+    "lung_overview": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_atlas_spatial/lung_overview.png",
+    "airway": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_atlas_spatial/airway.png",
+    "spatial_S5_MKI67": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_atlas_spatial/spatial_S5_MKI67.png",
+    "spatial_S5_spot": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_atlas_spatial/spatial_S5_spot.png",
+    "spatial_S7_VEGFA": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_atlas_spatial/spatial_S7_VEGFA.png"
+  },
+  "atlas": {
+    "atlasVisible": true,
+    "lungEnabled": true,
+    "futureOrgansDisabled": 4
+  },
+  "airway": {
+    "visible": true,
+    "source": "CODA 小鼠肺细支气管 (实测架构, 发明的变形)",
+    "compareEnabled": false
+  },
+  "spatial_s5": {
+    "active": true,
+    "ready": true,
+    "slice": "S5",
+    "gene": "MKI67",
+    "spotCount": 1170,
+    "selectedSpot": -1,
+    "pointsVisible": true,
+    "expressionScale": "Stored log-normalized h5ad X; unitless; not raw UMI counts",
+    "mapping": {
+      "status": "FORCED_CROSS_SPECIMEN_DISPLAY_MAPPING",
+      "target_roi_id": "MDA_lung2:ROI01:c2:label-4",
+      "source_xy_key": "X_spatial",
+      "source_xy_units": "full-resolution image coordinates stored in h5ad",
+      "source_center_xy": [
+        24985.33,
+        25181.655
+      ],
+      "target_center_um": [
+        7108.9097,
+        7692.5293,
+        410.3082
+      ],
+      "target_plane_axes_rows": [
+        [
+          -0.7220885,
+          0.06536604,
+          0.68870566
+        ],
+        [
+          -0.49660882,
+          0.64410623,
+          -0.58181341
+        ]
+      ],
+      "uniform_um_per_source_unit": 0.0113488891,
+      "source_xy_p01_p99_span": [
+        16833.62,
+        25791.79
+      ],
+      "target_pc_p01_p99_span_um": [
+        555.5985,
+        385.1423
+      ],
+      "z_policy": "One measured section on one target PCA plane; no Z replication"
+    },
+    "value": null,
+    "finitePositions": true,
+    "errors": []
+  },
+  "selected_spot": {
+    "active": true,
+    "ready": true,
+    "slice": "S5",
+    "gene": "VEGFA",
+    "spotCount": 1170,
+    "selectedSpot": 741,
+    "pointsVisible": true,
+    "expressionScale": "Stored log-normalized h5ad X; unitless; not raw UMI counts",
+    "mapping": {
+      "status": "FORCED_CROSS_SPECIMEN_DISPLAY_MAPPING",
+      "target_roi_id": "MDA_lung2:ROI01:c2:label-4",
+      "source_xy_key": "X_spatial",
+      "source_xy_units": "full-resolution image coordinates stored in h5ad",
+      "source_center_xy": [
+        24985.33,
+        25181.655
+      ],
+      "target_center_um": [
+        7108.9097,
+        7692.5293,
+        410.3082
+      ],
+      "target_plane_axes_rows": [
+        [
+          -0.7220885,
+          0.06536604,
+          0.68870566
+        ],
+        [
+          -0.49660882,
+          0.64410623,
+          -0.58181341
+        ]
+      ],
+      "uniform_um_per_source_unit": 0.0113488891,
+      "source_xy_p01_p99_span": [
+        16833.62,
+        25791.79
+      ],
+      "target_pc_p01_p99_span_um": [
+        555.5985,
+        385.1423
+      ],
+      "z_policy": "One measured section on one target PCA plane; no Z replication"
+    },
+    "value": 0,
+    "finitePositions": true,
+    "errors": []
+  },
+  "drug_acceptance": {
+    "baseline_no_drug_no_tracer": true,
+    "target_dark_before_arrival": true,
+    "non_target_lesions_unchanged": true,
+    "low_frame_jump_does_not_miss_arrival": true,
+    "first_signal_after_arrival": true,
+    "no_immune_or_tumor_shrink": true,
+    "diffusion_confined_to_declared_paths": true,
+    "route_confined_to_vessel": true,
+    "replay_deterministic": true,
+    "reset_restores": true,
+    "missing_path_or_data_blocks_delivery": true,
+    "normalReset": {
+      "camera": true,
+      "materials": true,
+      "visibility": true,
+      "interactions": true
+    },
+    "jumpEvents": [
+      {
+        "type": "start",
+        "t": 0
+      },
+      {
+        "type": "arrival_threshold_crossed",
+        "detected_at": 5,
+        "threshold_time": 3.2
+      },
+      {
+        "type": "first_local_signal",
+        "t": 5,
+        "after_arrival": true
+      }
+    ],
+    "errors": []
+  },
+  "runtime": {
+    "console_errors": [],
+    "page_errors": [],
+    "request_failures": [],
+    "http_errors": [],
+    "resource_count": 46,
+    "resource_transfer_bytes": 26687720
+  },
+  "all_pass": true,
+  "log": [
+    "[2026-12-10 16:51:15] load human atlas and wait for complete app",
+    "[2026-12-10 16:52:40] toggle real CODA airway independently",
+    "[2026-12-10 16:52:45] enable measured Visium overlay and switch genes",
+    "[2026-12-10 16:52:52] click an actual projected spot",
+    "[2026-12-10 16:53:08] return to atlas and enter through keyboard",
+    "[2026-12-10 16:53:09] run unchanged drug-demo regression",
+    "[2026-12-10 16:53:15] temporary server stopped"
+  ]
+}
