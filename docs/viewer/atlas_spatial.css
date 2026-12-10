@@ -56,10 +56,16 @@ body.lung-active #atlas { display: none; }
 .atlas-stage::before, .atlas-stage::after { content: ""; position: absolute; pointer-events: none; }
 .atlas-stage::before { inset: 4% 8%; border: 1px solid #24475e; border-radius: 50%; }
 .atlas-stage::after { left: 50%; top: 0; bottom: 0; border-left: 1px solid #1d3b50; }
-#humanSvg { position: relative; z-index: 1; height: min(73vh, 740px); max-width: 100%; overflow: visible; }
-#atlasLungs { cursor: pointer; transform-box: fill-box; transform-origin: center; transition: transform 180ms ease-out, filter 180ms ease-out; }
-#atlasLungs:hover { transform: scale(1.045); filter: drop-shadow(0 0 10px #e78c9f); }
-.atlas-lung-label { position: absolute; z-index: 2; left: calc(50% + 80px); top: 35%; color: #f2bdc8; font-size: 13px; pointer-events: none; }
+.human-figure { position: relative; z-index: 1; height: min(74vh, 740px); aspect-ratio: 700 / 980; max-width: 100%; }
+.human-figure img { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: screen; filter: saturate(1.08) brightness(1.07) drop-shadow(0 0 22px rgba(44,130,202,.28)); }
+.human-figure::after { content: ""; position: absolute; left: 15%; right: 15%; bottom: 1%; height: 3%; background: radial-gradient(ellipse, rgba(63,145,206,.32), transparent 70%); filter: blur(8px); pointer-events: none; }
+.lung-hotspot { position: absolute; left: 37%; top: 20%; width: 34%; height: 21%; padding: 0; border: 1px solid transparent; border-radius: 46%; background: transparent; cursor: pointer; transition: background-color 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out; }
+.lung-hotspot:hover { border-color: rgba(255,190,204,.75); background: rgba(231,140,159,.10); box-shadow: inset 0 0 22px rgba(231,140,159,.15), 0 0 20px rgba(231,140,159,.18); }
+.lung-hotspot:focus-visible { outline: 2px solid #d8fbff; outline-offset: 4px; border-color: #f2bdc8; }
+.lung-pulse { position: absolute; left: 39%; top: 23%; width: 30%; height: 15%; border-radius: 50%; background: radial-gradient(ellipse, rgba(244,144,169,.34), transparent 70%); pointer-events: none; animation: lungBreath 3.6s ease-in-out infinite; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@keyframes lungBreath { 0%,100% { opacity: .12; transform: scale(.96); } 50% { opacity: .30; transform: scale(1.04); } }
+.atlas-lung-label { position: absolute; z-index: 2; left: calc(50% + 100px); top: 34%; color: #f2bdc8; font-size: 13px; pointer-events: none; text-shadow: 0 0 12px #0a1522; }
 .atlas-lung-label::before { content: ""; display: inline-block; width: 55px; border-top: 1px solid #c88091; vertical-align: middle; margin-right: 8px; }
 .atlas-info h1 { font-size: 25px; font-weight: 550; margin: 0 0 6px; }
 .atlas-info .subtitle { color: var(--atlas-cyan); font-size: 12px; letter-spacing: .1em; margin-bottom: 20px; }
@@ -78,4 +84,5 @@ body.lung-active #atlas { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   #atlasLungs, #atlas, #panel, #c3d { transition: none !important; }
+  .lung-pulse { animation: none !important; opacity: .16; }
 }

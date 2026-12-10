@@ -1,0 +1,20 @@
+{
+  "source": "user-provided human_beauty_reference.png",
+  "source_size": [
+    1080,
+    563
+  ],
+  "crop_box": [
+    350,
+    55,
+    700,
+    545
+  ],
+  "output_size": [
+    700,
+    980
+  ],
+  "mode": "RGBA",
+  "processing": "2x Lanczos, contrast 1.06, color 1.10, unsharp mask; edge feather plus soft anatomical alpha envelope; no generated anatomy",
+  "usage": "navigation illustration only; not measured anatomy"
+}
