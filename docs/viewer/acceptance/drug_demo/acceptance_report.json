@@ -1,0 +1,436 @@
+{
+  "preview_url_temporary": "http://127.0.0.1:45481/drug_demo_preview.html",
+  "server_root": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview",
+  "checks": {
+    "zero_console_errors": true,
+    "zero_404": true,
+    "zero_request_failures": true,
+    "baseline_no_drug_no_tracer": true,
+    "target_dark_before_arrival": true,
+    "non_target_lesions_unchanged": true,
+    "low_frame_jump_does_not_miss_arrival": true,
+    "first_signal_after_arrival": true,
+    "no_immune_or_tumor_shrink": true,
+    "diffusion_confined_to_declared_paths": true,
+    "route_confined_to_vessel": true,
+    "replay_deterministic": true,
+    "reset_restores": true,
+    "missing_path_or_data_blocks_delivery": true,
+    "cutaway_applies": true,
+    "rotation_changes_camera": true,
+    "reset_button_restores_idle": true,
+    "real_clock_auto_play_completes": true
+  },
+  "screenshots": {
+    "0s": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_0s.png",
+    "2s": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_2s.png",
+    "4s": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_4s.png",
+    "6s": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_6s.png",
+    "cutaway": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/cutaway_4s.png",
+    "data_mode": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/data_mode_4s.png",
+    "online_control": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/online_control.png"
+  },
+  "initial": {
+    "ready": true,
+    "loadError": "",
+    "active": false,
+    "t": 0,
+    "arrived": false,
+    "arrivalThreshold": 3.2,
+    "firstSignal": null,
+    "events": [],
+    "targetColorHash": "fc957345",
+    "nonTargetHashes": {
+      "mda_lobe_silhouette": "39690659:1.00000",
+      "mda_mets488": "5824f7d5:1.00000",
+      "mda_mets561": "e606b9d5:1.00000",
+      "mda_vessel_cast": "1f5ebf91:1.00000",
+      "coda_bronchioles_warped": "36cb6b2d:1.00000",
+      "coda_vasculature_warped": "47a0e1c6:1.00000",
+      "coda_cancer_warped": "f885caa5:1.00000"
+    },
+    "tracerVisible": false,
+    "oldDrugVisible": false,
+    "immuneVisible": false,
+    "particleHash": "1b12c85",
+    "particleModel": "fixed seed; arc-length interpolation on server-verified vessel/target-mask paths; no free drift",
+    "diffusionMask": {
+      "id": "MDA_lung2:ROI01:c2:label-4",
+      "kind": "segmented lesion volume; no synthetic tissue added",
+      "diffusion_path_count": 240,
+      "max_geodesic_um": 834.78
+    },
+    "routeStatus": "示意路径：同标本血管掩膜内连续；真实供血关系与流向未证实",
+    "reset": null,
+    "errors": []
+  },
+  "acceptance": {
+    "baseline_no_drug_no_tracer": true,
+    "target_dark_before_arrival": true,
+    "non_target_lesions_unchanged": true,
+    "low_frame_jump_does_not_miss_arrival": true,
+    "first_signal_after_arrival": true,
+    "no_immune_or_tumor_shrink": true,
+    "diffusion_confined_to_declared_paths": true,
+    "route_confined_to_vessel": true,
+    "replay_deterministic": true,
+    "reset_restores": true,
+    "missing_path_or_data_blocks_delivery": true,
+    "normalReset": {
+      "camera": true,
+      "materials": true,
+      "visibility": true,
+      "interactions": true
+    },
+    "jumpEvents": [
+      {
+        "type": "start",
+        "t": 0
+      },
+      {
+        "type": "arrival_threshold_crossed",
+        "detected_at": 5,
+        "threshold_time": 3.2
+      },
+      {
+        "type": "first_local_signal",
+        "t": 5,
+        "after_arrival": true
+      }
+    ],
+    "errors": []
+  },
+  "state_0s": {
+    "ready": true,
+    "loadError": "",
+    "active": true,
+    "t": 0,
+    "arrived": false,
+    "arrivalThreshold": 3.2,
+    "firstSignal": null,
+    "events": [
+      {
+        "type": "start",
+        "t": 0
+      }
+    ],
+    "targetColorHash": "da43eac5",
+    "nonTargetHashes": {
+      "mda_lobe_silhouette": "39690659:1.00000",
+      "mda_mets488": "5824f7d5:1.00000",
+      "mda_mets561": "e606b9d5:1.00000",
+      "mda_vessel_cast": "5e0e2e64:1.00000",
+      "coda_bronchioles_warped": "36cb6b2d:1.00000",
+      "coda_vasculature_warped": "47a0e1c6:1.00000",
+      "coda_cancer_warped": "f885caa5:1.00000"
+    },
+    "tracerVisible": true,
+    "oldDrugVisible": false,
+    "immuneVisible": false,
+    "particleHash": "c2a37985",
+    "particleModel": "fixed seed; arc-length interpolation on server-verified vessel/target-mask paths; no free drift",
+    "diffusionMask": {
+      "id": "MDA_lung2:ROI01:c2:label-4",
+      "kind": "segmented lesion volume; no synthetic tissue added",
+      "diffusion_path_count": 240,
+      "max_geodesic_um": 834.78
+    },
+    "routeStatus": "示意路径：同标本血管掩膜内连续；真实供血关系与流向未证实",
+    "reset": {
+      "camera": true,
+      "materials": true,
+      "visibility": true,
+      "interactions": true
+    },
+    "errors": []
+  },
+  "state_2s": {
+    "ready": true,
+    "loadError": "",
+    "active": true,
+    "t": 2,
+    "arrived": false,
+    "arrivalThreshold": 3.2,
+    "firstSignal": null,
+    "events": [
+      {
+        "type": "start",
+        "t": 0
+      }
+    ],
+    "targetColorHash": "da43eac5",
+    "nonTargetHashes": {
+      "mda_lobe_silhouette": "39690659:1.00000",
+      "mda_mets488": "5824f7d5:1.00000",
+      "mda_mets561": "e606b9d5:1.00000",
+      "mda_vessel_cast": "5e0e2e64:1.00000",
+      "coda_bronchioles_warped": "36cb6b2d:1.00000",
+      "coda_vasculature_warped": "47a0e1c6:1.00000",
+      "coda_cancer_warped": "f885caa5:1.00000"
+    },
+    "tracerVisible": true,
+    "oldDrugVisible": false,
+    "immuneVisible": false,
+    "particleHash": "9d8be381",
+    "particleModel": "fixed seed; arc-length interpolation on server-verified vessel/target-mask paths; no free drift",
+    "diffusionMask": {
+      "id": "MDA_lung2:ROI01:c2:label-4",
+      "kind": "segmented lesion volume; no synthetic tissue added",
+      "diffusion_path_count": 240,
+      "max_geodesic_um": 834.78
+    },
+    "routeStatus": "示意路径：同标本血管掩膜内连续；真实供血关系与流向未证实",
+    "reset": {
+      "camera": true,
+      "materials": true,
+      "visibility": true,
+      "interactions": true
+    },
+    "errors": []
+  },
+  "state_4s": {
+    "ready": true,
+    "loadError": "",
+    "active": true,
+    "t": 4,
+    "arrived": true,
+    "arrivalThreshold": 3.2,
+    "firstSignal": 4,
+    "events": [
+      {
+        "type": "start",
+        "t": 0
+      },
+      {
+        "type": "arrival_threshold_crossed",
+        "detected_at": 4,
+        "threshold_time": 3.2
+      },
+      {
+        "type": "first_local_signal",
+        "t": 4,
+        "after_arrival": true
+      }
+    ],
+    "targetColorHash": "4ecf1278",
+    "nonTargetHashes": {
+      "mda_lobe_silhouette": "39690659:1.00000",
+      "mda_mets488": "5824f7d5:1.00000",
+      "mda_mets561": "e606b9d5:1.00000",
+      "mda_vessel_cast": "5e0e2e64:1.00000",
+      "coda_bronchioles_warped": "36cb6b2d:1.00000",
+      "coda_vasculature_warped": "47a0e1c6:1.00000",
+      "coda_cancer_warped": "f885caa5:1.00000"
+    },
+    "tracerVisible": true,
+    "oldDrugVisible": false,
+    "immuneVisible": false,
+    "particleHash": "af419d88",
+    "particleModel": "fixed seed; arc-length interpolation on server-verified vessel/target-mask paths; no free drift",
+    "diffusionMask": {
+      "id": "MDA_lung2:ROI01:c2:label-4",
+      "kind": "segmented lesion volume; no synthetic tissue added",
+      "diffusion_path_count": 240,
+      "max_geodesic_um": 834.78
+    },
+    "routeStatus": "示意路径：同标本血管掩膜内连续；真实供血关系与流向未证实",
+    "reset": {
+      "camera": true,
+      "materials": true,
+      "visibility": true,
+      "interactions": true
+    },
+    "errors": []
+  },
+  "state_6s": {
+    "ready": true,
+    "loadError": "",
+    "active": false,
+    "t": 6,
+    "arrived": true,
+    "arrivalThreshold": 3.2,
+    "firstSignal": 4,
+    "events": [
+      {
+        "type": "start",
+        "t": 0
+      },
+      {
+        "type": "arrival_threshold_crossed",
+        "detected_at": 4,
+        "threshold_time": 3.2
+      },
+      {
+        "type": "first_local_signal",
+        "t": 4,
+        "after_arrival": true
+      }
+    ],
+    "targetColorHash": "da43eac5",
+    "nonTargetHashes": {
+      "mda_lobe_silhouette": "39690659:1.00000",
+      "mda_mets488": "5824f7d5:1.00000",
+      "mda_mets561": "e606b9d5:1.00000",
+      "mda_vessel_cast": "1f5ebf91:1.00000",
+      "coda_bronchioles_warped": "36cb6b2d:1.00000",
+      "coda_vasculature_warped": "47a0e1c6:1.00000",
+      "coda_cancer_warped": "f885caa5:1.00000"
+    },
+    "tracerVisible": false,
+    "oldDrugVisible": false,
+    "immuneVisible": false,
+    "particleHash": "90324591",
+    "particleModel": "fixed seed; arc-length interpolation on server-verified vessel/target-mask paths; no free drift",
+    "diffusionMask": {
+      "id": "MDA_lung2:ROI01:c2:label-4",
+      "kind": "segmented lesion volume; no synthetic tissue added",
+      "diffusion_path_count": 240,
+      "max_geodesic_um": 834.78
+    },
+    "routeStatus": "示意路径：同标本血管掩膜内连续；真实供血关系与流向未证实",
+    "reset": {
+      "camera": true,
+      "materials": true,
+      "visibility": true,
+      "interactions": true
+    },
+    "errors": []
+  },
+  "auto_play_final": {
+    "ready": true,
+    "loadError": "",
+    "active": false,
+    "t": 6,
+    "arrived": true,
+    "arrivalThreshold": 3.2,
+    "firstSignal": 3.4946999999523176,
+    "events": [
+      {
+        "type": "start",
+        "t": 0
+      },
+      {
+        "type": "arrival_threshold_crossed",
+        "detected_at": 3.4946999999523176,
+        "threshold_time": 3.2
+      },
+      {
+        "type": "first_local_signal",
+        "t": 3.4946999999523176,
+        "after_arrival": true
+      }
+    ],
+    "targetColorHash": "da43eac5",
+    "nonTargetHashes": {
+      "mda_lobe_silhouette": "39690659:1.00000",
+      "mda_mets488": "5824f7d5:1.00000",
+      "mda_mets561": "e606b9d5:1.00000",
+      "mda_vessel_cast": "1f5ebf91:1.00000",
+      "coda_bronchioles_warped": "36cb6b2d:1.00000",
+      "coda_vasculature_warped": "47a0e1c6:1.00000",
+      "coda_cancer_warped": "f885caa5:1.00000"
+    },
+    "tracerVisible": false,
+    "oldDrugVisible": false,
+    "immuneVisible": false,
+    "particleHash": "90324591",
+    "particleModel": "fixed seed; arc-length interpolation on server-verified vessel/target-mask paths; no free drift",
+    "diffusionMask": {
+      "id": "MDA_lung2:ROI01:c2:label-4",
+      "kind": "segmented lesion volume; no synthetic tissue added",
+      "diffusion_path_count": 240,
+      "max_geodesic_um": 834.78
+    },
+    "routeStatus": "示意路径：同标本血管掩膜内连续；真实供血关系与流向未证实",
+    "reset": {
+      "camera": true,
+      "materials": true,
+      "visibility": true,
+      "interactions": true
+    },
+    "errors": []
+  },
+  "final": {
+    "ready": true,
+    "loadError": "",
+    "active": false,
+    "t": 6,
+    "arrived": true,
+    "arrivalThreshold": 3.2,
+    "firstSignal": 3.4946999999523176,
+    "events": [
+      {
+        "type": "start",
+        "t": 0
+      },
+      {
+        "type": "arrival_threshold_crossed",
+        "detected_at": 3.4946999999523176,
+        "threshold_time": 3.2
+      },
+      {
+        "type": "first_local_signal",
+        "t": 3.4946999999523176,
+        "after_arrival": true
+      }
+    ],
+    "targetColorHash": "da43eac5",
+    "nonTargetHashes": {
+      "mda_lobe_silhouette": "39690659:1.00000",
+      "mda_mets488": "5824f7d5:1.00000",
+      "mda_mets561": "e606b9d5:1.00000",
+      "mda_vessel_cast": "1f5ebf91:1.00000",
+      "coda_bronchioles_warped": "36cb6b2d:1.00000",
+      "coda_vasculature_warped": "47a0e1c6:1.00000",
+      "coda_cancer_warped": "f885caa5:1.00000"
+    },
+    "tracerVisible": false,
+    "oldDrugVisible": false,
+    "immuneVisible": false,
+    "particleHash": "90324591",
+    "particleModel": "fixed seed; arc-length interpolation on server-verified vessel/target-mask paths; no free drift",
+    "diffusionMask": {
+      "id": "MDA_lung2:ROI01:c2:label-4",
+      "kind": "segmented lesion volume; no synthetic tissue added",
+      "diffusion_path_count": 240,
+      "max_geodesic_um": 834.78
+    },
+    "routeStatus": "示意路径：同标本血管掩膜内连续；真实供血关系与流向未证实",
+    "reset": {
+      "camera": true,
+      "materials": true,
+      "visibility": true,
+      "interactions": true
+    },
+    "errors": []
+  },
+  "runtime": {
+    "console_errors": [],
+    "page_errors": [],
+    "request_failures": [],
+    "http_errors": [],
+    "resource_count": 38,
+    "resource_transfer_bytes": 24714709
+  },
+  "online_control": {
+    "url": "https://kainblue100.github.io/morphgen-lung-3d/viewer/hybrid.html",
+    "version_expected": "025277a",
+    "has_independent_demo_button": false,
+    "coda_vessel_visible_default": true,
+    "errors": []
+  },
+  "all_pass": true,
+  "log": [
+    "[2026-12-10 15:20:19] private server preview http://127.0.0.1:45481/drug_demo_preview.html",
+    "[2026-12-10 15:20:19] load preview",
+    "[2026-12-10 15:20:22] run deterministic acceptance",
+    "[2026-12-10 15:20:22] capture 0/2/4/6 second keyframes",
+    "[2026-12-10 15:20:28] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_0s.png",
+    "[2026-12-10 15:20:37] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_2s.png",
+    "[2026-12-10 15:20:45] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_4s.png",
+    "[2026-12-10 15:20:53] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_6s.png",
+    "[2026-12-10 15:20:53] check cutaway, data colours, rotation and reset",
+    "[2026-12-10 15:21:17] load current public version as control",
+    "[2026-12-10 15:21:51] temporary server stopped"
+  ]
+}

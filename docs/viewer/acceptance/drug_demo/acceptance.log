@@ -1,0 +1,11 @@
+[2026-12-10 15:20:19] private server preview http://127.0.0.1:45481/drug_demo_preview.html
+[2026-12-10 15:20:19] load preview
+[2026-12-10 15:20:22] run deterministic acceptance
+[2026-12-10 15:20:22] capture 0/2/4/6 second keyframes
+[2026-12-10 15:20:28] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_0s.png
+[2026-12-10 15:20:37] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_2s.png
+[2026-12-10 15:20:45] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_4s.png
+[2026-12-10 15:20:53] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_6s.png
+[2026-12-10 15:20:53] check cutaway, data colours, rotation and reset
+[2026-12-10 15:21:17] load current public version as control
+[2026-12-10 15:21:51] temporary server stopped
