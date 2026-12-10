@@ -40,5 +40,32 @@
   ],
   "src": "小鼠心输出量文献范围"
  },
- "time_scale_note": "查看器动画默认 1/50 慢放 (550bpm ≈ 9.2Hz 人眼不可辨)"
+ "time_scale_note": "查看器动画默认 1/50 慢放 (550bpm ≈ 9.2Hz 人眼不可辨)",
+ "tidal_volume_uL": {
+  "value": 200,
+  "range": [
+   150,
+   250
+  ],
+  "src": "小鼠潮气量文献典型值 150-250uL",
+  "note": "literature, not measured"
+ },
+ "lung_compliance_mL_cmH2O": {
+  "value": 0.1,
+  "range": [
+   0.05,
+   0.2
+  ],
+  "src": "小鼠肺顺应性文献典型值",
+  "note": "literature, not measured"
+ },
+ "alveolar_ventilation_uL_min": {
+  "value": 28800.0,
+  "range": [
+   20000,
+   45000
+  ],
+  "src": "= 潮气量 x 呼吸频率 x 肺泡通气比例(估0.8)",
+  "note": "derived from literature constants"
+ }
 }

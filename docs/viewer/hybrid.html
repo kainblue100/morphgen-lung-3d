@@ -16,6 +16,10 @@
   td, th { border: 1px solid #444; padding: 2px 6px; text-align: left; }
   label { display: block; margin: 2px 0; font-size: 12px; }
   a { color: #6ab0ff; }
+  .mech { background: #1c1e24; border: 1px solid #333; border-radius: 6px; padding: 6px 8px; margin: 4px 0; font-size: 11px; line-height: 1.5; }
+  .mech .bar { height: 5px; background: #333; border-radius: 3px; margin-top: 4px; }
+  .mech .fill { height: 5px; border-radius: 3px; }
+  .mech .g { color: #caa; font-size: 10.5px; }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
@@ -38,6 +42,12 @@
   <div id="honestBox" style="font-size:12px;line-height:1.8"></div>
   <h3>结构统计先验（CODA 实测 → 模拟参数）</h3>
   <div id="statBox" style="font-size:12px;line-height:1.8"></div>
+  <h3>虚拟肺机制总览（模块化建模 · 完成度可视化）</h3>
+  <div id="mechGrid"></div>
+  <h3>多细胞通讯 top 互作对（CellTalkDB · 简化启发式）</h3>
+  <div id="lrBox" style="font-size:11.5px;line-height:1.6"></div>
+  <h3>个体异质性（4 只小鼠 × 簇状态构成）</h3>
+  <canvas id="hetCv" width="360" height="150" style="background:#111;margin-top:4px"></canvas>
   <h3>分子动态层（数据驱动动画）</h3>
   <div style="font-size:12px;line-height:1.8">
     <label><input type="checkbox" id="flowOn"> 血流动画（CODA 骨架路径 + 小鼠肺循环文献参数）</label>
@@ -87,14 +97,19 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const D = './data/hybrid/';
 const man = await (await fetch(D + 'manifest.json')).json();
 
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c3d'), antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x141419);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;   // 柔和摄影棚反射
 const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 100);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -119,18 +134,19 @@ async function gunz(url) {
   return buf;
 }
 const STYLE = {
-  mda_lobe_silhouette: { color: 0xd8c9c0, opacity: 0.10, label: 'MDA 肺叶轮廓', badge: ['实测', '#16a34a'] },
-  mda_mets488: { color: 0x22c55e, opacity: 0.95, label: 'MDA 转移灶 488nm', badge: ['实测', '#16a34a'] },
-  mda_mets561: { color: 0xe879f9, opacity: 0.95, label: 'MDA 转移灶 561nm', badge: ['实测', '#16a34a'] },
-  mda_vessel_cast: { color: 0xd64545, opacity: 0.45, label: 'MDA 血管铸型 638nm', badge: ['实测', '#16a34a'] },
-  coda_bronchioles_warped: { color: 0xf5a623, opacity: 0.85, label: 'CODA 细支气管树(变形嵌入)', badge: ['实测架构·变形合成', '#b45309'] },
-  coda_vasculature_warped: { color: 0x4f9cf7, opacity: 0.8, label: 'CODA 血管树(变形嵌入)', badge: ['实测架构·变形合成', '#b45309'] },
-  coda_cancer_warped: { color: 0xff3030, opacity: 0.95, label: 'CODA 癌灶(变形嵌入)', badge: ['实测架构·变形合成', '#b45309'] }
+  mda_lobe_silhouette: { color: 0xd8b8a8, opacity: 0.28, rough: 0.38, clear: 0.55, label: 'MDA 肺叶轮廓（平滑+微结构）', badge: ['实测', '#16a34a'] },
+  mda_mets488: { color: 0x22c55e, opacity: 0.95, rough: 0.3, clear: 0.4, label: 'MDA 转移灶 488nm', badge: ['实测', '#16a34a'] },
+  mda_mets561: { color: 0xe879f9, opacity: 0.95, rough: 0.3, clear: 0.4, label: 'MDA 转移灶 561nm', badge: ['实测', '#16a34a'] },
+  mda_vessel_cast: { color: 0xc23b3b, opacity: 0.55, rough: 0.28, clear: 0.7, label: 'MDA 血管铸型 638nm', badge: ['实测', '#16a34a'] },
+  coda_bronchioles_warped: { color: 0xf5a623, opacity: 0.85, rough: 0.35, clear: 0.35, label: 'CODA 细支气管树(变形嵌入)', badge: ['实测架构·变形合成', '#b45309'] },
+  coda_vasculature_warped: { color: 0x4f9cf7, opacity: 0.8, rough: 0.3, clear: 0.6, label: 'CODA 血管树(变形嵌入)', badge: ['实测架构·变形合成', '#b45309'] },
+  coda_cancer_warped: { color: 0xff3030, opacity: 0.95, rough: 0.32, clear: 0.5, label: 'CODA 癌灶(变形嵌入)', badge: ['实测架构·变形合成', '#b45309'] }
 };
+const MESH_FILE_OVERRIDE = { mda_lobe_silhouette: 'mda_lobe_silhouette_smooth.bin.gz' };  // 服务器 Taubin 平滑版（原实测网格不变形，见溯源）
 const meshes = {};
 let min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9];
 for (const [key, el] of Object.entries(man.elements)) {
-  const buf = await gunz(D + el.file);
+  const buf = await gunz(D + (MESH_FILE_OVERRIDE[key] || el.file));
   const dv = new DataView(buf);
   const nv = dv.getUint32(0, true), nf = dv.getUint32(4, true);
   const verts = new Float32Array(buf, 8, nv * 3);   // (x,y,z) µm
@@ -145,8 +161,22 @@ for (const [key, el] of Object.entries(man.elements)) {
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(verts), 3));
   geo.setIndex(new THREE.BufferAttribute(faces, 1));
   geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
-    color: st.color, transparent: true, opacity: st.opacity, roughness: 0.45, metalness: 0.05,
+  // 肺叶表面微结构：微小噪声位移（显示符号，幅度 <0.5 体素，不改变实测形态）
+  if (key === 'mda_lobe_silhouette') {
+    const pos = geo.attributes.position, norm = geo.attributes.normal;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const n = Math.sin(x * 0.021) * Math.sin(y * 0.017 + 1.3) * Math.sin(z * 0.019 + 2.7) +
+        0.5 * Math.sin(x * 0.047) * Math.sin(y * 0.041 + 0.7) * Math.sin(z * 0.043 + 1.9);
+      const d = 12 * n / 1.5;   // ±12µm
+      pos.setXYZ(i, x + norm.getX(i) * d, y + norm.getY(i) * d, z + norm.getZ(i) * d);
+    }
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
+  }
+  const mesh = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({
+    color: st.color, transparent: true, opacity: st.opacity,
+    roughness: st.rough, metalness: 0.0, clearcoat: st.clear, clearcoatRoughness: 0.45,
     side: THREE.DoubleSide, depthWrite: st.opacity > 0.5 }));
   mesh.userData = { key, label: st.label, badge: st.badge, nv, nf, src: el.src };
   root.add(mesh);
@@ -188,7 +218,9 @@ document.getElementById('srcBox').innerHTML =
   `生成脚本: 服务器 <code>/mnt/storage/bzhang/morphgen/scripts/hybrid_organ.py</code> + <code>spatial_dyn.py</code>（日志 <code>logs/hybrid_organ2.log</code> / <code>logs/spatial_dyn2.log</code>）<br>` +
   `产物: <code>/mnt/storage/bzhang/morphgen/runs/hybrid_web/</code>（+dynamics/）· 坐标单位: µm (x,y,z)<br>` +
   `MDA_lung2: LeGO-3D S-BIAD2145（L3, xy=32.93µm z=2.92µm）· CODA: Kiemen Nat Methods 2022 教程集复现（4×4×10µm）· ` +
-  `分子: GSE300613 Visium（MDA-MB-231 异种移植瘤）`;
+  `分子: GSE300613 Visium（MDA-MB-231 异种移植瘤）<br>` +
+  `渲染处理: 肺叶网格为实测 marching-cubes 的 <b>Taubin 平滑版</b>（<code>smooth_mesh.py</code>，中位顶点移动 87.6µm≈2.7 体素，p99 397µm，5514 个离群顶点冻结在原位）；` +
+  `表面微起伏为显示用 ±12µm 正弦噪声（<0.5 体素，非实测结构）。血管铸型不做平滑（实测显示细结构会失真）。`;
 
 // ── 分子动态层 ──
 const DD = './data/hybrid/dynamics/';
@@ -285,6 +317,58 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 let lastSimT = performance.now();
+// ── 虚拟肺机制总览（参考"模块化机制建模"框架）──
+const MODULE_COLORS = { proliferation: '#f87171', hypoxia: '#38bdf8', emt: '#a78bfa', metabolism: '#34d399', angiogenesis: '#fbbf24', stress_apoptosis: '#fb923c', immune_signal: '#e879f9', mixed: '#999999' };
+function moduleOf(label) { const p = String(label).split('-'); return p.length > 1 ? p[p.length - 1] : 'mixed'; }
+const mech = await (await fetch(DD + 'mechanisms.json')).json();
+const STATUS_BADGE = { measured: ['实测', '#16a34a'], inferred: ['推断', '#b45309'], literature: ['文献', '#2563eb'], missing: ['缺失', '#dc2626'] };
+document.getElementById('mechGrid').innerHTML = mech.modules.map(m => {
+  const [bt, bc] = STATUS_BADGE[m.status] || ['?', '#666'];
+  return `<div class="mech"><b>${m.name}</b> <span class="badge" style="background:${bc}">${bt}</span>
+    <span style="color:#9ab">${m.feature}</span>
+    <div class="bar"><div class="fill" style="width:${Math.round(m.completeness * 100)}%;background:${bc}"></div></div>
+    <div style="color:#bbc">${m.data}</div>
+    <div class="g">缺口: ${m.gaps}</div></div>`;
+}).join('');
+
+// ── L-R 互作对 ──
+const lrData = await (await fetch(DD + 'lr_interactions.json')).json();
+const lrm = Math.max(...lrData.pairs.slice(0, 15).map(p => p.max_activity));
+document.getElementById('lrBox').innerHTML =
+  `<span style="color:#778">${lrData.method}</span><br>` +
+  lrData.pairs.slice(0, 15).map(p => {
+    const w = Math.round(p.max_activity / lrm * 180);
+    return `<div style="display:flex;align-items:center;gap:4px;margin:1px 0">
+      <span style="width:110px;color:#ddd">${p.ligand} → ${p.receptor}</span>
+      <span style="display:inline-block;height:8px;width:${w}px;background:#7c3aed;border-radius:2px"></span>
+      <span style="color:#9ab">${p.max_activity.toFixed(2)}</span>
+      <span style="color:#667;font-size:10px">${p.best_ligand_cluster}→${p.best_receptor_cluster}</span></div>`;
+  }).join('');
+
+// ── 个体异质性 stacked bars ──
+const het = await (await fetch(DD + 'heterogeneity.json')).json();
+const hetCv = document.getElementById('hetCv'), hctx = hetCv.getContext('2d');
+hctx.fillStyle = '#111'; hctx.fillRect(0, 0, 360, 150);
+const hstates = het.states, mice = Object.keys(het.mice);
+const barW = Math.min(70, 320 / mice.length - 10);
+const stateColors2 = hstates.map(s => MODULE_COLORS[moduleOf(s)] || '#999');
+mice.forEach((m, i) => {
+  const info = het.mice[m];
+  let y = 138;
+  const x = 20 + i * (barW + 14);
+  hstates.forEach((s, si) => {
+    const v = (info.state_counts[s] || 0) / info.n_cells;
+    const h = v * 110;
+    hctx.fillStyle = stateColors2[si];
+    hctx.fillRect(x, y - h, barW, h);
+    y -= h;
+  });
+  hctx.fillStyle = '#bbc'; hctx.font = '10px sans-serif';
+  hctx.fillText(`${m} (n=${info.n_cells})`, x, 148);
+});
+hctx.fillStyle = '#778';
+hctx.fillText(het.method.slice(0, 60), 10, 12);
+
 // ── 器官动态：呼吸扩张 ──
 const baseScale = scale * 1.4;
 const basePos = root.position.clone();
@@ -305,8 +389,6 @@ const scrnaSum = await (await fetch(SD + 'scrna_summary.json')).json();
 const gbuf = await (await fetch(SD + 'gene_panel.bin')).arrayBuffer();
 const gq = new Uint8Array(gbuf);
 const NGENE = scrna.genes.length, NCELL = scrna.n_cells_exported;
-const MODULE_COLORS = { proliferation: '#f87171', hypoxia: '#38bdf8', emt: '#a78bfa', metabolism: '#34d399', angiogenesis: '#fbbf24', stress_apoptosis: '#fb923c', immune_signal: '#e879f9', mixed: '#999999' };
-function moduleOf(label) { const p = String(label).split('-'); return p.length > 1 ? p[p.length - 1] : 'mixed'; }
 const STATE_COLORS = scrna.states.map(s => MODULE_COLORS[moduleOf(s)] || '#999');
 const TISSUE_COLORS = ['#4f9cf7', '#f5a623', '#22c55e', '#e879f9'];
 document.getElementById('scrnaNote').innerHTML =
