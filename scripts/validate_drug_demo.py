@@ -40,6 +40,8 @@ try:
         page.goto(url, wait_until='domcontentloaded', timeout=120000)
         page.wait_for_function('window.__demoCtl && window.__demoCtl.ready()', timeout=120000)
         page.wait_for_timeout(1200)
+        if page.locator('#atlas').is_visible():
+            page.locator('#enterLungBtn').click(); page.wait_for_timeout(500)
         report['initial'] = page.evaluate('window.__demoCtl.report()')
         report['checks']['zero_console_errors'] = not console_errors and not page_errors
         report['checks']['zero_404'] = not bad_responses
@@ -48,9 +50,9 @@ try:
         report['acceptance'] = page.evaluate('window.__demoCtl.runAcceptance()')
         for key, value in report['acceptance'].items():
             if isinstance(value, bool): report['checks'][key] = value
-        log('capture 0/2/4/6 second keyframes')
+        log('capture 0/2/4/6/10 second delivery-response keyframes')
         page.evaluate('window.__demoCtl.start()')
-        for t in (0, 2, 4, 6):
+        for t in (0, 2, 4, 6, 10):
             state = page.evaluate(f'window.__demoCtl.setT({t})')
             page.wait_for_timeout(150)
             path = OUT / f'frame_{t}s.png'
@@ -58,6 +60,10 @@ try:
             report['screenshots'][f'{t}s'] = str(path)
             report[f'state_{t}s'] = state
             log(f'captured {path}')
+        page.locator('#explorer').scroll_into_view_if_needed(); page.wait_for_timeout(150)
+        panel_path = OUT / 'response_panel_10s.png'; page.screenshot(path=str(panel_path), full_page=False)
+        report['screenshots']['response_panel_10s'] = str(panel_path)
+        report['checks']['volume_visible_in_panel_at_10s'] = '目标相对体积' in page.locator('#simClock').inner_text()
         log('check cutaway, data colours, rotation and reset')
         page.evaluate('window.__demoCtl.start()')
         page.evaluate('window.__demoCtl.setT(4)')
@@ -76,8 +82,13 @@ try:
         report['checks']['reset_button_restores_idle'] = not page.evaluate('window.__demoCtl.report().active')
         page.evaluate('window.__demoCtl.play()'); page.wait_for_timeout(7000)
         auto_state = page.evaluate('window.__demoCtl.report()')
-        report['checks']['real_clock_auto_play_completes'] = (not auto_state['active']) and any(e['type'] == 'arrival_threshold_crossed' for e in auto_state['events'])
-        report['auto_play_final'] = auto_state
+        report['checks']['real_clock_enters_linked_response'] = auto_state['active'] and auto_state['hasLinkedSim'] and auto_state['simTimeHours'] > 0 and any(e['type'] == 'arrival_threshold_crossed' for e in auto_state['events'])
+        report['auto_play_response'] = auto_state
+        page.wait_for_timeout(6500)
+        auto_final = page.evaluate('window.__demoCtl.report()')
+        report['checks']['real_clock_response_completes_without_auto_reset'] = auto_final['active'] and not auto_final['autoPlaying'] and auto_final['simTimeHours'] >= 167.9
+        report['auto_play_final'] = auto_final
+        page.evaluate('window.__demoCtl.reset()')
         report['final'] = page.evaluate('window.__demoCtl.report()')
         report['runtime'] = {
             'console_errors': console_errors, 'page_errors': page_errors,

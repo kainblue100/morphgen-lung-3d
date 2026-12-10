@@ -54,7 +54,7 @@
   <label style="margin:5px 0"><input type="checkbox" id="codaCompare"> CODA 跨标本对照（默认关闭）</label>
   <h3>同标本单病灶送药预览</h3>
   <div style="font-size:12px;line-height:1.8">
-    <button id="demoBtn" disabled>送药演示（6 秒）</button>
+    <button id="demoBtn" disabled title="先完成约 6 秒输送，再继续播放选定天数的探索性响应">送药 + 时间响应</button>
     <button id="demoResetBtn">重置 / 返回全肺</button><br>
     <label style="display:inline-block;margin-right:10px"><input type="checkbox" id="demoClip"> 可切换剖切</label>
     <label style="display:inline-block;margin-right:10px"><input type="checkbox" id="demoData"> 数据模式（561 品红 / 638 灰）</label>
@@ -105,16 +105,21 @@
   <div id="cellInfo" style="font-size:11.5px;line-height:1.7;min-height:34px"></div>
   <canvas id="geneCv" width="360" height="230" style="background:#111;margin-top:4px"></canvas>
   <details id="explorer">
-    <summary>探索性 PK/PD（默认关闭 · 非实测组织剂量或疗效）</summary>
-    <div style="font-size:11.5px;line-height:1.65;color:#caa;margin-bottom:5px">血管内示踪、组织暴露与慢响应是相互区分的文献参数探索；不输出真实剂量建议或临床疗效。</div>
+    <summary>送药与药效面板（联动 · 非实测组织剂量或疗效）</summary>
+    <div style="font-size:11.5px;line-height:1.65;color:#caa;margin-bottom:5px">抵达阈值触发药效时钟：先慢放早期响应，再按 1 秒 = 1 天推进。血管内示踪、组织暴露与慢响应相互区分；体积变化是文献参数探索，不输出真实剂量建议或临床疗效。</div>
     <div style="font-size:12px;line-height:1.9">
       药物 <select id="drugSel"><option value="doxorubicin">阿霉素 Doxorubicin</option><option value="paclitaxel">紫杉醇 Paclitaxel</option></select>
       剂量 <input id="doseIn" type="number" value="2.5" step="0.5" min="0.5" max="20" style="width:56px"> mg/kg
-      <button id="doseBtn">运行探索模型</button> <button id="resetBtn">重置探索</button> <button id="drugViewBtn">CODA 对照特写</button><br>
+      <button id="doseBtn">仅运行独立探索</button> <button id="resetBtn">重置探索</button> <button id="drugViewBtn">CODA 对照特写</button><br>
       模拟 <select id="simDays"><option value="3">3 天</option><option value="7" selected>7 天</option><option value="14">14 天</option><option value="30">30 天</option></select>
-      <label style="display:inline"><input type="checkbox" id="playSim" checked> 播放动态</label>
+      <button id="simPlayBtn" title="播放或暂停当前联动演示">播放 / 暂停</button>
+      <label style="display:inline"><input type="checkbox" id="playSim" checked> 独立探索自动播放</label>
       <label style="display:inline"><input type="checkbox" id="immOn"> 显示文献免疫外推（非 NSG 实测）</label>
-      <span id="simClock" style="color:#7fd;font-weight:bold"></span>
+      <span id="simClock" style="color:#7fd;font-weight:bold"></span><br>
+      <label style="display:grid;grid-template-columns:58px 1fr 74px;align-items:center;gap:7px;margin-top:4px">药效时间
+        <input id="simTime" type="range" min="0" max="168" step="0.25" value="0" style="width:100%">
+        <output id="simTimeLabel" for="simTime" style="color:#7fd;text-align:right">0.00 天</output>
+      </label>
     </div>
     <canvas id="pkCv" width="360" height="150" style="background:#111;margin-top:4px"></canvas>
     <canvas id="volCv" width="360" height="180" style="background:#111;margin-top:4px"></canvas>
@@ -769,8 +774,21 @@ function runSim() {
   }
   return out;
 }
+function simIndexAt(hours) {
+  if (!sim || !sim.t.length) return 0;
+  const maxH = sim.t[sim.t.length - 1];
+  return Math.min(sim.t.length - 1, Math.max(0, Math.floor(hours / (maxH || 1) * (sim.t.length - 1))));
+}
+function simMaxHours() { return sim && sim.t.length ? sim.t[sim.t.length - 1] : +document.getElementById('simDays').value * 24; }
+function updateSimTimeUI() {
+  const slider = document.getElementById('simTime');
+  slider.max = String(simMaxHours()); slider.value = String(Math.max(0, Math.min(simMaxHours(), simT)));
+  document.getElementById('simTimeLabel').textContent = `${(simT / 24).toFixed(2)} 天`;
+  document.getElementById('simPlayBtn').textContent = (demoActive ? demoAuto : simPlaying) ? '暂停' : '播放';
+}
 function drawSim() {
   if (!sim) return;
+  updateSimTimeUI();
   const pkc = document.getElementById('pkCv').getContext('2d');
   pkc.fillStyle = '#111'; pkc.fillRect(0, 0, 360, 150);
   const t72 = sim.t.filter(t => t <= 72);
@@ -796,10 +814,13 @@ function drawSim() {
   vc.strokeStyle = '#f87171'; vc.beginPath();
   sim.t.forEach((t, i) => { const x = 8 + t / sim.t[sim.t.length - 1] * 344, y = 166 - sim.vol[i] / vm * 140; i ? vc.lineTo(x, y) : vc.moveTo(x, y); });
   vc.stroke();
+  const cursorX = 8 + simT / sim.t[sim.t.length - 1] * 344;
+  vc.strokeStyle = '#7fd'; vc.beginPath(); vc.moveTo(cursorX, 16); vc.lineTo(cursorX, 168); vc.stroke();
   vc.fillStyle = '#666'; vc.fillText('对照（未给药）', 10, 12);
   vc.fillStyle = '#f87171'; vc.fillText('给药组', 90, 12);
+  vc.fillStyle = '#7fd'; vc.fillText(`当前 ${(simT / 24).toFixed(2)} 天`, 252, 12);
   // 状态堆叠条（当前时刻）
-  const si = Math.min(sim.stateFrac.length - 1, Math.floor(simT / (sim.t[sim.t.length - 1]) * (sim.stateFrac.length - 1)));
+  const si = simIndexAt(simT);
   const frac = sim.stateFrac[Math.max(0, si)];
   let bx = 8;
   frac.forEach((f, i) => {
@@ -810,8 +831,7 @@ function drawSim() {
 }
 function applyDrugToScene() {
   if (!sim || demoActive) return;
-  const days = +document.getElementById('simDays').value;
-  const i = Math.min(sim.t.length - 1, Math.max(0, Math.floor(simT / (days * 24) * (sim.t.length - 1))));
+  const i = simIndexAt(simT);
   const responseFrac = 1 - sim.vol[i] / sim.volCtl[i];
   const dk = document.getElementById('drugSel').value;
   const cpNorm = Math.min(1, sim.cp[i] / (Math.max(...sim.cp) || 1));
@@ -882,8 +902,11 @@ function applyDrugToScene() {
     (influx > 0.01 ? ` · 文献免疫外推 ${(influx * im.fold_change_plateau).toFixed(1)}×` : '');
 }
 document.getElementById('doseBtn').onclick = () => {
-  if (demoActive) return;
+  if (demoActive) { demoStatus.textContent = '联动演示正在使用当前药效参数；请先重置，再运行独立探索。'; return; }
   const dk = document.getElementById('drugSel').value, drug = drugModel.drugs[dk];
+  if (!Number.isFinite(+document.getElementById('doseIn').value) || +document.getElementById('doseIn').value <= 0) {
+    document.getElementById('drugNote').textContent = '无数据：剂量无效，未生成送达或响应信号。'; return;
+  }
   const missing = TUMOR_KEYS.filter(k => !(expoData[dk] && expoData[dk][k]));
   if (!FEED_PATHS.length || missing.length === TUMOR_KEYS.length) {
     sim = null; drugParticles.visible = false;
@@ -910,8 +933,10 @@ document.getElementById('doseBtn').onclick = () => {
   drawSim(); applyDrugToScene();
 };
 document.getElementById('resetBtn').onclick = () => {
+  if (demoActive) { resetDemo(); return; }
   sim = null; simPlaying = false; simT = 0;
   document.getElementById('simClock').textContent = '';
+  updateSimTimeUI();
   for (const k of TUMOR_KEYS) {
     const m = meshes[k]; if (!m || !m.userData.baseColor) continue;
     m.geometry.attributes.color.array.set(m.userData.baseColor);
@@ -1036,7 +1061,11 @@ try {
   cellularMaterial(mat);
   demoTarget = new THREE.Mesh(geo, mat);
   demoTarget.visible = false;
-  demoTarget.userData = { id: demoData.target.id, baseColor: base, source: demoData.target.channel, rawFile: demoData.target.raw_mesh || demoData.target.mesh, displayFile: displayMesh };
+  geo.computeBoundingBox();
+  const localCenter = geo.boundingBox.getCenter(new THREE.Vector3());
+  demoTarget.userData = { id: demoData.target.id, baseColor: base, basePos: new Float32Array(geo.attributes.position.array),
+    centroid: [localCenter.x, localCenter.y, localCenter.z], source: demoData.target.channel,
+    rawFile: demoData.target.raw_mesh || demoData.target.mesh, displayFile: displayMesh };
   root.add(demoTarget);
   const vesselBuffer = await gunz(D + 'mda_demo_route_tube.bin.gz');
   const vv = new DataView(vesselBuffer), vnv = vv.getUint32(0, true), vnf = vv.getUint32(4, true);
@@ -1122,6 +1151,60 @@ function updateDemoColors(t) {
   demoLastSignal = signal;
   return signal;
 }
+let demoVolumeRelative = 1, demoLinkedError = '';
+const DEMO_EARLY_HOURS = (DEMO_DURATION - DEMO_TRAVEL) * 6;  // 早期响应慢放：1 秒 = 6 小时
+function demoTotalDuration() {
+  return demoLinkedError ? DEMO_DURATION : DEMO_DURATION + Math.max(0, simMaxHours() - DEMO_EARLY_HOURS) / 24;
+}
+function demoTimeForHours(hours) {
+  return hours <= DEMO_EARLY_HOURS ? DEMO_TRAVEL + hours / 6 : DEMO_DURATION + (hours - DEMO_EARLY_HOURS) / 24;
+}
+function restoreDemoTargetGeometry() {
+  if (!demoTarget || !demoTarget.userData.basePos) return;
+  const pos = demoTarget.geometry.attributes.position;
+  pos.array.set(demoTarget.userData.basePos); pos.needsUpdate = true;
+  demoTarget.scale.setScalar(1); demoVolumeRelative = 1;
+}
+function startLinkedResponse() {
+  const dk = document.getElementById('drugSel').value;
+  const dose = +document.getElementById('doseIn').value;
+  const exposure = expoData[dk] && expoData[dk].mda_mets561;
+  document.getElementById('explorer').open = true;
+  if (!Number.isFinite(dose) || dose <= 0 || !exposure) {
+    demoLinkedError = !Number.isFinite(dose) || dose <= 0 ? '剂量无效' : `${dk} 缺少该目标对应的组织暴露数据`;
+    sim = null; simPlaying = false; simT = 0;
+    document.getElementById('drugNote').textContent = `无数据：${demoLinkedError}；不生成缩瘤或疗效信号，不回退为均匀递送。`;
+    demoEvents.push({ type: 'linked_response_blocked', reason: demoLinkedError, t: demoT });
+    return false;
+  }
+  demoLinkedError = ''; sim = runSim(); simT = 0; simPlaying = false;
+  const drug = drugModel.drugs[dk];
+  document.getElementById('drugNote').innerHTML =
+    `<b>到达事件已联动药效时钟：</b>目标 ${demoData.target.id}，先慢放 0–${DEMO_EARLY_HOURS.toFixed(1)} h，再按 1 秒 = 1 天推进。<br>` +
+    `参数来源：剂量 ${drug.dose_source}；IC50 ${drug.ic50_source}；PK ${drug.pk.pk_source}。<br>` +
+    `<span style="color:#caa">仅目标病灶在自身局部坐标按 V/V₀ 的立方根均匀缩放；血管、非目标病灶和全肺不缩放。相对体积来自探索性 PK/PD，不是实测疗效或剂量建议。</span>`;
+  demoEvents.push({ type: 'linked_response_started', drug: dk, dose_mgkg: dose, t: demoT, response_days: simMaxHours() / 24 });
+  drawSim();
+  return true;
+}
+function applyLinkedResponse(hours) {
+  if (!sim || !demoTarget) return;
+  simT = Math.max(0, Math.min(simMaxHours(), hours));
+  const i = simIndexAt(simT);
+  const relative = Math.max(0, sim.vol[i] / (sim.vol[0] || 1));
+  const linear = Math.cbrt(Math.max(1e-9, relative));
+  const pos = demoTarget.geometry.attributes.position;
+  const base = demoTarget.userData.basePos, c = demoTarget.userData.centroid;
+  for (let v = 0; v < pos.count; v++) {
+    const j = v * 3;
+    pos.array[j] = c[0] + (base[j] - c[0]) * linear;
+    pos.array[j + 1] = c[1] + (base[j + 1] - c[1]) * linear;
+    pos.array[j + 2] = c[2] + (base[j + 2] - c[2]) * linear;
+  }
+  pos.needsUpdate = true; demoVolumeRelative = relative;
+  document.getElementById('simClock').textContent = `药效 T = ${(simT / 24).toFixed(2)} 天 · 目标相对体积 ${(relative * 100).toFixed(1)}%（探索模型，非实测）`;
+  drawSim();
+}
 function demoCamera(t, head) {
   if (demoManualCamera || !demoSaved) return;
   const headW = demoWorld(head), siteW = demoWorld(demoData.site);
@@ -1134,21 +1217,18 @@ function demoCamera(t, head) {
     const u = smooth01(DEMO_TRAVEL, 4.2, t);
     controls.target.lerpVectors(siteW, centerW, u);
     camera.position.lerpVectors(siteW.clone().addScaledVector(dir, demoSaved.followDist), overviewPos, u);
-  } else if (t < 5.2) {
-    controls.target.copy(centerW); camera.position.copy(overviewPos);
   } else {
-    const u = smooth01(5.2, DEMO_DURATION, t);
-    controls.target.lerpVectors(centerW, demoSaved.controlsTarget, u);
-    camera.position.lerpVectors(overviewPos, demoSaved.cameraPos, u);
+    controls.target.copy(centerW); camera.position.copy(overviewPos);
   }
   camera.updateMatrixWorld(true);
 }
 function updateDemo(t) {
   if (!demoActive || !demoReady) return;
-  demoT = Math.max(0, Math.min(DEMO_DURATION, t));
+  demoT = Math.max(0, Math.min(demoTotalDuration(), t));
   if (!demoArrived && demoT >= DEMO_TRAVEL) {
     demoArrived = true;
     demoEvents.push({ type: 'arrival_threshold_crossed', detected_at: demoT, threshold_time: DEMO_TRAVEL });
+    startLinkedResponse();
   }
   const speed = demoData.site_arc_um / DEMO_TRAVEL;
   const head = sampleArc(demoData.path, demoData.arc, Math.min(demoData.site_arc_um, speed * demoT));
@@ -1168,9 +1248,22 @@ function updateDemo(t) {
   demoPoints.visible = demoT < DEMO_DURATION;
   const signal = updateDemoColors(demoT);
   demoRouteLine.visible = document.getElementById('demoRoute').checked && demoT < DEMO_DURATION;
+  if (demoArrived && sim) {
+    simPlaying = false;
+    const hours = demoT <= DEMO_DURATION ? (demoT - DEMO_TRAVEL) * 6 : DEMO_EARLY_HOURS + (demoT - DEMO_DURATION) * 24;
+    applyLinkedResponse(hours);
+  }
   demoCamera(demoT, head);
-  demoStatus.textContent = `T=${demoT.toFixed(2)} s · ${demoArrived ? '已跨过到达阈值，仅目标局部显影' : '血管内示踪，目标尚未显影'} · 不缩瘤 / 无杀伤率 / 无免疫层${signal > 0 ? ' · 局部显影中' : ''}`;
-  if (demoT >= DEMO_DURATION) finishDemo();
+  demoStatus.textContent = !demoArrived
+    ? `输送 T=${demoT.toFixed(2)} s · 血管内示踪，目标尚未显影 · 到达前不缩瘤 / 无免疫层`
+    : demoLinkedError
+      ? `输送已完成 · ${demoLinkedError} · 仅保留局部显影，不生成缩瘤信号`
+      : `药效 ${(simT / 24).toFixed(2)} 天 · 目标相对体积 ${(demoVolumeRelative * 100).toFixed(1)}% · 仅目标病灶随时间变化（探索模型）${signal > 0 ? ' · 局部显影中' : ''}`;
+  if (demoT >= demoTotalDuration()) {
+    demoAuto = false; simPlaying = false; demoBtn.textContent = '重新播放送药 + 响应';
+    demoStatus.textContent += ' · 已完成，可拖动药效时间、暂停或重置';
+    updateSimTimeUI();
+  }
 }
 function startDemo(auto = false) {
   if (!demoReady || !validDemoConfig(demoData)) return false;
@@ -1187,6 +1280,7 @@ function startDemo(auto = false) {
     breath: document.getElementById('breathOn').checked,
     explorer: document.getElementById('explorer').open,
   };
+  demoLinkedError = ''; restoreDemoTargetGeometry();
   const bb = new THREE.Box3().setFromObject(demoTarget);
   demoSaved.lesionCenter = bb.getCenter(new THREE.Vector3());
   const siteDirection = demoWorld(demoData.site).sub(demoSaved.lesionCenter);
@@ -1211,13 +1305,15 @@ function startDemo(auto = false) {
   applyDemoMaterials();
   demoClipPlane.constant = demoSaved.lesionCenter.z;
   demoPoints.visible = true;
-  demoBtn.textContent = '重新开始演示';
+  demoBtn.textContent = '重新开始送药 + 响应';
   updateDemo(0);
   return true;
 }
 function finishDemo() {
   if (!demoActive || !demoSaved) return;
+  demoLastReport.finalVolumeRelative = demoVolumeRelative; demoLastReport.finalSimT = simT;
   demoActive = false; demoAuto = false;
+  document.getElementById('resetBtn').onclick(); restoreDemoTargetGeometry();
   demoPoints.visible = false; demoPoints.material.opacity = 0; demoRouteLine.visible = false; demoTarget.visible = false;
   if (demoVessel) demoVessel.visible = false;
   for (const [m, s] of demoSaved.materials) matRestore(m, s);
@@ -1236,10 +1332,11 @@ function finishDemo() {
     materials: demoSaved.materials.every(([m, s]) => sameMat(m, s)),
     visibility: Object.entries(meshes).every(([k, m]) => m.visible === demoSaved.visibility[k]),
     interactions: Object.values(meshes).every(m => !m.userData.layerInput || !m.userData.layerInput.disabled),
+    targetGeometry: hashArray(demoTarget.geometry.attributes.position.array) === hashArray(demoTarget.userData.basePos),
   };
   demoLastReport.reset = resetCheck;
-  demoBtn.textContent = '送药演示（6 秒）';
-  demoStatus.textContent = '演示结束 / 已恢复进入前构图、材质与交互。';
+  demoBtn.textContent = '送药 + 时间响应';
+  demoStatus.textContent = '已重置 / 已恢复进入前构图、实测边界、材质与交互。';
   demoSaved = null;
 }
 function resetDemo() {
@@ -1255,6 +1352,29 @@ function resetDemo() {
 function stepDemo(now) { if (demoActive && demoAuto) updateDemo((now - demoStartStamp) / 1000); }
 demoBtn.onclick = () => startDemo(true);
 document.getElementById('demoResetBtn').onclick = resetDemo;
+document.getElementById('simPlayBtn').onclick = () => {
+  if (demoActive) {
+    if (demoT >= demoTotalDuration()) { startDemo(true); return; }
+    demoAuto = !demoAuto; simPlaying = false;
+    if (demoAuto) demoStartStamp = performance.now() - demoT * 1000;
+  } else if (!sim) {
+    startDemo(true); return;
+  } else {
+    simPlaying = !simPlaying; lastSimT = performance.now();
+  }
+  updateSimTimeUI();
+};
+document.getElementById('simTime').oninput = event => {
+  const hours = +event.target.value;
+  if (demoActive) {
+    demoAuto = false; simPlaying = false; updateDemo(demoTimeForHours(hours));
+  } else if (sim) {
+    simPlaying = false; simT = Math.min(hours, simMaxHours()); drawSim(); applyDrugToScene(); updateSimTimeUI();
+  } else {
+    simT = 0; updateSimTimeUI();
+  }
+};
+document.getElementById('simDays').onchange = () => { if (!sim) { simT = 0; updateSimTimeUI(); } };
 document.getElementById('demoRoute').onchange = () => { if (demoRouteLine && demoActive) demoRouteLine.visible = document.getElementById('demoRoute').checked; };
 document.getElementById('demoData').onchange = () => { if (demoActive) { applyDemoMaterials(); updateDemoColors(demoT); } };
 document.getElementById('demoClip').onchange = () => { if (demoActive) applyDemoMaterials(); };
@@ -1271,11 +1391,17 @@ window.__demoCtl = {
     return { ready: demoReady, loadError: demoLoadError, active: demoActive, t: demoT, arrived: demoArrived,
       arrivalThreshold: DEMO_TRAVEL, firstSignal: demoFirstSignal, events: demoEvents.slice(),
       targetColorHash: demoTarget ? hashArray(demoTarget.geometry.attributes.color.array) : null,
+      targetGeometryHash: demoTarget ? hashArray(demoTarget.geometry.attributes.position.array) : null,
+      volumeRelative: demoVolumeRelative, simTimeHours: simT, hasLinkedSim: !!sim,
+      autoPlaying: demoAuto, responseDurationSeconds: demoTotalDuration(), linkedError: demoLinkedError,
+      panelOpen: document.getElementById('explorer').open, sliderHours: +document.getElementById('simTime').value,
       nonTargetHashes: nonTargetHashes(), tracerVisible: !!(demoPoints && demoPoints.visible),
       oldDrugVisible: drugParticles.visible, immuneVisible: immPoints.visible,
       particleHash: demoPoints ? hashArray(demoPoints.geometry.attributes.position.array) : null,
       particleModel: 'fixed seed; arc-length interpolation on server-verified vessel/target-mask paths; no free drift',
+      responseModel: 'target-local uniform vertex scaling by cbrt(V/V0); no whole-lung scale; exploratory PK/PD, not measured efficacy',
       diffusionMask: demoData ? demoData.local_mask : null, routeStatus: demoData ? demoData.route_status : null,
+      finalVolumeRelative: demoLastReport.finalVolumeRelative,
       reset: demoLastReport.reset, errors: window.__errs.slice() };
   },
   validateMissingConfig: () => ({ nullData: validDemoConfig(null), noPath: validDemoConfig({ delivery_enabled: true, path: [] }), disabled: validDemoConfig({ delivery_enabled: false }) }),
@@ -1283,12 +1409,23 @@ window.__demoCtl = {
     resetDemo();
     const baseline = { tracer: !!(demoPoints && demoPoints.visible), oldDrug: drugParticles.visible, nonTargets: nonTargetHashes() };
     startDemo(false); updateDemo(0);
-    const target0 = hashArray(demoTarget.geometry.attributes.color.array), nt0 = nonTargetHashes();
+    const target0 = hashArray(demoTarget.geometry.attributes.color.array), targetPos0 = hashArray(demoTarget.geometry.attributes.position.array), nt0 = nonTargetHashes();
     updateDemo(2);
-    const before = { targetUnchanged: target0 === hashArray(demoTarget.geometry.attributes.color.array), nonTargetsUnchanged: sameHashes(nt0, nonTargetHashes()), arrived: demoArrived };
+    const before = { targetUnchanged: target0 === hashArray(demoTarget.geometry.attributes.color.array),
+      geometryUnchanged: targetPos0 === hashArray(demoTarget.geometry.attributes.position.array),
+      nonTargetsUnchanged: sameHashes(nt0, nonTargetHashes()), arrived: demoArrived, immuneVisible: immPoints.visible };
     updateDemo(4);
-    const at4 = { arrived: demoArrived, firstSignal: demoFirstSignal, nonTargetsUnchanged: sameHashes(nt0, nonTargetHashes()), immuneVisible: immPoints.visible, targetScale: demoTarget.scale.x };
+    const at4 = { arrived: demoArrived, firstSignal: demoFirstSignal, nonTargetsUnchanged: sameHashes(nt0, nonTargetHashes()),
+      immuneVisible: immPoints.visible, volume: demoVolumeRelative, simT, hasSim: !!sim };
     updateDemo(6);
+    const at6 = { volume: demoVolumeRelative, simT, geometryHash: hashArray(demoTarget.geometry.attributes.position.array) };
+    updateDemo(10);
+    const at10 = { volume: demoVolumeRelative, simT, nonTargetsUnchanged: sameHashes(nt0, nonTargetHashes()),
+      immuneVisible: immPoints.visible, panelOpen: document.getElementById('explorer').open,
+      geometryChanged: targetPos0 !== hashArray(demoTarget.geometry.attributes.position.array) };
+    const slider = document.getElementById('simTime'); slider.value = '48'; slider.dispatchEvent(new Event('input'));
+    const seek = { simT, slider: +slider.value, paused: !demoAuto };
+    resetDemo();
     const normalReset = { ...demoLastReport.reset };
     startDemo(false); updateDemo(5.0);   // 低帧率：直接跨过低帧窗口
     const jump = { arrived: demoArrived, firstSignal: demoFirstSignal, events: demoEvents.slice(), nonTargetsUnchanged: sameHashes(nt0, nonTargetHashes()) };
@@ -1299,16 +1436,21 @@ window.__demoCtl = {
     return {
       baseline_no_drug_no_tracer: !baseline.tracer && !baseline.oldDrug,
       target_dark_before_arrival: before.targetUnchanged && !before.arrived,
-      non_target_lesions_unchanged: before.nonTargetsUnchanged && at4.nonTargetsUnchanged && jump.nonTargetsUnchanged,
+      no_shrink_before_arrival: before.geometryUnchanged && !before.arrived,
+      non_target_lesions_unchanged: before.nonTargetsUnchanged && at4.nonTargetsUnchanged && at10.nonTargetsUnchanged && jump.nonTargetsUnchanged,
       low_frame_jump_does_not_miss_arrival: jump.arrived && jump.firstSignal >= DEMO_TRAVEL,
       first_signal_after_arrival: at4.arrived && at4.firstSignal >= DEMO_TRAVEL,
-      no_immune_or_tumor_shrink: !at4.immuneVisible && at4.targetScale === 1,
+      linked_response_starts_after_arrival: at4.hasSim && at4.simT > 0,
+      target_volume_decreases_with_time: at4.volume >= at6.volume && at4.volume > at10.volume,
+      target_geometry_follows_volume_curve: at10.geometryChanged && at10.volume < 1,
+      response_panel_and_slider_linked: at10.panelOpen && seek.paused && Math.abs(seek.simT - 48) < 1e-6 && seek.slider === 48,
+      no_immune_layer_by_default: !before.immuneVisible && !at4.immuneVisible && !at10.immuneVisible,
       diffusion_confined_to_declared_paths: demoData.verification.diffusion_all_voxels_inside_target_mask && demoData.verification.diffusion_all_steps_face_connected,
       route_confined_to_vessel: demoData.verification.route_all_voxels_inside_c3_mask && demoData.verification.route_all_steps_face_connected,
       replay_deterministic: replayA === replayB,
       reset_restores: Object.values(normalReset).every(Boolean),
       missing_path_or_data_blocks_delivery: !missing.nullData && !missing.noPath && !missing.disabled,
-      normalReset, jumpEvents: jump.events, errors: window.__errs.slice(),
+      responseSeries: { at4, at6, at10, seek }, normalReset, jumpEvents: jump.events, errors: window.__errs.slice(),
     };
   },
 };
@@ -1319,9 +1461,10 @@ document.getElementById('drugNote').dataset.gaps = JSON.stringify(drugModel.data
 window.__app = { renderer, scene, camera, controls, THREE, root, meshes, D, DD,
   get demoActive() { return demoActive; }, resetDemo, layout };
 window.__simCtl = {
-  setT(h) { simT = h; if (sim) { drawSim(); applyDrugToScene(); } },
+  setT(h) { if (demoActive) { demoAuto = false; updateDemo(demoTimeForHours(+h)); } else { simT = +h; if (sim) { drawSim(); applyDrugToScene(); } } },
   getT() { return simT; },
   hasSim() { return !!sim; },
+  volume() { return demoVolumeRelative; },
   pump(frames, dtMs) { let t = performance.now(); for (let f = 0; f < (frames || 60); f++) { t += (dtMs || 33); stepDrugFlow(t); } }   // 验证用：手动推进粒子动画
 };
 loop(performance.now());

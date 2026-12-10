@@ -1,11 +1,12 @@
-[2026-12-10 16:14:59] private server preview http://127.0.0.1:33203/drug_demo_preview.html
-[2026-12-10 16:14:59] load preview
-[2026-12-10 16:15:02] run deterministic acceptance
-[2026-12-10 16:15:02] capture 0/2/4/6 second keyframes
-[2026-12-10 16:15:06] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_0s.png
-[2026-12-10 16:15:11] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_2s.png
-[2026-12-10 16:15:16] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_4s.png
-[2026-12-10 16:15:20] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_6s.png
-[2026-12-10 16:15:20] check cutaway, data colours, rotation and reset
-[2026-12-10 16:15:39] load current public version as control
-[2026-12-10 16:16:17] temporary server stopped
+[2026-12-10 17:31:08] private server preview http://127.0.0.1:34129/drug_demo_preview.html
+[2026-12-10 17:31:09] load preview
+[2026-12-10 17:31:12] run deterministic acceptance
+[2026-12-10 17:31:12] capture 0/2/4/6/10 second delivery-response keyframes
+[2026-12-10 17:31:18] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_0s.png
+[2026-12-10 17:31:22] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_2s.png
+[2026-12-10 17:31:27] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_4s.png
+[2026-12-10 17:31:31] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_6s.png
+[2026-12-10 17:31:36] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_10s.png
+[2026-12-10 17:31:40] check cutaway, data colours, rotation and reset
+[2026-12-10 17:32:06] load current public version as control
+[2026-12-10 17:32:44] temporary server stopped

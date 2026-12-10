@@ -1,5 +1,5 @@
 {
-  "preview_url_temporary": "http://127.0.0.1:34825/drug_demo_preview.html",
+  "preview_url_temporary": "http://127.0.0.1:39131/drug_demo_preview.html",
   "server_root": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview",
   "checks": {
     "atlas_initially_visible": true,
@@ -19,10 +19,15 @@
     "keyboard_lung_entry_works": true,
     "drug_baseline_no_drug_no_tracer": true,
     "drug_target_dark_before_arrival": true,
+    "drug_no_shrink_before_arrival": true,
     "drug_non_target_lesions_unchanged": true,
     "drug_low_frame_jump_does_not_miss_arrival": true,
     "drug_first_signal_after_arrival": true,
-    "drug_no_immune_or_tumor_shrink": true,
+    "drug_linked_response_starts_after_arrival": true,
+    "drug_target_volume_decreases_with_time": true,
+    "drug_target_geometry_follows_volume_curve": true,
+    "drug_response_panel_and_slider_linked": true,
+    "drug_no_immune_layer_by_default": true,
     "drug_diffusion_confined_to_declared_paths": true,
     "drug_route_confined_to_vessel": true,
     "drug_replay_deterministic": true,
@@ -153,20 +158,55 @@
   "drug_acceptance": {
     "baseline_no_drug_no_tracer": true,
     "target_dark_before_arrival": true,
+    "no_shrink_before_arrival": true,
     "non_target_lesions_unchanged": true,
     "low_frame_jump_does_not_miss_arrival": true,
     "first_signal_after_arrival": true,
-    "no_immune_or_tumor_shrink": true,
+    "linked_response_starts_after_arrival": true,
+    "target_volume_decreases_with_time": true,
+    "target_geometry_follows_volume_curve": true,
+    "response_panel_and_slider_linked": true,
+    "no_immune_layer_by_default": true,
     "diffusion_confined_to_declared_paths": true,
     "route_confined_to_vessel": true,
     "replay_deterministic": true,
     "reset_restores": true,
     "missing_path_or_data_blocks_delivery": true,
+    "responseSeries": {
+      "at4": {
+        "arrived": true,
+        "firstSignal": 4,
+        "nonTargetsUnchanged": true,
+        "immuneVisible": false,
+        "volume": 1.017882693063328,
+        "simT": 4.799999999999999,
+        "hasSim": true
+      },
+      "at6": {
+        "volume": 0.9478412908000995,
+        "simT": 16.799999999999997,
+        "geometryHash": "f8fa0ba3"
+      },
+      "at10": {
+        "volume": 0.6030655484508031,
+        "simT": 112.8,
+        "nonTargetsUnchanged": true,
+        "immuneVisible": false,
+        "panelOpen": true,
+        "geometryChanged": true
+      },
+      "seek": {
+        "simT": 47.99999999999999,
+        "slider": 48,
+        "paused": true
+      }
+    },
     "normalReset": {
       "camera": true,
       "materials": true,
       "visibility": true,
-      "interactions": true
+      "interactions": true,
+      "targetGeometry": true
     },
     "jumpEvents": [
       {
@@ -177,6 +217,13 @@
         "type": "arrival_threshold_crossed",
         "detected_at": 5,
         "threshold_time": 3.2
+      },
+      {
+        "type": "linked_response_started",
+        "drug": "doxorubicin",
+        "dose_mgkg": 2.5,
+        "t": 5,
+        "response_days": 7
       },
       {
         "type": "first_local_signal",
@@ -196,12 +243,12 @@
   },
   "all_pass": true,
   "log": [
-    "[2026-12-10 17:11:09] load human atlas and wait for complete app",
-    "[2026-12-10 17:11:24] toggle real CODA airway independently",
-    "[2026-12-10 17:11:28] enable measured Visium overlay and switch genes",
-    "[2026-12-10 17:11:35] click an actual projected spot",
-    "[2026-12-10 17:11:49] return to atlas and enter through keyboard",
-    "[2026-12-10 17:11:50] run unchanged drug-demo regression",
-    "[2026-12-10 17:11:55] temporary server stopped"
+    "[2026-12-10 17:27:23] load human atlas and wait for complete app",
+    "[2026-12-10 17:27:38] toggle real CODA airway independently",
+    "[2026-12-10 17:27:43] enable measured Visium overlay and switch genes",
+    "[2026-12-10 17:27:49] click an actual projected spot",
+    "[2026-12-10 17:28:03] return to atlas and enter through keyboard",
+    "[2026-12-10 17:28:04] run unchanged drug-demo regression",
+    "[2026-12-10 17:28:09] temporary server stopped"
   ]
 }

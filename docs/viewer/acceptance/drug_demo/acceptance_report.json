@@ -1,5 +1,5 @@
 {
-  "preview_url_temporary": "http://127.0.0.1:33203/drug_demo_preview.html",
+  "preview_url_temporary": "http://127.0.0.1:34129/drug_demo_preview.html",
   "server_root": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview",
   "checks": {
     "zero_console_errors": true,
@@ -7,25 +7,34 @@
     "zero_request_failures": true,
     "baseline_no_drug_no_tracer": true,
     "target_dark_before_arrival": true,
+    "no_shrink_before_arrival": true,
     "non_target_lesions_unchanged": true,
     "low_frame_jump_does_not_miss_arrival": true,
     "first_signal_after_arrival": true,
-    "no_immune_or_tumor_shrink": true,
+    "linked_response_starts_after_arrival": true,
+    "target_volume_decreases_with_time": true,
+    "target_geometry_follows_volume_curve": true,
+    "response_panel_and_slider_linked": true,
+    "no_immune_layer_by_default": true,
     "diffusion_confined_to_declared_paths": true,
     "route_confined_to_vessel": true,
     "replay_deterministic": true,
     "reset_restores": true,
     "missing_path_or_data_blocks_delivery": true,
+    "volume_visible_in_panel_at_10s": true,
     "cutaway_applies": true,
     "rotation_changes_camera": true,
     "reset_button_restores_idle": true,
-    "real_clock_auto_play_completes": true
+    "real_clock_enters_linked_response": true,
+    "real_clock_response_completes_without_auto_reset": true
   },
   "screenshots": {
     "0s": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_0s.png",
     "2s": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_2s.png",
     "4s": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_4s.png",
     "6s": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_6s.png",
+    "10s": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_10s.png",
+    "response_panel_10s": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/response_panel_10s.png",
     "cutaway": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/cutaway_4s.png",
     "data_mode": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/data_mode_4s.png",
     "online_control": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/online_control.png"
@@ -40,6 +49,15 @@
     "firstSignal": null,
     "events": [],
     "targetColorHash": "fc957345",
+    "targetGeometryHash": "e55c1131",
+    "volumeRelative": 1,
+    "simTimeHours": 0,
+    "hasLinkedSim": false,
+    "autoPlaying": false,
+    "responseDurationSeconds": 12.3,
+    "linkedError": "",
+    "panelOpen": false,
+    "sliderHours": 0,
     "nonTargetHashes": {
       "mda_lobe_silhouette": "dae16e35:1.00000",
       "mda_mets488": "7bdaeb5:1.00000",
@@ -54,6 +72,7 @@
     "immuneVisible": false,
     "particleHash": "1b12c85",
     "particleModel": "fixed seed; arc-length interpolation on server-verified vessel/target-mask paths; no free drift",
+    "responseModel": "target-local uniform vertex scaling by cbrt(V/V0); no whole-lung scale; exploratory PK/PD, not measured efficacy",
     "diffusionMask": {
       "id": "MDA_lung2:ROI01:c2:label-4",
       "kind": "segmented lesion volume; no synthetic tissue added",
@@ -61,26 +80,62 @@
       "max_geodesic_um": 834.78
     },
     "routeStatus": "示意路径：同标本血管掩膜内连续；真实供血关系与流向未证实",
+    "finalVolumeRelative": null,
     "reset": null,
     "errors": []
   },
   "acceptance": {
     "baseline_no_drug_no_tracer": true,
     "target_dark_before_arrival": true,
+    "no_shrink_before_arrival": true,
     "non_target_lesions_unchanged": true,
     "low_frame_jump_does_not_miss_arrival": true,
     "first_signal_after_arrival": true,
-    "no_immune_or_tumor_shrink": true,
+    "linked_response_starts_after_arrival": true,
+    "target_volume_decreases_with_time": true,
+    "target_geometry_follows_volume_curve": true,
+    "response_panel_and_slider_linked": true,
+    "no_immune_layer_by_default": true,
     "diffusion_confined_to_declared_paths": true,
     "route_confined_to_vessel": true,
     "replay_deterministic": true,
     "reset_restores": true,
     "missing_path_or_data_blocks_delivery": true,
+    "responseSeries": {
+      "at4": {
+        "arrived": true,
+        "firstSignal": 4,
+        "nonTargetsUnchanged": true,
+        "immuneVisible": false,
+        "volume": 1.017882693063328,
+        "simT": 4.799999999999999,
+        "hasSim": true
+      },
+      "at6": {
+        "volume": 0.9478412908000995,
+        "simT": 16.799999999999997,
+        "geometryHash": "f8fa0ba3"
+      },
+      "at10": {
+        "volume": 0.6030655484508031,
+        "simT": 112.8,
+        "nonTargetsUnchanged": true,
+        "immuneVisible": false,
+        "panelOpen": true,
+        "geometryChanged": true
+      },
+      "seek": {
+        "simT": 47.99999999999999,
+        "slider": 48,
+        "paused": true
+      }
+    },
     "normalReset": {
       "camera": true,
       "materials": true,
       "visibility": true,
-      "interactions": true
+      "interactions": true,
+      "targetGeometry": true
     },
     "jumpEvents": [
       {
@@ -91,6 +146,13 @@
         "type": "arrival_threshold_crossed",
         "detected_at": 5,
         "threshold_time": 3.2
+      },
+      {
+        "type": "linked_response_started",
+        "drug": "doxorubicin",
+        "dose_mgkg": 2.5,
+        "t": 5,
+        "response_days": 7
       },
       {
         "type": "first_local_signal",
@@ -115,6 +177,15 @@
       }
     ],
     "targetColorHash": "af36d3be",
+    "targetGeometryHash": "e55c1131",
+    "volumeRelative": 1,
+    "simTimeHours": 0,
+    "hasLinkedSim": false,
+    "autoPlaying": false,
+    "responseDurationSeconds": 12.3,
+    "linkedError": "",
+    "panelOpen": false,
+    "sliderHours": 0,
     "nonTargetHashes": {
       "mda_lobe_silhouette": "dae16e35:1.00000",
       "mda_mets488": "7bdaeb5:1.00000",
@@ -129,6 +200,7 @@
     "immuneVisible": false,
     "particleHash": "c2a37985",
     "particleModel": "fixed seed; arc-length interpolation on server-verified vessel/target-mask paths; no free drift",
+    "responseModel": "target-local uniform vertex scaling by cbrt(V/V0); no whole-lung scale; exploratory PK/PD, not measured efficacy",
     "diffusionMask": {
       "id": "MDA_lung2:ROI01:c2:label-4",
       "kind": "segmented lesion volume; no synthetic tissue added",
@@ -136,11 +208,13 @@
       "max_geodesic_um": 834.78
     },
     "routeStatus": "示意路径：同标本血管掩膜内连续；真实供血关系与流向未证实",
+    "finalVolumeRelative": 0.9478412908000995,
     "reset": {
       "camera": true,
       "materials": true,
       "visibility": true,
-      "interactions": true
+      "interactions": true,
+      "targetGeometry": true
     },
     "errors": []
   },
@@ -159,6 +233,15 @@
       }
     ],
     "targetColorHash": "af36d3be",
+    "targetGeometryHash": "e55c1131",
+    "volumeRelative": 1,
+    "simTimeHours": 0,
+    "hasLinkedSim": false,
+    "autoPlaying": false,
+    "responseDurationSeconds": 12.3,
+    "linkedError": "",
+    "panelOpen": false,
+    "sliderHours": 0,
     "nonTargetHashes": {
       "mda_lobe_silhouette": "dae16e35:1.00000",
       "mda_mets488": "7bdaeb5:1.00000",
@@ -173,6 +256,7 @@
     "immuneVisible": false,
     "particleHash": "9d8be381",
     "particleModel": "fixed seed; arc-length interpolation on server-verified vessel/target-mask paths; no free drift",
+    "responseModel": "target-local uniform vertex scaling by cbrt(V/V0); no whole-lung scale; exploratory PK/PD, not measured efficacy",
     "diffusionMask": {
       "id": "MDA_lung2:ROI01:c2:label-4",
       "kind": "segmented lesion volume; no synthetic tissue added",
@@ -180,11 +264,13 @@
       "max_geodesic_um": 834.78
     },
     "routeStatus": "示意路径：同标本血管掩膜内连续；真实供血关系与流向未证实",
+    "finalVolumeRelative": 0.9478412908000995,
     "reset": {
       "camera": true,
       "materials": true,
       "visibility": true,
-      "interactions": true
+      "interactions": true,
+      "targetGeometry": true
     },
     "errors": []
   },
@@ -207,12 +293,28 @@
         "threshold_time": 3.2
       },
       {
+        "type": "linked_response_started",
+        "drug": "doxorubicin",
+        "dose_mgkg": 2.5,
+        "t": 4,
+        "response_days": 7
+      },
+      {
         "type": "first_local_signal",
         "t": 4,
         "after_arrival": true
       }
     ],
     "targetColorHash": "9e20c0f3",
+    "targetGeometryHash": "b1e05cca",
+    "volumeRelative": 1.017882693063328,
+    "simTimeHours": 4.799999999999999,
+    "hasLinkedSim": true,
+    "autoPlaying": false,
+    "responseDurationSeconds": 12.3,
+    "linkedError": "",
+    "panelOpen": true,
+    "sliderHours": 4.75,
     "nonTargetHashes": {
       "mda_lobe_silhouette": "dae16e35:1.00000",
       "mda_mets488": "7bdaeb5:1.00000",
@@ -227,6 +329,7 @@
     "immuneVisible": false,
     "particleHash": "af419d88",
     "particleModel": "fixed seed; arc-length interpolation on server-verified vessel/target-mask paths; no free drift",
+    "responseModel": "target-local uniform vertex scaling by cbrt(V/V0); no whole-lung scale; exploratory PK/PD, not measured efficacy",
     "diffusionMask": {
       "id": "MDA_lung2:ROI01:c2:label-4",
       "kind": "segmented lesion volume; no synthetic tissue added",
@@ -234,18 +337,20 @@
       "max_geodesic_um": 834.78
     },
     "routeStatus": "示意路径：同标本血管掩膜内连续；真实供血关系与流向未证实",
+    "finalVolumeRelative": 0.9478412908000995,
     "reset": {
       "camera": true,
       "materials": true,
       "visibility": true,
-      "interactions": true
+      "interactions": true,
+      "targetGeometry": true
     },
     "errors": []
   },
   "state_6s": {
     "ready": true,
     "loadError": "",
-    "active": false,
+    "active": true,
     "t": 6,
     "arrived": true,
     "arrivalThreshold": 3.2,
@@ -261,12 +366,28 @@
         "threshold_time": 3.2
       },
       {
+        "type": "linked_response_started",
+        "drug": "doxorubicin",
+        "dose_mgkg": 2.5,
+        "t": 4,
+        "response_days": 7
+      },
+      {
         "type": "first_local_signal",
         "t": 4,
         "after_arrival": true
       }
     ],
     "targetColorHash": "af36d3be",
+    "targetGeometryHash": "f8fa0ba3",
+    "volumeRelative": 0.9478412908000995,
+    "simTimeHours": 16.799999999999997,
+    "hasLinkedSim": true,
+    "autoPlaying": false,
+    "responseDurationSeconds": 12.3,
+    "linkedError": "",
+    "panelOpen": true,
+    "sliderHours": 16.75,
     "nonTargetHashes": {
       "mda_lobe_silhouette": "dae16e35:1.00000",
       "mda_mets488": "7bdaeb5:1.00000",
@@ -281,6 +402,7 @@
     "immuneVisible": false,
     "particleHash": "90324591",
     "particleModel": "fixed seed; arc-length interpolation on server-verified vessel/target-mask paths; no free drift",
+    "responseModel": "target-local uniform vertex scaling by cbrt(V/V0); no whole-lung scale; exploratory PK/PD, not measured efficacy",
     "diffusionMask": {
       "id": "MDA_lung2:ROI01:c2:label-4",
       "kind": "segmented lesion volume; no synthetic tissue added",
@@ -288,22 +410,24 @@
       "max_geodesic_um": 834.78
     },
     "routeStatus": "示意路径：同标本血管掩膜内连续；真实供血关系与流向未证实",
+    "finalVolumeRelative": 0.9478412908000995,
     "reset": {
       "camera": true,
       "materials": true,
       "visibility": true,
-      "interactions": true
+      "interactions": true,
+      "targetGeometry": true
     },
     "errors": []
   },
-  "auto_play_final": {
+  "state_10s": {
     "ready": true,
     "loadError": "",
-    "active": false,
-    "t": 6,
+    "active": true,
+    "t": 10,
     "arrived": true,
     "arrivalThreshold": 3.2,
-    "firstSignal": 3.2815,
+    "firstSignal": 4,
     "events": [
       {
         "type": "start",
@@ -311,16 +435,32 @@
       },
       {
         "type": "arrival_threshold_crossed",
-        "detected_at": 3.2815,
+        "detected_at": 4,
         "threshold_time": 3.2
       },
       {
+        "type": "linked_response_started",
+        "drug": "doxorubicin",
+        "dose_mgkg": 2.5,
+        "t": 4,
+        "response_days": 7
+      },
+      {
         "type": "first_local_signal",
-        "t": 3.2815,
+        "t": 4,
         "after_arrival": true
       }
     ],
     "targetColorHash": "af36d3be",
+    "targetGeometryHash": "85b9023",
+    "volumeRelative": 0.6030655484508031,
+    "simTimeHours": 112.8,
+    "hasLinkedSim": true,
+    "autoPlaying": false,
+    "responseDurationSeconds": 12.3,
+    "linkedError": "",
+    "panelOpen": true,
+    "sliderHours": 112.75,
     "nonTargetHashes": {
       "mda_lobe_silhouette": "dae16e35:1.00000",
       "mda_mets488": "7bdaeb5:1.00000",
@@ -335,6 +475,7 @@
     "immuneVisible": false,
     "particleHash": "90324591",
     "particleModel": "fixed seed; arc-length interpolation on server-verified vessel/target-mask paths; no free drift",
+    "responseModel": "target-local uniform vertex scaling by cbrt(V/V0); no whole-lung scale; exploratory PK/PD, not measured efficacy",
     "diffusionMask": {
       "id": "MDA_lung2:ROI01:c2:label-4",
       "kind": "segmented lesion volume; no synthetic tissue added",
@@ -342,11 +483,159 @@
       "max_geodesic_um": 834.78
     },
     "routeStatus": "示意路径：同标本血管掩膜内连续；真实供血关系与流向未证实",
+    "finalVolumeRelative": 0.9478412908000995,
     "reset": {
       "camera": true,
       "materials": true,
       "visibility": true,
-      "interactions": true
+      "interactions": true,
+      "targetGeometry": true
+    },
+    "errors": []
+  },
+  "auto_play_response": {
+    "ready": true,
+    "loadError": "",
+    "active": true,
+    "t": 6.9575,
+    "arrived": true,
+    "arrivalThreshold": 3.2,
+    "firstSignal": 3.2575999999999987,
+    "events": [
+      {
+        "type": "start",
+        "t": 0
+      },
+      {
+        "type": "arrival_threshold_crossed",
+        "detected_at": 3.2575999999999987,
+        "threshold_time": 3.2
+      },
+      {
+        "type": "linked_response_started",
+        "drug": "doxorubicin",
+        "dose_mgkg": 2.5,
+        "t": 3.2575999999999987,
+        "response_days": 7
+      },
+      {
+        "type": "first_local_signal",
+        "t": 3.2575999999999987,
+        "after_arrival": true
+      }
+    ],
+    "targetColorHash": "af36d3be",
+    "targetGeometryHash": "13dcb379",
+    "volumeRelative": 0.6975599566103107,
+    "simTimeHours": 39.77999999999999,
+    "hasLinkedSim": true,
+    "autoPlaying": true,
+    "responseDurationSeconds": 12.3,
+    "linkedError": "",
+    "panelOpen": true,
+    "sliderHours": 39.75,
+    "nonTargetHashes": {
+      "mda_lobe_silhouette": "dae16e35:1.00000",
+      "mda_mets488": "7bdaeb5:1.00000",
+      "mda_mets561": "4a8f7a8d:1.00000",
+      "mda_vessel_cast": "ed9af57d:1.00000",
+      "coda_bronchioles_warped": "8122bcf1:1.00000",
+      "coda_vasculature_warped": "2890187a:1.00000",
+      "coda_cancer_warped": "1023454d:1.00000"
+    },
+    "tracerVisible": false,
+    "oldDrugVisible": false,
+    "immuneVisible": false,
+    "particleHash": "90324591",
+    "particleModel": "fixed seed; arc-length interpolation on server-verified vessel/target-mask paths; no free drift",
+    "responseModel": "target-local uniform vertex scaling by cbrt(V/V0); no whole-lung scale; exploratory PK/PD, not measured efficacy",
+    "diffusionMask": {
+      "id": "MDA_lung2:ROI01:c2:label-4",
+      "kind": "segmented lesion volume; no synthetic tissue added",
+      "diffusion_path_count": 240,
+      "max_geodesic_um": 834.78
+    },
+    "routeStatus": "示意路径：同标本血管掩膜内连续；真实供血关系与流向未证实",
+    "finalVolumeRelative": 1.017882693063328,
+    "reset": {
+      "camera": true,
+      "materials": true,
+      "visibility": true,
+      "interactions": true,
+      "targetGeometry": true
+    },
+    "errors": []
+  },
+  "auto_play_final": {
+    "ready": true,
+    "loadError": "",
+    "active": true,
+    "t": 12.3,
+    "arrived": true,
+    "arrivalThreshold": 3.2,
+    "firstSignal": 3.2575999999999987,
+    "events": [
+      {
+        "type": "start",
+        "t": 0
+      },
+      {
+        "type": "arrival_threshold_crossed",
+        "detected_at": 3.2575999999999987,
+        "threshold_time": 3.2
+      },
+      {
+        "type": "linked_response_started",
+        "drug": "doxorubicin",
+        "dose_mgkg": 2.5,
+        "t": 3.2575999999999987,
+        "response_days": 7
+      },
+      {
+        "type": "first_local_signal",
+        "t": 3.2575999999999987,
+        "after_arrival": true
+      }
+    ],
+    "targetColorHash": "af36d3be",
+    "targetGeometryHash": "cf4d742e",
+    "volumeRelative": 0.7535830549990772,
+    "simTimeHours": 168,
+    "hasLinkedSim": true,
+    "autoPlaying": false,
+    "responseDurationSeconds": 12.3,
+    "linkedError": "",
+    "panelOpen": true,
+    "sliderHours": 168,
+    "nonTargetHashes": {
+      "mda_lobe_silhouette": "dae16e35:1.00000",
+      "mda_mets488": "7bdaeb5:1.00000",
+      "mda_mets561": "4a8f7a8d:1.00000",
+      "mda_vessel_cast": "ed9af57d:1.00000",
+      "coda_bronchioles_warped": "8122bcf1:1.00000",
+      "coda_vasculature_warped": "2890187a:1.00000",
+      "coda_cancer_warped": "1023454d:1.00000"
+    },
+    "tracerVisible": false,
+    "oldDrugVisible": false,
+    "immuneVisible": false,
+    "particleHash": "90324591",
+    "particleModel": "fixed seed; arc-length interpolation on server-verified vessel/target-mask paths; no free drift",
+    "responseModel": "target-local uniform vertex scaling by cbrt(V/V0); no whole-lung scale; exploratory PK/PD, not measured efficacy",
+    "diffusionMask": {
+      "id": "MDA_lung2:ROI01:c2:label-4",
+      "kind": "segmented lesion volume; no synthetic tissue added",
+      "diffusion_path_count": 240,
+      "max_geodesic_um": 834.78
+    },
+    "routeStatus": "示意路径：同标本血管掩膜内连续；真实供血关系与流向未证实",
+    "finalVolumeRelative": 1.017882693063328,
+    "reset": {
+      "camera": true,
+      "materials": true,
+      "visibility": true,
+      "interactions": true,
+      "targetGeometry": true
     },
     "errors": []
   },
@@ -354,10 +643,10 @@
     "ready": true,
     "loadError": "",
     "active": false,
-    "t": 6,
+    "t": 12.3,
     "arrived": true,
     "arrivalThreshold": 3.2,
-    "firstSignal": 3.2815,
+    "firstSignal": 3.2575999999999987,
     "events": [
       {
         "type": "start",
@@ -365,16 +654,32 @@
       },
       {
         "type": "arrival_threshold_crossed",
-        "detected_at": 3.2815,
+        "detected_at": 3.2575999999999987,
         "threshold_time": 3.2
       },
       {
+        "type": "linked_response_started",
+        "drug": "doxorubicin",
+        "dose_mgkg": 2.5,
+        "t": 3.2575999999999987,
+        "response_days": 7
+      },
+      {
         "type": "first_local_signal",
-        "t": 3.2815,
+        "t": 3.2575999999999987,
         "after_arrival": true
       }
     ],
     "targetColorHash": "af36d3be",
+    "targetGeometryHash": "e55c1131",
+    "volumeRelative": 1,
+    "simTimeHours": 0,
+    "hasLinkedSim": false,
+    "autoPlaying": false,
+    "responseDurationSeconds": 12.3,
+    "linkedError": "",
+    "panelOpen": false,
+    "sliderHours": 0,
     "nonTargetHashes": {
       "mda_lobe_silhouette": "dae16e35:1.00000",
       "mda_mets488": "7bdaeb5:1.00000",
@@ -389,6 +694,7 @@
     "immuneVisible": false,
     "particleHash": "90324591",
     "particleModel": "fixed seed; arc-length interpolation on server-verified vessel/target-mask paths; no free drift",
+    "responseModel": "target-local uniform vertex scaling by cbrt(V/V0); no whole-lung scale; exploratory PK/PD, not measured efficacy",
     "diffusionMask": {
       "id": "MDA_lung2:ROI01:c2:label-4",
       "kind": "segmented lesion volume; no synthetic tissue added",
@@ -396,11 +702,13 @@
       "max_geodesic_um": 834.78
     },
     "routeStatus": "示意路径：同标本血管掩膜内连续；真实供血关系与流向未证实",
+    "finalVolumeRelative": 0.7535830549990772,
     "reset": {
       "camera": true,
       "materials": true,
       "visibility": true,
-      "interactions": true
+      "interactions": true,
+      "targetGeometry": true
     },
     "errors": []
   },
@@ -409,8 +717,8 @@
     "page_errors": [],
     "request_failures": [],
     "http_errors": [],
-    "resource_count": 41,
-    "resource_transfer_bytes": 26194456
+    "resource_count": 44,
+    "resource_transfer_bytes": 26826756
   },
   "online_control": {
     "url": "https://kainblue100.github.io/morphgen-lung-3d/viewer/hybrid.html",
@@ -421,16 +729,17 @@
   },
   "all_pass": true,
   "log": [
-    "[2026-12-10 16:14:59] private server preview http://127.0.0.1:33203/drug_demo_preview.html",
-    "[2026-12-10 16:14:59] load preview",
-    "[2026-12-10 16:15:02] run deterministic acceptance",
-    "[2026-12-10 16:15:02] capture 0/2/4/6 second keyframes",
-    "[2026-12-10 16:15:06] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_0s.png",
-    "[2026-12-10 16:15:11] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_2s.png",
-    "[2026-12-10 16:15:16] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_4s.png",
-    "[2026-12-10 16:15:20] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_6s.png",
-    "[2026-12-10 16:15:20] check cutaway, data colours, rotation and reset",
-    "[2026-12-10 16:15:39] load current public version as control",
-    "[2026-12-10 16:16:17] temporary server stopped"
+    "[2026-12-10 17:31:08] private server preview http://127.0.0.1:34129/drug_demo_preview.html",
+    "[2026-12-10 17:31:09] load preview",
+    "[2026-12-10 17:31:12] run deterministic acceptance",
+    "[2026-12-10 17:31:12] capture 0/2/4/6/10 second delivery-response keyframes",
+    "[2026-12-10 17:31:18] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_0s.png",
+    "[2026-12-10 17:31:22] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_2s.png",
+    "[2026-12-10 17:31:27] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_4s.png",
+    "[2026-12-10 17:31:31] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_6s.png",
+    "[2026-12-10 17:31:36] captured /mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance/frame_10s.png",
+    "[2026-12-10 17:31:40] check cutaway, data colours, rotation and reset",
+    "[2026-12-10 17:32:06] load current public version as control",
+    "[2026-12-10 17:32:44] temporary server stopped"
   ]
 }
