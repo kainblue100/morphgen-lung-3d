@@ -1,0 +1,94 @@
+{
+ "modules": [
+  {
+   "id": "anatomy",
+   "name": "解剖结构",
+   "completeness": 0.75,
+   "status": "measured",
+   "feature": "3D organ meshes",
+   "data": "LeGO-3D MDA_lung2 光片实测(肺叶/转移灶/血管铸型) + CODA 150层连续切片架构(变形嵌入)",
+   "gaps": "L3 32.93um xy 分辨率下细微肺泡结构缺失; 肺叶间桥接结构可能含固定伪影"
+  },
+  {
+   "id": "hemodynamics",
+   "name": "血流动力学",
+   "completeness": 0.45,
+   "status": "inferred",
+   "feature": "blood flow animation",
+   "data": "CODA 实测骨架 264 条路径; 小鼠肺循环文献常数(心率550bpm/RBC速度0.7mm/s/肺动脉压18mmHg)",
+   "gaps": "瘤内微血管实测流速/压力缺失(需活体成像); 层间血管未实测"
+  },
+  {
+   "id": "ventilation",
+   "name": "通气/生物力学",
+   "completeness": 0.3,
+   "status": "literature",
+   "feature": "breathing animation",
+   "data": "呼吸频率180/min/潮气量200uL/顺应性0.1mL/cmH2O 均为小鼠文献值",
+   "gaps": "个体实测呼吸波形与局部顺应性缺失; 变形为整体缩放非肺叶差动"
+  },
+  {
+   "id": "signaling",
+   "name": "分子机制/QSP",
+   "completeness": 0.55,
+   "status": "measured",
+   "feature": "Visium module heatmaps",
+   "data": "GSE300613 Visium 2片 + GSE299393 scRNA 131062细胞, 7 个文献模块评分",
+   "gaps": "无通路动力学 ODE 参数; 缺氧-血管生成实测相关弱(r=-0.038/0.122)"
+  },
+  {
+   "id": "cellfate",
+   "name": "细胞命运",
+   "completeness": 0.5,
+   "status": "measured",
+   "feature": "scRNA states + drug kill model",
+   "data": "13 个 Leiden 簇(增殖/免疫信号/代谢/EMT/缺氧); 生长/凋亡参数文献锚定",
+   "gaps": "衰老/自噬/干细胞耗竭未建模; 凋亡延迟为文献示意值"
+  },
+  {
+   "id": "immune",
+   "name": "免疫炎症",
+   "completeness": 0.15,
+   "status": "missing",
+   "feature": "myeloid clearance only",
+   "data": "NSG 宿主无 T/B/NK; 仅弱髓系清除(定性)",
+   "gaps": "需要免疫健全模型或人源化小鼠数据; scRNA 单比对 GRCh38 宿主细胞缺失"
+  },
+  {
+   "id": "communication",
+   "name": "多细胞通讯(L-R)",
+   "completeness": 0.4,
+   "status": "inferred",
+   "feature": "ligand-receptor panel",
+   "data": "CellTalkDB 人工整理 3398 对 -> 簇间活性 top30 (见 lr_interactions.json)",
+   "gaps": "简化启发式无置换检验; 旁分泌/外泌体时空动态未建模"
+  },
+  {
+   "id": "transport",
+   "name": "转运/PK",
+   "completeness": 0.35,
+   "status": "literature",
+   "feature": "drug PK curves",
+   "data": "双房室小鼠文献 PK + 逐顶点血管距离递送梯度 exp(-d/150um)",
+   "gaps": "OATP/P-gp 转运体机制未建模; 实测药时曲线缺失"
+  },
+  {
+   "id": "drugval",
+   "name": "给药模拟与验证",
+   "completeness": 0.3,
+   "status": "literature",
+   "feature": "drug simulation panel",
+   "data": "阿霉素 IC50 0.42uM(PMC11683345)/紫杉醇类典型值; 已上市药对照验证思路(作者参考框架)",
+   "gaps": "本模型实测给药生长曲线缺失 -> 无法定量验证, 只能定性符合常识"
+  },
+  {
+   "id": "heterogeneity",
+   "name": "群体/个体异质性",
+   "completeness": 0.5,
+   "status": "measured",
+   "feature": "per-mouse state bars",
+   "data": "4 只 NSG 小鼠(43973/43975/43978/43979) x 4 部位 的簇状态构成",
+   "gaps": "仅 4 个体; 无基因型/性别/年龄分层"
+  }
+ ]
+}

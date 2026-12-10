@@ -12,3 +12,7 @@ __pycache__/
 # viewer data
 !viewer/data/
 !viewer/data/**
+
+# viewer data (moved into docs/)
+!docs/viewer/data/
+!docs/viewer/data/**
