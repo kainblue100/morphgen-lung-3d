@@ -95,7 +95,7 @@ async def main():
         d.get('dynamic_tables', {}).get('matrixRows') == 6 and
         d.get('dynamic_tables', {}).get('lincsRows') == 8 and
         d.get('dynamic_tables', {}).get('signatureRows') == 3 and
-        d.get('dynamic_tables', {}).get('credits') == 8 and
+        d.get('dynamic_tables', {}).get('credits') == 10 and
         d.get('dynamic_tables', {}).get('sections') == 10 and
         d.get('images', {}).get('total', 0) >= 30 and
         d.get('images', {}).get('loaded') == d.get('images', {}).get('total') and

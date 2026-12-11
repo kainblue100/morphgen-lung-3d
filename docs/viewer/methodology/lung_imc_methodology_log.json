@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "server": "bzhang@10.13.8.200",
+  "input_rows": 282837,
+  "raw_spatial_png": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/methodology/lung_imc_raw_spatial.png",
+  "raw_spatial_metadata": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/methodology/lung_imc_raw_spatial.json",
+  "paper_figures": [
+    "cole2024_fig1.jpg",
+    "cole2024_fig3.jpg"
+  ],
+  "credits": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/methodology/credits.json"
+}

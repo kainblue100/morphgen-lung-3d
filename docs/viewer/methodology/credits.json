@@ -126,5 +126,37 @@
       595
     ],
     "sha256": "122748e3734abbc7cb85bf1cb1bc42e727b0e05a5e131aaa8db555acc1107677"
+  },
+  {
+    "file": "cole2024_fig1.jpg",
+    "article": "Cole 2024 lung IMC",
+    "citation": "Cole et al. Spatial multiplex analysis of lung cancer reveals that regulatory T cells attenuate KRAS-G12C inhibitor-induced immune responses. Science Advances (2024). DOI: 10.1126/sciadv.adl6464.",
+    "article_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11529713/",
+    "figure_id": "Fig1",
+    "image_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/dcaa/11529713/858866dd411d/sciadv.adl6464-f1.jpg",
+    "caption": "Fig. 1. Clustering of cells based on their neighbors yield spatial communities. ( A ) Workflow of generating spatial communities using the data generated from lung tissue slices. ( B ) Cluster tree of 62 communities generated using Rphenograph with a k -input value of 250, agglomerated to 30 communities and subsequently agglomerated again to 18 communities, where each circle represents a community and lines indicate communities that were merged during agglomeration. ( C ) tSNE plot of 62 communities generated with a k -input value of 250 and 47 communities generated with a k -input value of 350 into Rphenograph using dataset 1, where tSNE analysis was run on the basis of the proportion of each cell type contributing to each community. ( D and E ) Eighteen spatial communities generated from clustering based on neighbor proportions of each cell type for (D) dataset 1 and (E) dataset 2, with the size of each bar representing cell count of that community and colors indicating the contribution of each cell type. Bars are ordered by decreasing tumor cell count. NK, natural killer; DN, double negative.",
+    "license": "CC BY 4.0",
+    "display": "unchanged original figure; browser scaling only",
+    "pixel_size": [
+      758,
+      833
+    ],
+    "sha256": "572556331e7ff4324ecc6cbca32d46310e69c4b681273c681adbe19e999c120e"
+  },
+  {
+    "file": "cole2024_fig3.jpg",
+    "article": "Cole 2024 lung IMC",
+    "citation": "Cole et al. Spatial multiplex analysis of lung cancer reveals that regulatory T cells attenuate KRAS-G12C inhibitor-induced immune responses. Science Advances (2024). DOI: 10.1126/sciadv.adl6464.",
+    "article_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11529713/",
+    "figure_id": "Fig3",
+    "image_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/dcaa/11529713/d78b68f26cd5/sciadv.adl6464-f3.jpg",
+    "caption": "Fig. 3. Spatial communities that are abundant in CD8 + T cells are diverse in composition and spatial distribution. ( A ) Percentage distribution of cell types contributing to the top five communities with the highest CD8 + T cell count from dataset 1 (left) and dataset 2 (right), ordered in pairs based on proportions of shared cell types and labeled with the names T/NA, T/M1, T/DC, T/M2_1, and T/M2_2. ( B ) Cell count of each of the top five communities relative to the cross section through the tissue, where 0 represents the center point of the tumor. ( C ) Visualization of cell outlines from cells assigned to T/NA, T/M1, T/DC, T/M2_1, and T/M2_2 communities, with each outline filled with a color, associating it to one of the five communities, in vehicle- and MRTX1257-treated tumors for datasets 1 and 2.",
+    "license": "CC BY 4.0",
+    "display": "unchanged original figure; browser scaling only",
+    "pixel_size": [
+      763,
+      523
+    ],
+    "sha256": "2f96079f32f57b823f63a63e7a5210b741aacc9f1722409f98f8894477145cbf"
   }
 ]

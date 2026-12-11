@@ -7,10 +7,11 @@
 
 ## 🔗 快速入口
 
-- ### 🫁 [混合器官 3D 查看器（点击直接打开）](https://kainblue100.github.io/morphgen-lung-3d/viewer/)
-  实测光片形态 + CODA 血管/气道架构 + 血流与呼吸动态 + 单细胞面板 + 药物模拟（路线 B）
-- **[3D 结果查看器](https://kainblue100.github.io/morphgen-lung-3d/)** — 路线 A 生成组织
-- **[方法说明 · 数据与论文](https://kainblue100.github.io/morphgen-lung-3d/viewer/methodology.html)** — 九个步骤、原始数据示例、处理前后图、统计表、论文原图与质控
+- ### 🧍 [数字人体图谱与混合肺模型（项目首页）](https://kainblue100.github.io/morphgen-lung-3d/)
+  首先显示人体导航，点击肺部进入三维模型：实测光片形态 + CODA 血管/气道架构 + 血流与呼吸动态 + 单细胞面板 + 药物模拟（路线 B）
+- **[直接打开混合器官 3D 查看器](https://kainblue100.github.io/morphgen-lung-3d/viewer/drug_demo_preview.html)**
+- **[路线 A：3D 生成组织](https://kainblue100.github.io/morphgen-lung-3d/route-a.html)** — 学习模式种子、128 层扩散体与合成细胞
+- **[方法说明 · 数据与论文](https://kainblue100.github.io/morphgen-lung-3d/viewer/methodology.html)** — 原始数据示例、处理前后图、统计表、论文原图与质控
 - [方法教程（路线 A 旧版）](https://kainblue100.github.io/morphgen-lung-3d/tutorial.html)
 - [混合器官查看器源码与说明](docs/viewer/README.md)
 - 姊妹项目：[breast3d-digital-twin](https://github.com/kainblue100/breast3d-digital-twin)（人乳腺癌 CODEX 58.8 万细胞查看器）
@@ -24,6 +25,7 @@
 | PanNuke | Gamper et al.（公开） | 人，19 器官 H&E | 细胞核分割 + 5 类分型 | 路线 A：HoverNet 提取 12,808 条细胞类型条件 | 2D 切片，无 Z 信息 |
 | LeGO-3D `MDA_lung2` | S-BIAD2145（BioImage Archive） | NSG 免疫缺陷小鼠 + 人源 MDA-MB-231 **乳腺癌肺转移**模型 | 透明化全肺光片 4 通道体数据（L3: 439×324×262，xy=32.93µm z=2.92µm）：肺叶轮廓、转移灶 488/561nm、血管铸型 638nm | 路线 B 形态底座；ROI01 样板 | **不是人原发肺腺癌**；65535 饱和伪影需置零 |
 | CODA 教程数据集 | Kiemen et al., Nat Methods 2022（JHU Wirtz Lab） | 小鼠正常肺 | 150 层连续切片三维重建：血管树、细支气管树、肺泡、癌灶标注（4×4×10µm） | 路线 B：变形嵌入的实测架构；留出切片插值验证；结构统计先验 | 与 MDA_lung2 是**不同个体**，拼合变形为发明 |
+| 3LL ΔNRAS 空间 IMC | Cole et al., Science Advances 2024；Crick Figshare `5270621`，CC BY 4.0 | 免疫完整小鼠原位肺癌，MRTX1257／vehicle，7 天 | IMC 6 只鼠、12 ROI、282,837 个分割细胞；266,530 个已分类细胞进入统计 | 8 类免疫细胞实测终点驱动 890 个固定路径符号；原始空间图、ROI／小鼠／分组统计表 | 每组 3 只为独立动物终点，非同鼠纵向前后；3LL 统计与 MDA 显示位置跨标本；MRTX 无 PK／缩瘤 |
 | GSE300613 | GEO（公开） | MDA-MB-231 异种移植瘤 | 10x Visium 空间转录组 2 片（S5 1170 / S7 1105 spots，20,092 基因） | 分子模块分数热图（缺氧/增殖/EMT/血管生成/髓系） | 与形态层同模型不同个体（跨样本整合） |
 | GSE299393 | GEO（公开），配套 AAnet 论文 | 同上，原发瘤 + 肺/肝/淋巴结转移 | 10x scRNA-seq 131,062 细胞 | 13 个 Leiden 簇细胞状态命名；点击细胞的 49 基因表达图谱；药物模拟基线状态构成 | **仅比对 GRCh38** → 捕获细胞全部为人源肿瘤细胞，小鼠宿主细胞不可识别 |
 | HT397B1 | HTAN（CODEX） | 人乳腺癌 | 588,479 细胞 CODEX 多重成像 | 姊妹项目坐标回溯机制验证 | 乳腺癌非肺；z 带与 manifest 不一致已修正 |
@@ -45,8 +47,8 @@
 | 仿射变形嵌入（发明） | 本项目实现 | CODA 架构嵌入 MDA 肺叶 | 变形诚实度：CODA→MDA 表面 median 225.5µm，Hausdorff ≈1343µm |
 | scanpy 模块评分 + Leiden 聚类 | scanpy 1.11 | scRNA 细胞状态注释（簇级区分度命名） | 13 簇：增殖×4、免疫信号×3、代谢×3、EMT×2、缺氧×1 |
 | 留出切片插值验证 | 本项目实现 | 补层能力边界实测 | Dice：肺泡 0.35–0.39、血管 0.14–0.48（10µm 间距） |
-| 双房室 PK + Emax PD | 参数见 `drug_model.json` 逐项来源 | 药物模拟（阿霉素/紫杉醇） | 浓度曲线、负荷曲线、状态演变 |
-| 分类型免疫文献外推 | Alizadeh 2014；Zhao 2024；Mattarollo 2011 | DOX 后 MDSC／DC／CD8 的独立时序与激活动画；PTX 显示单药证据缺口 | 720 个 ROI 固定路径符号、实测终点表、证据 JSON |
+| 双房室 PK + Emax PD | 参数见 `drug_model.json` 逐项来源 | 阿霉素／紫杉醇的默认关闭探索模型；不套用于 MRTX | 浓度曲线、负荷曲线、状态演变 |
+| 小鼠级肺癌空间 IMC 统计 | Cole et al., Science Advances 2024；van Maldegem et al., Nat Commun 2021 | MRTX1257 后 8 类免疫细胞的实测终点驱动；DOX／PTX 明确无匹配肺癌空间数据 | 6 鼠／12 ROI、8 类、890 个固定路径符号、原始空间图与三级审计表 |
 | 逐顶点血管距离（KD 树） | scipy | 药物递送梯度 exp(-d/150µm) | 3 个肿瘤网格的距离场 |
 | 高斯预平滑 + Taubin + fast-simplification | trimesh | 肺叶实测网格真实感重建（30k 顶点，坐标轴对齐验证） | mda_lobe_silhouette_smooth |
 | L-R 簇间互作启发式 | CellTalkDB + scanpy | 多细胞通讯模块 | lr_interactions.json（top pair LGALS1→ITGB1） |
@@ -67,13 +69,14 @@
 - 三个源文件大小与源记录一致，但源记录 SHA-256 与实下载 SHA-256 均不一致；页面同时保留两种摘要并标注“未通过哈希核验”。对照样本 ID 与重复数未随签名提供。
 - 构建：`scripts/build_virtual_cell_signatures.py`；数据：`docs/viewer/data/hybrid/dynamics/virtual_cell_signatures.json`；服务器浏览器验收：`scripts/validate_virtual_cell.py`。
 
-## 给药后免疫文献外推（默认关闭）
+## MRTX1257 给药后肺癌空间免疫（默认关闭）
 
-- **阿霉素**：MDSC 依据 Alizadeh et al. 2014 的 4T1 乳腺癌时序呈现减少后部分恢复；DC 与 CD8 依据该文及 Zhao et al. 2024 的实测终点分别呈现延迟进入和激活。Mattarollo et al. 2011 提供乳腺癌 CD8／IFNγ 机制支持。
-- **紫杉醇**：缺少匹配的单药同模型时间序列，不生成免疫曲线。PTX＋GM-CSF 疫苗或 PTX＋巨噬细胞干预的联合治疗证据没有被冒充为单药效应。
-- 动画有 720 个固定种子显示符号，路径顶点全部来自 MDA_lung2 同标本已核验的血管与目标病灶掩膜路径；不跨标本撒点。文献比例、动画显示索引和局部位置映射分别保存，插值不称为新增测量点。
-- **MDA_lung2 为 NSG 宿主**，无功能性 T／B／NK；这一层是免疫完整宿主的跨模型外推，不是当前标本实测免疫或临床预测。
-- 构建：`scripts/viewer_pipeline/build_immune_response.py`；证据：`docs/viewer/data/hybrid/dynamics/immune_response_evidence.json`；服务器验收：`scripts/viewer_pipeline/validate_immune_response.py`，报告位于服务器 `runs/drug_demo_preview/acceptance_immune_response/report.json`。
+- **真实数据来源**：Cole et al. 2024 的 3LL ΔNRAS 原位肺癌、免疫完整小鼠、MRTX1257／vehicle、7 天 IMC。公开数据含每组 3 只、共 6 只鼠，12 ROI、282,837 个分割细胞；266,530 个已分类细胞进入统计。**3 只 vehicle 与 3 只 MRTX 是独立动物终点，不是同一只鼠给药前后连续成像。**
+- **统计单位**：先在每只小鼠内汇总 ROI，再计算每组 3 只鼠均值和样本 SD；不把 ROI 当生物学重复，不计算缺少有效面积依据的密度，不把源像素写成微米。
+- **八类显示**：CD8、CD4、Treg、cDC1、其他 DC、巨噬细胞、中性粒细胞和 B 细胞，共 890 个固定路径符号。每类型独立归一化显示数量，不能跨类型比较；中间 0–168 h 为显示插值，不是新增实测点。
+- **跨标本边界**：3LL 实测统计只驱动符号状态；路径顶点来自 MDA_lung2 已核验显示路径。MDA_lung2 为 NSG 宿主，无功能性 T／B／NK；位置不称为 3LL 原始空间坐标或该 NSG 标本的免疫实测。
+- **药物边界**：MRTX 不生成 PK、组织剂量或缩瘤；DOX／PTX 显示无匹配肺癌空间数据，不复用 MRTX 曲线。旧乳腺癌／黑色素瘤外推驱动已移除。
+- 构建：`scripts/viewer_pipeline/build_immune_response.py`；证据与三级审计表：`docs/viewer/data/hybrid/dynamics/`；原始空间图构建：`scripts/viewer_pipeline/build_lung_imc_methodology.py`；服务器验收：`scripts/viewer_pipeline/validate_immune_response.py`，报告位于服务器 `runs/drug_demo_preview/acceptance_immune_response/report.json`。
 
 ## 定量质控摘要
 
@@ -87,17 +90,19 @@
 
 - 路线 A 组织为**生成模型产物**，不对应任何真实病人样本；血管树为程序化占位支架。
 - 路线 B 混合器官为**合成拼合体**，不代表任何真实动物；跨标本变形为发明，不代表真实解剖关系。
-- NSG 宿主无功能性 T/B/NK；本标本不模拟适应性免疫实测过程。可选的 MDSC／DC／CD8 层为外部文献外推并默认关闭；药物 PK/PD 为文献典型值，**未在本模型实测**。
-- 校准所需补采的真实数据清单：[`viewer/data/hybrid/dynamics/drug_model.json`](docs/viewer/data/hybrid/dynamics/drug_model.json) 的 `data_gaps_for_real_calibration` 字段。
+- MDA_lung2 的 NSG 宿主无功能性 T/B/NK；本标本不模拟适应性免疫实测过程。MRTX 可选免疫层由独立的 3LL 免疫完整小鼠终点驱动，并默认关闭；3LL 统计与 MDA 显示位置属于跨标本映射。MRTX 无 PK／缩瘤，DOX／PTX 的探索性 PK/PD 为文献典型值，**未在本模型实测**。
+- 校准所需补采的真实数据清单：[`viewer/data/hybrid/dynamics/drug_model.json`](docs/viewer/data/hybrid/dynamics/drug_model.json) 的 `data_gaps_for_real_calibration` 字段，以及方法页 9.2 的肺癌 IMC 数据缺口。
 
 ## 仓库结构
 
 ```
 configs/                 路线 A 训练/生成配置
 results/                 路线 A 定量报告、QC 图、训练日志
-docs/                    GitHub Pages 站点（路线 A 查看器 + 教程）
-docs/viewer/             路线 B 混合器官查看器（hybrid.html + 全部数据，Pages 在线可开）
-scripts/viewer_pipeline/ 路线 B 服务器端构建脚本（可复现）
+docs/index.html          项目根首页：即时进入数字人体导航
+docs/route-a.html        路线 A 查看器（旧根页已保留）
+docs/tutorial.html       路线 A 方法教程
+docs/viewer/             路线 B 混合器官查看器、方法页与全部数据
+scripts/viewer_pipeline/ 路线 B 服务器端构建与验收脚本（可复现）
 ```
 
 ## 参考文献
@@ -106,5 +111,7 @@ scripts/viewer_pipeline/ 路线 B 服务器端构建脚本（可复现）
 - Kiemen et al., *CODA* (Nat. Methods 2022), Wirtz Lab, JHU
 - Kong & Lu, *CellSqueeze3D* (Adv. Sci., ADVS-13-e18706)
 - LeGO-3D / S-BIAD2145（BioImage Archive 透明化肺成像）
+- van Maldegem et al., *Nature Communications* 2021，DOI `10.1038/s41467-021-26214-x`
+- Cole et al., *Spatial multiplex analysis of lung cancer reveals that regulatory T cells attenuate KRAS-G12C inhibitor–induced immune responses*（Science Advances 2024），DOI `10.1126/sciadv.adl6464`；数据 Crick Figshare `5270621`
 - AAnet（GSE299393/GSE300613 配套论文：单细胞 archetype 分析）
 - 阿霉素 MDA-MB-231 异种移植 PK/PD：PMC11683345（2.5 mg/kg i.p., IC50 0.42µM）等

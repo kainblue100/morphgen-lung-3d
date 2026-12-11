@@ -1,0 +1,625 @@
+specimen_id,treatment,roi_id,domain,cell_type,count,domain_classified_cells,roi_proportion
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Normal,CD4 T cells,10,378,0.026455026455026454
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Normal,Endothelium,282,378,0.746031746031746
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Normal,B cells,8,378,0.021164021164021163
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Normal,Tumour,19,378,0.05026455026455026
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Normal,Macrophages,22,378,0.0582010582010582
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Normal,Dendritic cells other,13,378,0.03439153439153439
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Normal,Fibroblasts,0,378,0.0
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Normal,Neutrophils,6,378,0.015873015873015872
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Normal,Dendritic cells cDC1,6,378,0.015873015873015872
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Normal,Epithelium,7,378,0.018518518518518517
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Normal,Regulatory T cells,0,378,0.0
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Normal,CD8 T cells,5,378,0.013227513227513227
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Normal,NK cells,0,378,0.0
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Interface,CD4 T cells,89,3010,0.02956810631229236
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Interface,Endothelium,247,3010,0.08205980066445183
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Interface,B cells,26,3010,0.008637873754152824
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Interface,Tumour,1601,3010,0.5318936877076412
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Interface,Macrophages,574,3010,0.19069767441860466
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Interface,Dendritic cells other,249,3010,0.08272425249169435
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Interface,Fibroblasts,15,3010,0.0049833887043189366
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Interface,Neutrophils,36,3010,0.011960132890365448
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Interface,Dendritic cells cDC1,100,3010,0.03322259136212625
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Interface,Epithelium,5,3010,0.0016611295681063123
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Interface,Regulatory T cells,34,3010,0.011295681063122924
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Interface,CD8 T cells,34,3010,0.011295681063122924
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Interface,NK cells,0,3010,0.0
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Tumour,CD4 T cells,532,35059,0.015174420262985253
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Tumour,Endothelium,539,35059,0.015374083687498217
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Tumour,B cells,172,35059,0.004906015573747112
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Tumour,Tumour,25228,35059,0.7195869819447217
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Tumour,Macrophages,5461,35059,0.1557659944664708
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Tumour,Dendritic cells other,1061,35059,0.030263270486893524
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Tumour,Fibroblasts,919,35059,0.026212955303916256
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Tumour,Neutrophils,417,35059,0.011894235431700846
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Tumour,Dendritic cells cDC1,353,35059,0.010068741264725178
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Tumour,Epithelium,0,35059,0.0
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Tumour,Regulatory T cells,103,35059,0.0029379046749764682
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Tumour,CD8 T cells,273,35059,0.00778687355600559
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Tumour,NK cells,1,35059,2.8523346358994838e-05
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Structural,CD4 T cells,7,304,0.023026315789473683
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Structural,Endothelium,173,304,0.569078947368421
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Structural,B cells,5,304,0.01644736842105263
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Structural,Tumour,8,304,0.02631578947368421
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Structural,Macrophages,19,304,0.0625
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Structural,Dendritic cells other,49,304,0.1611842105263158
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Structural,Fibroblasts,0,304,0.0
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Structural,Neutrophils,4,304,0.013157894736842105
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Structural,Dendritic cells cDC1,28,304,0.09210526315789473
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Structural,Epithelium,6,304,0.019736842105263157
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Structural,Regulatory T cells,0,304,0.0
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Structural,CD8 T cells,5,304,0.01644736842105263
+BRAC3529.2d_MRTX,MRTX,08_MRTX,Structural,NK cells,0,304,0.0
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Normal,CD4 T cells,288,8985,0.032053422370617694
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Normal,Endothelium,6531,8985,0.7268781302170284
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Normal,B cells,1006,8985,0.11196438508625486
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Normal,Tumour,94,8985,0.010461880912632164
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Normal,Macrophages,213,8985,0.02370617696160267
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Normal,Dendritic cells other,154,8985,0.017139677239844185
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Normal,Fibroblasts,20,8985,0.0022259321090706734
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Normal,Neutrophils,219,8985,0.024373956594323874
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Normal,Dendritic cells cDC1,109,8985,0.01213132999443517
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Normal,Epithelium,107,8985,0.011908736783528103
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Normal,Regulatory T cells,15,8985,0.001669449081803005
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Normal,CD8 T cells,225,8985,0.025041736227045076
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Normal,NK cells,4,8985,0.00044518642181413465
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Interface,CD4 T cells,249,3861,0.0644910644910645
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Interface,Endothelium,1095,3861,0.2836052836052836
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Interface,B cells,459,3861,0.11888111888111888
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Interface,Tumour,691,3861,0.17896917896917897
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Interface,Macrophages,652,3861,0.16886816886816886
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Interface,Dendritic cells other,346,3861,0.08961408961408962
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Interface,Fibroblasts,19,3861,0.004921004921004921
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Interface,Neutrophils,97,3861,0.02512302512302512
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Interface,Dendritic cells cDC1,91,3861,0.02356902356902357
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Interface,Epithelium,18,3861,0.004662004662004662
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Interface,Regulatory T cells,64,3861,0.016576016576016577
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Interface,CD8 T cells,80,3861,0.02072002072002072
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Interface,NK cells,0,3861,0.0
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Tumour,CD4 T cells,136,7816,0.017400204708290685
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Tumour,Endothelium,98,7816,0.012538382804503583
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Tumour,B cells,92,7816,0.011770726714431934
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Tumour,Tumour,5843,7816,0.7475690890481065
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Tumour,Macrophages,514,7816,0.0657625383828045
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Tumour,Dendritic cells other,475,7816,0.060772773797338794
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Tumour,Fibroblasts,19,7816,0.0024309109518935515
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Tumour,Neutrophils,497,7816,0.06358751279426816
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Tumour,Dendritic cells cDC1,40,7816,0.00511770726714432
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Tumour,Epithelium,3,7816,0.00038382804503582393
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Tumour,Regulatory T cells,54,7816,0.006908904810644831
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Tumour,CD8 T cells,45,7816,0.00575742067553736
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Tumour,NK cells,0,7816,0.0
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Structural,CD4 T cells,2,361,0.00554016620498615
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Structural,Endothelium,67,361,0.18559556786703602
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Structural,B cells,6,361,0.01662049861495845
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Structural,Tumour,6,361,0.01662049861495845
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Structural,Macrophages,11,361,0.030470914127423823
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Structural,Dendritic cells other,1,361,0.002770083102493075
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Structural,Fibroblasts,2,361,0.00554016620498615
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Structural,Neutrophils,1,361,0.002770083102493075
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Structural,Dendritic cells cDC1,7,361,0.019390581717451522
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Structural,Epithelium,252,361,0.6980609418282548
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Structural,Regulatory T cells,2,361,0.00554016620498615
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Structural,CD8 T cells,4,361,0.0110803324099723
+BRAC3495.3f_Vehicle,Vehicle,05_Vehicle,Structural,NK cells,0,361,0.0
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Normal,CD4 T cells,107,2846,0.03759662684469431
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Normal,Endothelium,2071,2846,0.7276879831342234
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Normal,B cells,324,2846,0.11384399156711174
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Normal,Tumour,13,2846,0.004567814476458187
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Normal,Macrophages,63,2846,0.02213633169360506
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Normal,Dendritic cells other,18,2846,0.006324666198172874
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Normal,Fibroblasts,0,2846,0.0
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Normal,Neutrophils,79,2846,0.02775825720309206
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Normal,Dendritic cells cDC1,45,2846,0.015811665495432184
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Normal,Epithelium,40,2846,0.014054813773717497
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Normal,Regulatory T cells,5,2846,0.0017568517217146872
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Normal,CD8 T cells,81,2846,0.028460997891777935
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Normal,NK cells,0,2846,0.0
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Interface,CD4 T cells,330,3685,0.08955223880597014
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Interface,Endothelium,593,3685,0.16092265943012213
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Interface,B cells,161,3685,0.043690637720488465
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Interface,Tumour,833,3685,0.22605156037991858
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Interface,Macrophages,592,3685,0.16065128900949796
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Interface,Dendritic cells other,521,3685,0.1413839891451832
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Interface,Fibroblasts,27,3685,0.007327001356852103
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Interface,Neutrophils,40,3685,0.010854816824966078
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Interface,Dendritic cells cDC1,368,3685,0.09986431478968792
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Interface,Epithelium,46,3685,0.01248303934871099
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Interface,Regulatory T cells,104,3685,0.028222523744911805
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Interface,CD8 T cells,70,3685,0.018995929443690638
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Interface,NK cells,0,3685,0.0
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Tumour,CD4 T cells,246,16555,0.014859559045605557
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Tumour,Endothelium,263,16555,0.015886439142253097
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Tumour,B cells,168,16555,0.01014799154334038
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Tumour,Tumour,12568,16555,0.7591664149803685
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Tumour,Macrophages,1557,16555,0.09405013591060103
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Tumour,Dendritic cells other,1028,16555,0.062096043491392326
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Tumour,Fibroblasts,70,16555,0.004228329809725159
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Tumour,Neutrophils,123,16555,0.007429779522802779
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Tumour,Dendritic cells cDC1,345,16555,0.020839625490788282
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Tumour,Epithelium,23,16555,0.001389308366052552
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Tumour,Regulatory T cells,81,16555,0.004892781636967683
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Tumour,CD8 T cells,83,16555,0.005013591060102688
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Tumour,NK cells,0,16555,0.0
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Structural,CD4 T cells,19,379,0.05013192612137203
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Structural,Endothelium,95,379,0.25065963060686014
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Structural,B cells,7,379,0.018469656992084433
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Structural,Tumour,1,379,0.002638522427440633
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Structural,Macrophages,4,379,0.010554089709762533
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Structural,Dendritic cells other,4,379,0.010554089709762533
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Structural,Fibroblasts,4,379,0.010554089709762533
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Structural,Neutrophils,2,379,0.005277044854881266
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Structural,Dendritic cells cDC1,17,379,0.044854881266490766
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Structural,Epithelium,215,379,0.5672823218997362
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Structural,Regulatory T cells,8,379,0.021108179419525065
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Structural,CD8 T cells,3,379,0.0079155672823219
+BRAC3495.3f_Vehicle,Vehicle,06_Vehicle,Structural,NK cells,0,379,0.0
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Normal,CD4 T cells,8,473,0.016913319238900635
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Normal,Endothelium,324,473,0.6849894291754757
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Normal,B cells,33,473,0.06976744186046512
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Normal,Tumour,7,473,0.014799154334038054
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Normal,Macrophages,19,473,0.040169133192389
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Normal,Dendritic cells other,9,473,0.019027484143763214
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Normal,Fibroblasts,0,473,0.0
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Normal,Neutrophils,26,473,0.05496828752642706
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Normal,Dendritic cells cDC1,11,473,0.023255813953488372
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Normal,Epithelium,25,473,0.052854122621564484
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Normal,Regulatory T cells,0,473,0.0
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Normal,CD8 T cells,9,473,0.019027484143763214
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Normal,NK cells,2,473,0.004228329809725159
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Interface,CD4 T cells,87,1609,0.054070851460534496
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Interface,Endothelium,32,1609,0.019888129272840272
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Interface,B cells,2,1609,0.001243008079552517
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Interface,Tumour,859,1609,0.5338719701678061
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Interface,Macrophages,366,1609,0.22747047855811062
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Interface,Dendritic cells other,67,1609,0.041640770665009326
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Interface,Fibroblasts,9,1609,0.005593536357986327
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Interface,Neutrophils,21,1609,0.01305158483530143
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Interface,Dendritic cells cDC1,85,1609,0.052827843380981974
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Interface,Epithelium,0,1609,0.0
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Interface,Regulatory T cells,56,1609,0.03480422622747048
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Interface,CD8 T cells,24,1609,0.014916096954630205
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Interface,NK cells,1,1609,0.0006215040397762585
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Tumour,CD4 T cells,857,32464,0.02639847215377033
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Tumour,Endothelium,2530,32464,0.07793247905372104
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Tumour,B cells,100,32464,0.0030803351404632825
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Tumour,Tumour,13304,32464,0.4098077870872351
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Tumour,Macrophages,11582,32464,0.35676441596845737
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Tumour,Dendritic cells other,1895,32464,0.058372350911779204
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Tumour,Fibroblasts,684,32464,0.02106949236076885
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Tumour,Neutrophils,84,32464,0.002587481517989157
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Tumour,Dendritic cells cDC1,422,32464,0.012999014292755053
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Tumour,Epithelium,0,32464,0.0
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Tumour,Regulatory T cells,587,32464,0.01808156727451947
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Tumour,CD8 T cells,419,32464,0.012906604238541152
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Tumour,NK cells,0,32464,0.0
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Structural,CD4 T cells,0,0,
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Structural,Endothelium,0,0,
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Structural,B cells,0,0,
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Structural,Tumour,0,0,
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Structural,Macrophages,0,0,
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Structural,Dendritic cells other,0,0,
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Structural,Fibroblasts,0,0,
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Structural,Neutrophils,0,0,
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Structural,Dendritic cells cDC1,0,0,
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Structural,Epithelium,0,0,
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Structural,Regulatory T cells,0,0,
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Structural,CD8 T cells,0,0,
+BRAC3529.2b_MRTX,MRTX,07_MRTX,Structural,NK cells,0,0,
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Normal,CD4 T cells,145,6050,0.023966942148760332
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Normal,Endothelium,4572,6050,0.7557024793388429
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Normal,B cells,501,6050,0.0828099173553719
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Normal,Tumour,46,6050,0.007603305785123967
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Normal,Macrophages,83,6050,0.01371900826446281
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Normal,Dendritic cells other,170,6050,0.02809917355371901
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Normal,Fibroblasts,20,6050,0.003305785123966942
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Normal,Neutrophils,278,6050,0.045950413223140495
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Normal,Dendritic cells cDC1,81,6050,0.013388429752066116
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Normal,Epithelium,22,6050,0.0036363636363636364
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Normal,Regulatory T cells,26,6050,0.004297520661157025
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Normal,CD8 T cells,106,6050,0.017520661157024792
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Normal,NK cells,0,6050,0.0
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Interface,CD4 T cells,205,3922,0.05226925038245793
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Interface,Endothelium,842,3922,0.21468638449770525
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Interface,B cells,162,3922,0.04130545639979602
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Interface,Tumour,736,3922,0.18765935747067822
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Interface,Macrophages,494,3922,0.12595614482406936
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Interface,Dendritic cells other,460,3922,0.1172870984191739
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Interface,Fibroblasts,24,3922,0.006119326874043855
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Interface,Neutrophils,716,3922,0.182559918408975
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Interface,Dendritic cells cDC1,141,3922,0.03595104538500765
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Interface,Epithelium,2,3922,0.0005099439061703213
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Interface,Regulatory T cells,54,3922,0.013768485466598673
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Interface,CD8 T cells,86,3922,0.021927587965323816
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Interface,NK cells,0,3922,0.0
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Tumour,CD4 T cells,170,14199,0.011972674131981125
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Tumour,Endothelium,216,14199,0.01521233889710543
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Tumour,B cells,66,14199,0.004648214663004437
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Tumour,Tumour,8702,14199,0.6128600605676456
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Tumour,Macrophages,2543,14199,0.17909711951545884
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Tumour,Dendritic cells other,253,14199,0.017818156208183673
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Tumour,Fibroblasts,39,14199,0.002746672300866258
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Tumour,Neutrophils,2030,14199,0.14296781463483343
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Tumour,Dendritic cells cDC1,90,14199,0.006338474540460596
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Tumour,Epithelium,1,14199,7.042749489400662e-05
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Tumour,Regulatory T cells,38,14199,0.0026762448059722515
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Tumour,CD8 T cells,51,14199,0.0035918022395943377
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Tumour,NK cells,0,14199,0.0
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Structural,CD4 T cells,28,1455,0.019243986254295534
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Structural,Endothelium,389,1455,0.26735395189003436
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Structural,B cells,17,1455,0.01168384879725086
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Structural,Tumour,27,1455,0.018556701030927835
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Structural,Macrophages,41,1455,0.028178694158075602
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Structural,Dendritic cells other,23,1455,0.015807560137457044
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Structural,Fibroblasts,95,1455,0.06529209621993128
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Structural,Neutrophils,27,1455,0.018556701030927835
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Structural,Dendritic cells cDC1,17,1455,0.01168384879725086
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Structural,Epithelium,767,1455,0.5271477663230241
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Structural,Regulatory T cells,8,1455,0.005498281786941581
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Structural,CD8 T cells,16,1455,0.010996563573883162
+BRAC3326.4e_Vehicle,Vehicle,01_Vehicle,Structural,NK cells,0,1455,0.0
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Normal,CD4 T cells,223,7340,0.030381471389645778
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Normal,Endothelium,4260,7340,0.5803814713896458
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Normal,B cells,199,7340,0.027111716621253407
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Normal,Tumour,101,7340,0.013760217983651226
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Normal,Macrophages,379,7340,0.051634877384196184
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Normal,Dendritic cells other,264,7340,0.03596730245231607
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Normal,Fibroblasts,57,7340,0.00776566757493188
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Normal,Neutrophils,1567,7340,0.21348773841961852
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Normal,Dendritic cells cDC1,90,7340,0.01226158038147139
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Normal,Epithelium,21,7340,0.0028610354223433244
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Normal,Regulatory T cells,23,7340,0.0031335149863760217
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Normal,CD8 T cells,155,7340,0.02111716621253406
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Normal,NK cells,1,7340,0.00013623978201634878
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Interface,CD4 T cells,87,4959,0.017543859649122806
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Interface,Endothelium,488,4959,0.09840693688243597
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Interface,B cells,44,4959,0.008872756604154063
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Interface,Tumour,2190,4959,0.44162129461585
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Interface,Macrophages,1185,4959,0.23895946763460374
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Interface,Dendritic cells other,120,4959,0.024198427102238355
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Interface,Fibroblasts,99,4959,0.019963702359346643
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Interface,Neutrophils,673,4959,0.1357128453317201
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Interface,Dendritic cells cDC1,21,4959,0.004234724742891712
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Interface,Epithelium,1,4959,0.00020165355918531962
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Interface,Regulatory T cells,11,4959,0.0022181891510385156
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Interface,CD8 T cells,39,4959,0.007864488808227465
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Interface,NK cells,1,4959,0.00020165355918531962
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Tumour,CD4 T cells,25,8969,0.0027873787490244172
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Tumour,Endothelium,63,8969,0.007024194447541532
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Tumour,B cells,7,8969,0.0007804660497268369
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Tumour,Tumour,5488,8969,0.6118853829858402
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Tumour,Macrophages,1305,8969,0.1455011706990746
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Tumour,Dendritic cells other,14,8969,0.0015609320994536737
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Tumour,Fibroblasts,74,8969,0.008250641097112276
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Tumour,Neutrophils,1982,8969,0.2209833872226558
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Tumour,Dendritic cells cDC1,5,8969,0.0005574757498048835
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Tumour,Epithelium,0,8969,0.0
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Tumour,Regulatory T cells,2,8969,0.0002229902999219534
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Tumour,CD8 T cells,4,8969,0.0004459805998439068
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Tumour,NK cells,0,8969,0.0
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Structural,CD4 T cells,12,870,0.013793103448275862
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Structural,Endothelium,296,870,0.34022988505747126
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Structural,B cells,5,870,0.005747126436781609
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Structural,Tumour,9,870,0.010344827586206896
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Structural,Macrophages,7,870,0.008045977011494253
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Structural,Dendritic cells other,13,870,0.014942528735632184
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Structural,Fibroblasts,135,870,0.15517241379310345
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Structural,Neutrophils,25,870,0.028735632183908046
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Structural,Dendritic cells cDC1,39,870,0.04482758620689655
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Structural,Epithelium,322,870,0.3701149425287356
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Structural,Regulatory T cells,3,870,0.0034482758620689655
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Structural,CD8 T cells,4,870,0.004597701149425287
+BRAC3438.6f_Vehicle,Vehicle,02_Vehicle,Structural,NK cells,0,870,0.0
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Normal,CD4 T cells,4,86,0.046511627906976744
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Normal,Endothelium,35,86,0.4069767441860465
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Normal,B cells,1,86,0.011627906976744186
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Normal,Tumour,7,86,0.08139534883720931
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Normal,Macrophages,0,86,0.0
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Normal,Dendritic cells other,3,86,0.03488372093023256
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Normal,Fibroblasts,0,86,0.0
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Normal,Neutrophils,29,86,0.3372093023255814
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Normal,Dendritic cells cDC1,4,86,0.046511627906976744
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Normal,Epithelium,0,86,0.0
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Normal,Regulatory T cells,1,86,0.011627906976744186
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Normal,CD8 T cells,2,86,0.023255813953488372
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Normal,NK cells,0,86,0.0
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Interface,CD4 T cells,34,1815,0.018732782369146005
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Interface,Endothelium,76,1815,0.0418732782369146
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Interface,B cells,4,1815,0.0022038567493112946
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Interface,Tumour,772,1815,0.42534435261707987
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Interface,Macrophages,286,1815,0.15757575757575756
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Interface,Dendritic cells other,51,1815,0.02809917355371901
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Interface,Fibroblasts,18,1815,0.009917355371900827
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Interface,Neutrophils,500,1815,0.27548209366391185
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Interface,Dendritic cells cDC1,40,1815,0.02203856749311295
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Interface,Epithelium,0,1815,0.0
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Interface,Regulatory T cells,11,1815,0.006060606060606061
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Interface,CD8 T cells,23,1815,0.012672176308539946
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Interface,NK cells,0,1815,0.0
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Tumour,CD4 T cells,31,9081,0.0034137209558418678
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Tumour,Endothelium,51,9081,0.0056161215725140405
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Tumour,B cells,12,9081,0.0013214403700033035
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Tumour,Tumour,6657,9081,0.7330690452593327
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Tumour,Macrophages,1008,9081,0.1110009910802775
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Tumour,Dendritic cells other,49,9081,0.005395881510846823
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Tumour,Fibroblasts,250,9081,0.02753000770840216
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Tumour,Neutrophils,984,9081,0.10835811034027089
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Tumour,Dendritic cells cDC1,11,9081,0.001211320339169695
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Tumour,Epithelium,0,9081,0.0
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Tumour,Regulatory T cells,7,9081,0.0007708402158352604
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Tumour,CD8 T cells,21,9081,0.0023125206475057814
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Tumour,NK cells,0,9081,0.0
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Structural,CD4 T cells,24,1050,0.022857142857142857
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Structural,Endothelium,221,1050,0.21047619047619048
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Structural,B cells,2,1050,0.0019047619047619048
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Structural,Tumour,205,1050,0.19523809523809524
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Structural,Macrophages,240,1050,0.22857142857142856
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Structural,Dendritic cells other,103,1050,0.0980952380952381
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Structural,Fibroblasts,13,1050,0.012380952380952381
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Structural,Neutrophils,176,1050,0.1676190476190476
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Structural,Dendritic cells cDC1,42,1050,0.04
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Structural,Epithelium,0,1050,0.0
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Structural,Regulatory T cells,3,1050,0.002857142857142857
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Structural,CD8 T cells,21,1050,0.02
+BRAC3438.6f_Vehicle,Vehicle,03_Vehicle,Structural,NK cells,0,1050,0.0
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Normal,CD4 T cells,3,118,0.025423728813559324
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Normal,Endothelium,32,118,0.2711864406779661
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Normal,B cells,11,118,0.09322033898305085
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Normal,Tumour,9,118,0.07627118644067797
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Normal,Macrophages,29,118,0.2457627118644068
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Normal,Dendritic cells other,9,118,0.07627118644067797
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Normal,Fibroblasts,0,118,0.0
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Normal,Neutrophils,14,118,0.11864406779661017
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Normal,Dendritic cells cDC1,2,118,0.01694915254237288
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Normal,Epithelium,0,118,0.0
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Normal,Regulatory T cells,9,118,0.07627118644067797
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Normal,CD8 T cells,0,118,0.0
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Normal,NK cells,0,118,0.0
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Interface,CD4 T cells,8,2277,0.003513394817742644
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Interface,Endothelium,7,2277,0.0030742204655248135
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Interface,B cells,1,2277,0.0004391743522178305
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Interface,Tumour,1216,2277,0.5340360122968819
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Interface,Macrophages,280,2277,0.12296881862099253
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Interface,Dendritic cells other,11,2277,0.004830917874396135
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Interface,Fibroblasts,5,2277,0.0021958717610891525
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Interface,Neutrophils,726,2277,0.3188405797101449
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Interface,Dendritic cells cDC1,19,2277,0.00834431269213878
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Interface,Epithelium,0,2277,0.0
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Interface,Regulatory T cells,0,2277,0.0
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Interface,CD8 T cells,4,2277,0.001756697408871322
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Interface,NK cells,0,2277,0.0
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Tumour,CD4 T cells,46,18953,0.0024270564026803144
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Tumour,Endothelium,85,18953,0.004484778135387538
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Tumour,B cells,27,18953,0.0014245765841819236
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Tumour,Tumour,11605,18953,0.612304120719675
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Tumour,Macrophages,1982,18953,0.10457447369809529
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Tumour,Dendritic cells other,14,18953,0.0007386693399461827
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Tumour,Fibroblasts,148,18953,0.0078087901651453595
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Tumour,Neutrophils,5006,18953,0.2641270511264707
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Tumour,Dendritic cells cDC1,7,18953,0.00036933466997309135
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Tumour,Epithelium,0,18953,0.0
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Tumour,Regulatory T cells,13,18953,0.000685907244235741
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Tumour,CD8 T cells,20,18953,0.0010552419142088323
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Tumour,NK cells,0,18953,0.0
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Structural,CD4 T cells,4,246,0.016260162601626018
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Structural,Endothelium,105,246,0.4268292682926829
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Structural,B cells,6,246,0.024390243902439025
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Structural,Tumour,13,246,0.052845528455284556
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Structural,Macrophages,41,246,0.16666666666666666
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Structural,Dendritic cells other,11,246,0.044715447154471545
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Structural,Fibroblasts,4,246,0.016260162601626018
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Structural,Neutrophils,57,246,0.23170731707317074
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Structural,Dendritic cells cDC1,4,246,0.016260162601626018
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Structural,Epithelium,0,246,0.0
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Structural,Regulatory T cells,0,246,0.0
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Structural,CD8 T cells,1,246,0.0040650406504065045
+BRAC3438.6f_Vehicle,Vehicle,04_Vehicle,Structural,NK cells,0,246,0.0
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Normal,CD4 T cells,26,1265,0.020553359683794466
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Normal,Endothelium,736,1265,0.5818181818181818
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Normal,B cells,68,1265,0.05375494071146245
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Normal,Tumour,47,1265,0.03715415019762846
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Normal,Macrophages,183,1265,0.14466403162055336
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Normal,Dendritic cells other,35,1265,0.02766798418972332
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Normal,Fibroblasts,26,1265,0.020553359683794466
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Normal,Neutrophils,87,1265,0.06877470355731226
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Normal,Dendritic cells cDC1,21,1265,0.016600790513833993
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Normal,Epithelium,18,1265,0.014229249011857707
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Normal,Regulatory T cells,0,1265,0.0
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Normal,CD8 T cells,18,1265,0.014229249011857707
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Normal,NK cells,0,1265,0.0
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Interface,CD4 T cells,134,4668,0.028706083976006855
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Interface,Endothelium,1399,4668,0.2997000856898029
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Interface,B cells,220,4668,0.04712939160239932
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Interface,Tumour,388,4668,0.0831191088260497
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Interface,Macrophages,1664,4668,0.3564695801199657
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Interface,Dendritic cells other,284,4668,0.060839760068551844
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Interface,Fibroblasts,163,4668,0.03491859468723222
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Interface,Neutrophils,252,4668,0.05398457583547558
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Interface,Dendritic cells cDC1,62,4668,0.013281919451585262
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Interface,Epithelium,10,4668,0.0021422450728363325
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Interface,Regulatory T cells,14,4668,0.0029991431019708655
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Interface,CD8 T cells,78,4668,0.016709511568123392
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Interface,NK cells,0,4668,0.0
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Tumour,CD4 T cells,35,1367,0.025603511338697878
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Tumour,Endothelium,410,1367,0.29992684711046086
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Tumour,B cells,47,1367,0.03438185808339429
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Tumour,Tumour,188,1367,0.13752743233357717
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Tumour,Macrophages,442,1367,0.3233357717629846
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Tumour,Dendritic cells other,58,1367,0.04242867593269934
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Tumour,Fibroblasts,90,1367,0.06583760058522312
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Tumour,Neutrophils,40,1367,0.029261155815654718
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Tumour,Dendritic cells cDC1,29,1367,0.02121433796634967
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Tumour,Epithelium,0,1367,0.0
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Tumour,Regulatory T cells,4,1367,0.002926115581565472
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Tumour,CD8 T cells,24,1367,0.01755669348939283
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Tumour,NK cells,0,1367,0.0
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Structural,CD4 T cells,6,157,0.03821656050955414
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Structural,Endothelium,61,157,0.3885350318471338
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Structural,B cells,4,157,0.025477707006369428
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Structural,Tumour,5,157,0.03184713375796178
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Structural,Macrophages,25,157,0.1592356687898089
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Structural,Dendritic cells other,12,157,0.07643312101910828
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Structural,Fibroblasts,39,157,0.2484076433121019
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Structural,Neutrophils,0,157,0.0
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Structural,Dendritic cells cDC1,1,157,0.006369426751592357
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Structural,Epithelium,1,157,0.006369426751592357
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Structural,Regulatory T cells,1,157,0.006369426751592357
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Structural,CD8 T cells,2,157,0.012738853503184714
+BRAC4002.3c_MRTX,MRTX,09_MRTX,Structural,NK cells,0,157,0.0
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Normal,CD4 T cells,5,103,0.04854368932038835
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Normal,Endothelium,42,103,0.4077669902912621
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Normal,B cells,7,103,0.06796116504854369
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Normal,Tumour,8,103,0.07766990291262135
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Normal,Macrophages,26,103,0.2524271844660194
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Normal,Dendritic cells other,3,103,0.02912621359223301
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Normal,Fibroblasts,4,103,0.038834951456310676
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Normal,Neutrophils,3,103,0.02912621359223301
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Normal,Dendritic cells cDC1,1,103,0.009708737864077669
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Normal,Epithelium,0,103,0.0
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Normal,Regulatory T cells,0,103,0.0
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Normal,CD8 T cells,4,103,0.038834951456310676
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Normal,NK cells,0,103,0.0
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Interface,CD4 T cells,94,2059,0.045653229723166586
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Interface,Endothelium,186,2059,0.09033511413307431
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Interface,B cells,49,2059,0.023797960174842158
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Interface,Tumour,298,2059,0.14473045167557066
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Interface,Macrophages,1119,2059,0.5434677027683341
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Interface,Dendritic cells other,76,2059,0.036911121903836816
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Interface,Fibroblasts,52,2059,0.02525497814473045
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Interface,Neutrophils,100,2059,0.04856726566294318
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Interface,Dendritic cells cDC1,22,2059,0.010684798445847498
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Interface,Epithelium,0,2059,0.0
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Interface,Regulatory T cells,11,2059,0.005342399222923749
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Interface,CD8 T cells,52,2059,0.02525497814473045
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Interface,NK cells,0,2059,0.0
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Tumour,CD4 T cells,145,11734,0.01235725242883927
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Tumour,Endothelium,656,11734,0.055905914436679735
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Tumour,B cells,73,11734,0.006221237429691495
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Tumour,Tumour,2585,11734,0.2202999829555139
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Tumour,Macrophages,7147,11734,0.6090847110959604
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Tumour,Dendritic cells other,110,11734,0.009374467359809102
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Tumour,Fibroblasts,213,11734,0.01815237770581217
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Tumour,Neutrophils,645,11734,0.054968467700698825
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Tumour,Dendritic cells cDC1,61,11734,0.005198568263166866
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Tumour,Epithelium,0,11734,0.0
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Tumour,Regulatory T cells,19,11734,0.001619226180330663
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Tumour,CD8 T cells,80,11734,0.006817794443497529
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Tumour,NK cells,0,11734,0.0
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Structural,CD4 T cells,104,2652,0.0392156862745098
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Structural,Endothelium,653,2652,0.2462292609351433
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Structural,B cells,167,2652,0.06297134238310709
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Structural,Tumour,150,2652,0.05656108597285068
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Structural,Macrophages,1111,2652,0.4189291101055807
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Structural,Dendritic cells other,153,2652,0.057692307692307696
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Structural,Fibroblasts,106,2652,0.03996983408748114
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Structural,Neutrophils,110,2652,0.04147812971342383
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Structural,Dendritic cells cDC1,21,2652,0.007918552036199095
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Structural,Epithelium,1,2652,0.0003770739064856712
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Structural,Regulatory T cells,9,2652,0.003393665158371041
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Structural,CD8 T cells,67,2652,0.02526395173453997
+BRAC4002.3c_MRTX,MRTX,10_MRTX,Structural,NK cells,0,2652,0.0
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Normal,CD4 T cells,6,80,0.075
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Normal,Endothelium,11,80,0.1375
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Normal,B cells,3,80,0.0375
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Normal,Tumour,2,80,0.025
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Normal,Macrophages,38,80,0.475
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Normal,Dendritic cells other,19,80,0.2375
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Normal,Fibroblasts,0,80,0.0
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Normal,Neutrophils,0,80,0.0
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Normal,Dendritic cells cDC1,0,80,0.0
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Normal,Epithelium,0,80,0.0
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Normal,Regulatory T cells,0,80,0.0
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Normal,CD8 T cells,1,80,0.0125
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Normal,NK cells,0,80,0.0
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Interface,CD4 T cells,175,2311,0.07572479446127217
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Interface,Endothelium,87,2311,0.03764604067503245
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Interface,B cells,21,2311,0.009086975335352661
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Interface,Tumour,212,2311,0.09173517957594116
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Interface,Macrophages,1282,2311,0.5547382085677196
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Interface,Dendritic cells other,111,2311,0.048031155344006926
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Interface,Fibroblasts,198,2311,0.08567719601903938
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Interface,Neutrophils,97,2311,0.04197317178710515
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Interface,Dendritic cells cDC1,37,2311,0.016010385114668974
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Interface,Epithelium,0,2311,0.0
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Interface,Regulatory T cells,9,2311,0.0038944180008654264
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Interface,CD8 T cells,82,2311,0.035482475118996104
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Interface,NK cells,0,2311,0.0
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Tumour,CD4 T cells,193,18883,0.010220833553990361
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Tumour,Endothelium,1102,18883,0.05835937086268072
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Tumour,B cells,179,18883,0.009479425938674998
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Tumour,Tumour,987,18883,0.052269236879733096
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Tumour,Macrophages,14110,18883,0.7472329608642695
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Tumour,Dendritic cells other,107,18883,0.0056664724884817035
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Tumour,Fibroblasts,1633,18883,0.08647990255785627
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Tumour,Neutrophils,120,18883,0.006354922416988826
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Tumour,Dendritic cells cDC1,104,18883,0.005507599428056982
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Tumour,Epithelium,0,18883,0.0
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Tumour,Regulatory T cells,73,18883,0.0038659111370015356
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Tumour,CD8 T cells,275,18883,0.014563363872266059
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Tumour,NK cells,0,18883,0.0
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Structural,CD4 T cells,14,567,0.024691358024691357
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Structural,Endothelium,20,567,0.03527336860670194
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Structural,B cells,1,567,0.001763668430335097
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Structural,Tumour,12,567,0.021164021164021163
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Structural,Macrophages,272,567,0.47971781305114636
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Structural,Dendritic cells other,2,567,0.003527336860670194
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Structural,Fibroblasts,228,567,0.4021164021164021
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Structural,Neutrophils,3,567,0.005291005291005291
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Structural,Dendritic cells cDC1,2,567,0.003527336860670194
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Structural,Epithelium,0,567,0.0
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Structural,Regulatory T cells,5,567,0.008818342151675485
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Structural,CD8 T cells,8,567,0.014109347442680775
+BRAC4002.3c_MRTX,MRTX,11_MRTX,Structural,NK cells,0,567,0.0
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Normal,CD4 T cells,374,7839,0.04771016711315219
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Normal,Endothelium,3709,7839,0.47314708508738357
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Normal,B cells,836,7839,0.10664625589998725
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Normal,Tumour,124,7839,0.01581834417655313
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Normal,Macrophages,854,7839,0.10894246715142238
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Normal,Dendritic cells other,566,7839,0.07220308712846027
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Normal,Fibroblasts,74,7839,0.009439979589233321
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Normal,Neutrophils,848,7839,0.108177063400944
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Normal,Dendritic cells cDC1,89,7839,0.011353488965429264
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Normal,Epithelium,141,7839,0.017986988136241867
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Normal,Regulatory T cells,26,7839,0.003316749585406302
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Normal,CD8 T cells,197,7839,0.025130756474040058
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Normal,NK cells,1,7839,0.00012756729174639623
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Interface,CD4 T cells,272,4906,0.05544231553200163
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Interface,Endothelium,592,4906,0.12066856909906237
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Interface,B cells,81,4906,0.016510395434162252
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Interface,Tumour,563,4906,0.11475743986954749
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Interface,Macrophages,2446,4906,0.4985731757032206
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Interface,Dendritic cells other,479,4906,0.09763554830819404
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Interface,Fibroblasts,131,4906,0.02670199755401549
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Interface,Neutrophils,117,4906,0.023848348960456584
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Interface,Dendritic cells cDC1,99,4906,0.020179372197309416
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Interface,Epithelium,5,4906,0.0010191602119853241
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Interface,Regulatory T cells,37,4906,0.007541785568691398
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Interface,CD8 T cells,84,4906,0.017121891561353443
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Interface,NK cells,0,4906,0.0
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Tumour,CD4 T cells,138,7625,0.018098360655737705
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Tumour,Endothelium,521,7625,0.06832786885245902
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Tumour,B cells,79,7625,0.010360655737704918
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Tumour,Tumour,1109,7625,0.14544262295081967
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Tumour,Macrophages,5007,7625,0.656655737704918
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Tumour,Dendritic cells other,183,7625,0.024
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Tumour,Fibroblasts,314,7625,0.04118032786885246
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Tumour,Neutrophils,113,7625,0.014819672131147541
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Tumour,Dendritic cells cDC1,56,7625,0.007344262295081967
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Tumour,Epithelium,0,7625,0.0
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Tumour,Regulatory T cells,16,7625,0.002098360655737705
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Tumour,CD8 T cells,88,7625,0.011540983606557377
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Tumour,NK cells,1,7625,0.00013114754098360657
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Structural,CD4 T cells,73,1139,0.06409130816505706
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Structural,Endothelium,249,1139,0.218612818261633
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Structural,B cells,3,1139,0.0026338893766461808
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Structural,Tumour,19,1139,0.016681299385425813
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Structural,Macrophages,46,1139,0.04038630377524144
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Structural,Dendritic cells other,21,1139,0.018437225636523266
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Structural,Fibroblasts,224,1139,0.19666374012291485
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Structural,Neutrophils,8,1139,0.007023705004389816
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Structural,Dendritic cells cDC1,13,1139,0.01141352063213345
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Structural,Epithelium,449,1139,0.3942054433713784
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Structural,Regulatory T cells,21,1139,0.018437225636523266
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Structural,CD8 T cells,13,1139,0.01141352063213345
+BRAC4002.3c_MRTX,MRTX,12_MRTX,Structural,NK cells,0,1139,0.0

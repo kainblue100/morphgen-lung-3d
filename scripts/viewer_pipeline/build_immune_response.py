@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Build literature-traceable, ROI-confined immune display paths.
+"""Build lung-cancer IMC evidence and ROI-confined immune display paths.
 
-Run only on the authorized server.  The measurements and the display curves are
-kept in separate fields: a smooth animation must never be mistaken for a new
-biological measurement.  Geometry is restricted to the verified MDA_lung2
-vessel route and target-mask diffusion paths in mda_demo.json.
+Run only on the authorized server. Mouse-level measurements, display indices,
+and cross-specimen symbol positions are separate. Geometry comes only from the
+verified MDA_lung2 route and target-mask paths in mda_demo.json; the 3LL IMC
+study supplies measurements, not coordinates in the MDA specimen.
 """
 from pathlib import Path
 import datetime
@@ -12,6 +12,7 @@ import hashlib
 import json
 
 import numpy as np
+import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -19,17 +20,25 @@ import matplotlib.pyplot as plt
 ROOT = Path("/mnt/storage/bzhang/morphgen")
 DYN = ROOT / "runs/drug_demo_preview/data/hybrid/dynamics"
 METHOD = ROOT / "runs/drug_demo_preview/methodology"
+DATA = ROOT / "data/lung_imc_cole2024/raw"
+STATS = DATA / "stats_input/Stats_input"
 DYN.mkdir(parents=True, exist_ok=True)
 METHOD.mkdir(parents=True, exist_ok=True)
 SOURCE = DYN / "mda_demo.json"
+COUNTS = STATS / "counts_table.csv"
+MEANS = STATS / "means_table.csv"
 EVIDENCE_OUT = DYN / "immune_response_evidence.json"
 BINARY_OUT = DYN / "mda_demo_immune.bin"
 FIGURE_OUT = METHOD / "immune_response_evidence.png"
+MOUSE_CSV = DYN / "lung_imc_mouse_proportions.csv"
+ROI_CSV = DYN / "lung_imc_roi_counts.csv"
+SUMMARY_CSV = DYN / "lung_imc_group_summary.csv"
 LOG_OUT = DYN / "immune_response_build_log.json"
 SEED = 20261211
 PATH_CAP = 192
 MAGIC = b"MORPHIM1"
-VERSION = 1
+VERSION = 2
+ENDPOINT_H = 168.0
 
 
 def sha256(path):
@@ -42,6 +51,11 @@ def sha256(path):
 
 def anchors(pairs):
     return [{"hours": float(t), "display_index": float(v)} for t, v in pairs]
+
+
+def mean_sd(values):
+    a = np.asarray(values, dtype=float)
+    return [float(a.mean()), float(a.std(ddof=1))]
 
 
 demo = json.loads(SOURCE.read_text(encoding="utf-8"))
@@ -57,116 +71,143 @@ for p in diffusion_paths:
     if not np.allclose(p[0], demo["site"]):
         raise RuntimeError("A target-mask path does not start at the declared site")
 
+# Map numeric IDs in counts_table to the original specimen IDs in means_table.
+counts = pd.read_csv(COUNTS)
+meta = pd.read_csv(MEANS)[["ROI_name3", "MouseID", "treatment"]].drop_duplicates()
+if len(meta) != 12 or meta["ROI_name3"].nunique() != 12:
+    raise RuntimeError("Expected exactly 12 unique ROI/specimen mappings")
+counts = counts.merge(meta, left_on="ROI_name", right_on="ROI_name3", how="left", validate="many_to_one")
+if counts[["MouseID_meta", "treatment"]].isna().any().any() if "MouseID_meta" in counts else counts[["MouseID_y", "treatment"]].isna().any().any():
+    raise RuntimeError("Unmapped ROI")
+# Pandas names these columns MouseID_x/MouseID_y because both tables contain MouseID.
+counts = counts.rename(columns={"MouseID_x": "roi_numeric_id", "MouseID_y": "specimen_id"})
+if "specimen_id" not in counts:
+    counts = counts.rename(columns={"MouseID": "specimen_id"})
+expected_rois = {f"{i:02d}_{g}" for i, g in [(1, "Vehicle"), (2, "Vehicle"), (3, "Vehicle"), (4, "Vehicle"), (5, "Vehicle"), (6, "Vehicle"), (7, "MRTX"), (8, "MRTX"), (9, "MRTX"), (10, "MRTX"), (11, "MRTX"), (12, "MRTX")]}
+if set(counts["ROI_name"]) != expected_rois:
+    raise RuntimeError("ROI IDs or treatment labels differ from the declared cohort")
+roi_den = counts.groupby(["specimen_id", "treatment", "ROI_name", "domain2"], as_index=False)["count"].sum().rename(columns={"count": "domain_classified_cells"})
+counts = counts.merge(roi_den, on=["specimen_id", "treatment", "ROI_name", "domain2"], how="left", validate="many_to_one")
+counts["roi_proportion"] = counts["count"] / counts["domain_classified_cells"].replace(0, np.nan)
+roi_export = counts[["specimen_id", "treatment", "ROI_name", "domain2", "clustername2", "count", "domain_classified_cells", "roi_proportion"]].copy()
+roi_export.columns = ["specimen_id", "treatment", "roi_id", "domain", "cell_type", "count", "domain_classified_cells", "roi_proportion"]
+roi_export.to_csv(ROI_CSV, index=False)
+
+# First aggregate ROIs within each animal, then compute group statistics.
+mouse_counts = counts.groupby(["specimen_id", "treatment", "domain2", "clustername2"], as_index=False)["count"].sum()
+mouse_den = roi_den.groupby(["specimen_id", "treatment", "domain2"], as_index=False)["domain_classified_cells"].sum()
+mouse = mouse_counts.merge(mouse_den, on=["specimen_id", "treatment", "domain2"], how="left", validate="many_to_one")
+mouse["proportion"] = mouse["count"] / mouse["domain_classified_cells"].replace(0, np.nan)
+mouse["percent"] = mouse["proportion"] * 100
+mouse.to_csv(MOUSE_CSV, index=False)
+if mouse["specimen_id"].nunique() != 6:
+    raise RuntimeError("Mouse-level table must contain six animals")
+if int(counts["count"].sum()) != 266530:
+    raise RuntimeError("Classified-cell total changed unexpectedly")
+
+summary = mouse.groupby(["treatment", "domain2", "clustername2"])["proportion"].agg(["mean", "std", "count"]).reset_index()
+summary["n_mice"] = summary["count"]
+summary["mean_percent"] = summary["mean"] * 100
+summary["sd_percent"] = summary["std"] * 100
+summary = summary.drop(columns=["count"])
+summary.to_csv(SUMMARY_CSV, index=False)
+
 sources = {
-    "alizadeh2014": {
-        "citation": "Alizadeh et al., Cancer Research, 2014",
-        "doi": "10.1158/0008-5472.CAN-13-1545",
-        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3896092/",
-        "model": "Orthotopic 4T1 breast cancer in immunocompetent BALB/c mice",
-        "regimen": "DOX 2.5 or 5 mg/kg i.v. on tumour days 7 and 12; harvest days 14, 17 and 23",
-        "relative_to_last_dose_hours": [48, 120, 264],
-        "findings": [
-            "MDSC decreased in spleen, blood and tumour bed, with later recovery.",
-            "At 120 h after the last dose, CD4/CD8 frequency and activation/function markers increased; several T/NK readouts were spleen or blood rather than lung-lesion measurements.",
-            "No significant macrophage or dendritic-cell frequency change was reported in those experiments; no macrophage/DC increase is inferred from this paper."
-        ],
-        "evidence_level": "measured in a different breast-tumour model; direction/timing extrapolated"
+    "vanmaldegem2021": {
+        "citation": "van Maldegem, Valand, Cole et al., Nature Communications, 2021",
+        "doi": "10.1038/s41467-021-26214-x",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8501076/",
+        "license": "CC BY 4.0",
+        "model": "Orthotopic 3LL ΔNRAS Lewis lung carcinoma in immunocompetent mice; not human LUAD",
+        "regimen": "MRTX1257 KRAS-G12C inhibitor or vehicle for 7 days; independent animals at the endpoint",
+        "design": "8 mice in the experiment (MRTX n=3, vehicle n=5); lungs from 3 mice per group underwent IMC; 6 ROIs per group, 12 ROIs total",
+        "dataset": "Crick Figshare collection 5270621; Stats_input file 28827801; Figures_input file 28828065",
+        "dataset_url": "https://hdl.handle.net/10779/crick.c.5270621.v2",
+        "use": "Measured cell-type counts, tumour/interface/normal/structural domains and spatial neighbourhood evidence. The animation uses mouse-level tumour-domain proportions only."
     },
-    "zhao2024": {
-        "citation": "Zhao et al., Frontiers in Immunology, 2024",
-        "doi": "10.3389/fimmu.2024.1302751",
-        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10879401/",
-        "license": "CC BY",
-        "model": "B16F1 melanoma in C57BL/6 mice; cross-cancer mechanism extrapolation",
-        "regimen": "Treatment began on tumour day 9; DOX 5 mg/kg for 6 days; tumours harvested day 17",
-        "endpoint_hours_from_treatment_start": 192,
-        "measured_endpoints": {
-            "cd8_percent_of_cd3": {"control_mean_sd": [11.4, 2.85], "dox_mean_sd": [20.9, 7.77], "p": 0.0300, "fold_mean": 1.83},
-            "dc_percent_of_cd45": {"control_mean_sd": [15.7, 5.89], "dox_mean_sd": [31.9, 3.23], "p": 0.0001, "fold_mean": 2.03},
-            "cd86_positive_dc_percent": {"control_mean_sd": [15.1, 3.57], "dox_mean_sd": [20.8, 2.18], "p": 0.0350, "fold_mean": 1.38},
-            "cd8_ifng_percent": {"control_mean_sd": [74.4, 6.15], "dox_mean_sd": [87.5, 5.75], "p": 0.0141},
-            "cd8_gzmb_percent": {"control_mean_sd": [68.9, 13.3], "dox_mean_sd": [86.5, 1.30], "p": 0.0142},
-            "cd8_perforin_percent": {"control_mean_sd": [22.2, 8.09], "dox_mean_sd": [50.5, 10.4], "p": 0.0009},
-            "treg_percent": {"control_mean_sd": [40.2, 4.84], "dox_mean_sd": [13.6, 3.38], "p": 0.0001, "p_relation": "<"},
-            "hmgb1_score": {"control_mean_sd": [3.2, 0.45], "dox_mean_sd": [5.2, 0.45], "p": 0.0009}
-        },
-        "limitations": "One ICD drug and one melanoma model; percentages retain their original denominators and are not absolute cell counts."
-    },
-    "mattarollo2011": {
-        "citation": "Mattarollo et al., Cancer Research, 2011",
-        "doi": "10.1158/0008-5472.CAN-11-0753",
-        "url": "https://pubmed.ncbi.nlm.nih.gov/21646474/",
-        "model": "Breast-cancer mouse models",
-        "findings": ["DOX promoted antigen-specific CD8 proliferation in tumour-draining lymph nodes and activated IFNg+ CD8 infiltration; efficacy depended on CD8/IFNg."],
-        "use": "Qualitative breast-cancer mechanism support; no unread figure values are used as quantitative curve anchors."
-    },
-    "pfannenstiel2010": {
-        "citation": "Pfannenstiel et al., Cellular Immunology, 2010",
-        "doi": "10.1016/j.cellimm.2010.03.001",
-        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2862830/",
-        "regimen": "Paclitaxel 20 mg/kg one day before a GM-CSF tumour vaccine",
-        "use": "Excluded from PTX-monotherapy curve: this is a combination regimen."
-    },
-    "ruffell2014": {
-        "citation": "Ruffell et al., Cancer Cell, 2014",
-        "doi": "10.1016/j.ccr.2014.02.007",
-        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4254570/",
-        "model": "MMTV-PyMT breast cancer",
-        "regimen": "Paclitaxel 10 mg/kg every 5 days; macrophage IL-10 suppressed DC IL-12 and limited CD8 responses; anti-CSF1/anti-IL10R were separate combination interventions",
-        "use": "Mechanistic context only; combination-arm changes are not attributed to PTX monotherapy."
+    "cole2024": {
+        "citation": "Cole et al., Science Advances, 2024",
+        "doi": "10.1126/sciadv.adl6464",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11529713/",
+        "license": "CC BY 4.0",
+        "model": "Further spatial-community analysis of the same 3LL MRTX1257 IMC experiment",
+        "use": "Context for T-cell/APC communities and PD-1 as an activation/exhaustion-associated phenotype; no MRTX849 combination data are substituted for MRTX1257 monotherapy."
     }
 }
 
-cell_types = [
-    {
-        "type_id": 0, "key": "mdsc", "label": "MDSC", "label_zh": "髓源抑制细胞",
-        "color": "#c88b62", "count": 240, "size_px": 4.0,
-        "motion": "baseline_then_depletion_with_partial_recovery",
-        "display_anchors": anchors([(0, 1), (48, .42), (120, .50), (264, .82), (336, .82), (720, .82)]),
-        "activation_anchors": anchors([(0, 0), (720, 0)]),
-        "time_evidence": ["48 h and 120 h: decreased; 264 h: partial recovery (Alizadeh 2014, relative to last DOX dose)."],
-        "measured_quantitative_curve": False,
-        "display_note": "Indices after t=0 are artist-scaled to make the reported direction readable; they are not measured residual fractions or absolute cell counts.",
-        "source_ids": ["alizadeh2014"]
-    },
-    {
-        "type_id": 1, "key": "dc", "label": "DC", "label_zh": "树突状细胞",
-        "color": "#f2c14e", "count": 220, "size_px": 4.4,
-        "motion": "delayed_recruitment_then_cd86_activation",
-        "display_anchors": anchors([(0, 0), (72, 0), (96, .06), (144, .45), (192, 1), (264, 1), (336, 1), (720, 1)]),
-        "activation_anchors": anchors([(0, 0), (96, 0), (144, .35), (192, 1), (264, 1), (336, 1), (720, 1)]),
-        "time_evidence": ["192 h from treatment start: DC/CD45 31.9±3.23% vs 15.7±5.89%; CD86+ DC 20.8±2.18% vs 15.1±3.57% (Zhao 2024, melanoma)."],
-        "measured_quantitative_curve": False,
-        "display_note": "Recruitment/activation indices are monotonic display interpolation toward measured endpoints, not a measured time series.",
-        "source_ids": ["zhao2024"]
-    },
-    {
-        "type_id": 2, "key": "cd8", "label": "CD8 T", "label_zh": "CD8 T 细胞",
-        "color": "#52d6c5", "count": 260, "size_px": 4.2,
-        "motion": "latest_recruitment_then_cytotoxic_activation",
-        "display_anchors": anchors([(0, 0), (96, 0), (120, .18), (144, .55), (192, 1), (264, 1), (336, 1), (720, 1)]),
-        "activation_anchors": anchors([(0, 0), (96, 0), (120, .70), (192, 1), (264, 1), (336, 1), (720, 1)]),
-        "time_evidence": [
-            "120 h after last DOX: increased CD8 frequency/activation in the 4T1 study; compartment-specific readouts are retained (Alizadeh 2014).",
-            "192 h from treatment start: CD8/CD3 20.9±7.77% vs 11.4±2.85%; IFNg 87.5±5.75%, GZMB 86.5±1.30%, perforin 50.5±10.4% (Zhao 2024, melanoma)."
-        ],
-        "measured_quantitative_curve": False,
-        "display_note": "Timing and direction are evidence-informed; intermediate display indices and local migration are interpolated visual mappings.",
-        "source_ids": ["alizadeh2014", "zhao2024", "mattarollo2011"]
-    }
+spec = [
+    ("cd8", "CD8 T cells", "CD8 T", "CD8 T 细胞", "#52d6c5", 120, "PD1_qualitative"),
+    ("cd4", "CD4 T cells", "CD4 T", "CD4 T 细胞", "#ef8ea7", 110, "PD1_qualitative"),
+    ("treg", "Regulatory T cells", "Treg", "调节性 T 细胞", "#c77daa", 100, "PD1_qualitative"),
+    ("dc_cdc1", "Dendritic cells cDC1", "cDC1", "1 型常规树突状细胞", "#f2c14e", 90, None),
+    ("dc_other", "Dendritic cells other", "DC other", "其他树突状细胞", "#dba85e", 100, None),
+    ("macrophages", "Macrophages", "Macrophages", "巨噬细胞", "#75aadb", 180, "APC_maturation_qualitative"),
+    ("neutrophils", "Neutrophils", "Neutrophils", "中性粒细胞", "#a8b5c4", 120, None),
+    ("b_cells", "B cells", "B cells", "B 细胞", "#b08b62", 70, None),
 ]
+cell_types = []
+for type_id, (key, source_label, label, label_zh, color, count, activation_kind) in enumerate(spec):
+    rows = mouse[(mouse["domain2"] == "Tumour") & (mouse["clustername2"] == source_label)].copy()
+    vals = {g: rows.loc[rows["treatment"] == g].set_index("specimen_id")["proportion"] for g in ["Vehicle", "MRTX"]}
+    if any(len(v) != 3 for v in vals.values()):
+        raise RuntimeError(f"{source_label}: expected three mice per group")
+    means = {g: float(v.mean()) for g, v in vals.items()}
+    scale = max(means.values())
+    if scale <= 0:
+        raise RuntimeError(f"Unexpected all-zero display type: {source_label}")
+    v = means["Vehicle"] / scale
+    m = means["MRTX"] / scale
+    measurements = {
+        "domain": "Tumour",
+        "denominator": "All cells assigned to the 13 classes in counts_table within the tumour domain; unclassified cells are not present in this published table",
+        "aggregation": "ROIs summed within each mouse first; then mean and sample SD across three independent mice per condition",
+        "vehicle_percent_mean_sd": [x * 100 for x in mean_sd(vals["Vehicle"].values)],
+        "mrtx1257_day7_percent_mean_sd": [x * 100 for x in mean_sd(vals["MRTX"].values)],
+        "vehicle_mouse_percent": {k: float(x * 100) for k, x in vals["Vehicle"].items()},
+        "mrtx1257_mouse_percent": {k: float(x * 100) for k, x in vals["MRTX"].items()},
+        "vehicle_raw_counts": {k: int(rows[(rows["treatment"] == "Vehicle") & (rows["specimen_id"] == k)]["count"].iloc[0]) for k in vals["Vehicle"].index},
+        "mrtx1257_raw_counts": {k: int(rows[(rows["treatment"] == "MRTX") & (rows["specimen_id"] == k)]["count"].iloc[0]) for k in vals["MRTX"].index},
+        "significance": "No new significance test is claimed; descriptive mouse-level statistics only"
+    }
+    cell_types.append({
+        "type_id": type_id, "key": key, "source_label": source_label,
+        "label": label, "label_zh": label_zh, "color": color,
+        "count": count, "size_px": 4.2 if key != "macrophages" else 4.8,
+        "display_anchors": anchors([(0, v), (ENDPOINT_H, m)]),
+        "activation_anchors": anchors([(0, .15 if activation_kind else 0), (ENDPOINT_H, 1 if activation_kind else 0)]),
+        "activation_kind": activation_kind,
+        "activation_note": "Qualitative literature-informed halo only. PD-1 is activation/exhaustion-associated, not a cytotoxicity measurement. Macrophage maturation refers to reported CD86/MHC-II/F4/80/CD206 patterns; no numeric intensity curve is claimed." if activation_kind else "No activation interpolation is assigned.",
+        "measured": measurements,
+        "measured_quantitative_curve": False,
+        "display_note": "Each cell type is independently divided by its larger endpoint mean for symbol visibility. Counts cannot be compared across types; intermediate states are linear display interpolation between independent-animal endpoints, not measured time series.",
+        "source_ids": ["vanmaldegem2021", "cole2024"]
+    })
 
+no_matching = {
+    "status": "evidence_gap_no_matching_lung_imc",
+    "cell_types": [],
+    "message": "无匹配的肺癌免疫完整模型空间数据：不生成免疫信号，也不复用 MRTX1257、乳腺癌或黑色素瘤曲线。"
+}
 evidence = {
-    "schema": "morphgen-immune-response-evidence-1.0",
+    "schema": "morphgen-immune-response-evidence-2.0",
     "generated_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     "processing_host": "bzhang@10.13.8.200",
-    "specimen": demo["specimen"],
-    "specimen_kind": demo["specimen_kind"],
-    "target_id": demo["target"]["id"],
-    "path_id": demo["path_id"],
-    "host_boundary": "MDA_lung2 is an MDA-MB-231 human breast-cancer lung-metastasis model in an NSG mouse, which lacks functional T/B/NK cells. The immune layer is OFF by default and is not a measurement or prediction of this specimen.",
-    "spatial_boundary": "Only symbol positions use the same-specimen verified vessel route and target-mask paths. Cell-type proportions/functions come from other experiments; no local immune infiltration or perfusion is claimed.",
-    "interpolation_boundary": "display_anchors and activation_anchors are visualization-only piecewise-monotonic interpolation controls. They are not extra measurements. Measured endpoints remain in sources with their original denominators, dose, model and time.",
+    "specimen": demo["specimen"], "specimen_kind": demo["specimen_kind"],
+    "target_id": demo["target"]["id"], "path_id": demo["path_id"],
+    "evidence_cohort": {
+        "name": "3LL ΔNRAS orthotopic lung-cancer IMC / MRTX1257",
+        "animal_pairing": "Independent vehicle and treated animals, not longitudinal pre/post measurement of the same animal",
+        "measured_states": [{"condition": "Vehicle", "hours": 0, "note": "Comparator group, not a baseline measurement of the treated animals"}, {"condition": "MRTX1257", "hours": ENDPOINT_H}],
+        "imc_mice": 6, "roi_count": 12, "segmented_cells_reported": 282837,
+        "classified_cells_in_counts_table": int(counts["count"].sum()),
+        "mice": meta.to_dict(orient="records"),
+        "pixel_unit": "Coordinates in the source cell table are pixels. No px-to-µm conversion is asserted without a verified image resolution.",
+        "density_policy": "No absolute cell density is calculated because a verified effective tissue area is not present in Stats_input."
+    },
+    "host_boundary": "MDA_lung2 is an MDA-MB-231 human breast-cancer lung-metastasis model in an NSG mouse lacking functional T/B/NK. The 3LL measurements are from a different immunocompetent lung-cancer model and are not measurements of MDA_lung2.",
+    "spatial_boundary": "Measured 3LL tumour-domain proportions drive symbol states. Symbol positions are a cross-specimen display mapping onto the same-specimen verified MDA vessel/target-mask paths; they are not measured 3LL coordinates or local immune recruitment in MDA_lung2.",
+    "interpolation_boundary": "Only vehicle and day-7 MRTX1257 endpoints are measured. Intermediate display indices and qualitative halos are visualization interpolation, not extra measurements. No recovery phase or later time point is invented.",
+    "removed_cross_cancer_drivers": ["Alizadeh 2014 4T1 breast cancer", "Zhao 2024 B16F1 melanoma", "Mattarollo 2011 breast cancer", "legacy generic immune_spawn curve"],
     "geometry": {
         "file": BINARY_OUT.name, "magic": MAGIC.decode("ascii"), "version": VERSION,
         "seed": SEED, "path_cap": PATH_CAP, "coordinate_unit": "um",
@@ -175,27 +216,28 @@ evidence = {
         "allowed_geometry": "Vertices copied only from mda_demo.path and mda_demo.diffusion_paths; no free random positions or cross-specimen geometry."
     },
     "drugs": {
-        "doxorubicin": {
-            "status": "literature_extrapolation_available", "cell_types": cell_types,
-            "early_damage_display": {"hours": 8, "note": "Uses the existing exploratory apoptosis delay as a visual clock marker, not an immune measurement."}
+        "mrtx1257": {
+            "status": "measured_lung_imc_cross_specimen_display_available", "cell_types": cell_types,
+            "label": "MRTX1257 · KRAS G12C inhibitor", "endpoint_hours": ENDPOINT_H,
+            "pk_tissue_exposure_status": "no_matching_mda_exposure_or_mrtx_pkpd",
+            "efficacy_boundary": "The source study reports growth inhibition without significant tumour regression. This layer does not generate MRTX shrinkage, dose response, or clinical efficacy."
         },
-        "paclitaxel": {
-            "status": "evidence_gap_no_matching_monotherapy_time_series", "cell_types": [],
-            "message": "无匹配的单药同模型免疫时间序列：不生成送达后的免疫外推信号，也不复用阿霉素曲线。",
-            "excluded_combination_evidence": ["pfannenstiel2010", "ruffell2014"]
-        }
+        "doxorubicin": no_matching,
+        "paclitaxel": dict(no_matching)
     },
     "sources": sources,
+    "data_tables": {"mouse_proportions": MOUSE_CSV.name, "roi_counts": ROI_CSV.name, "group_summary": SUMMARY_CSV.name},
     "required_real_data": [
-        "This specimen or a declared immunocompetent counterpart: baseline and post-DOX 48/120/192/264 h local immune-cell counts with spatial coordinates.",
-        "MDSC, DC/CD86 and CD8/IFNg/GZMB/perforin measured in the same lung lesion with matching dose, route and sampling times.",
-        "PTX-monotherapy time series in the declared model before enabling any PTX immune animation.",
-        "Vascular perfusion and immune-cell intravital migration validation before calling the display route a real recruitment route."
+        "The same immunocompetent lung-cancer animal followed longitudinally, or explicitly independent baseline and treatment cohorts with matching preparation, at additional time points.",
+        "Same-specimen vascular perfusion, immune-cell migration and local tissue drug concentrations before claiming real delivery or recruitment routes.",
+        "MRTX1257 PK/tissue exposure and tumour-volume measurements in the display specimen before enabling shrinkage or dose response.",
+        "Verified image pixel size and effective tissue area before converting IMC pixel distances to micrometres or reporting absolute cell densities.",
+        "Matching DOX or PTX lung-cancer spatial immune datasets before enabling those drugs' immune layers."
     ]
 }
 EVIDENCE_OUT.write_text(json.dumps(evidence, ensure_ascii=False, indent=2), encoding="utf-8")
 
-# Build deterministic per-particle polylines entirely from existing verified paths.
+# Deterministic per-symbol polylines entirely from existing verified MDA paths.
 rng = np.random.default_rng(SEED)
 records = []
 route_vertices = {tuple(np.round(p, 4)) for p in main_path}
@@ -205,16 +247,13 @@ for cell in cell_types:
         start_min = max(0, len(main_path) - 22)
         start_idx = int(rng.integers(start_min, len(main_path) - 1))
         target_path = diffusion_paths[int(rng.integers(0, len(diffusion_paths)))]
-        vessel_part = main_path[start_idx:]
-        combined = np.concatenate([vessel_part, target_path[1:]], axis=0)
+        combined = np.concatenate([main_path[start_idx:], target_path[1:]], axis=0)
         if len(combined) > PATH_CAP:
             raise RuntimeError(f"PATH_CAP too small: {len(combined)}")
-        seg = np.linalg.norm(np.diff(combined, axis=0), axis=1)
-        arc = np.concatenate([[0.0], np.cumsum(seg)])
+        arc = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(combined, axis=0), axis=1))])
         if arc[-1] <= 0:
             raise RuntimeError("Degenerate immune path")
-        phase = float(rng.random())
-        records.append((cell["type_id"], phase, combined, arc))
+        records.append((cell["type_id"], float(rng.random()), combined, arc))
 
 count = len(records)
 record_floats = 4 + PATH_CAP * 4
@@ -235,50 +274,55 @@ with BINARY_OUT.open("wb") as f:
     f.write(np.asarray([VERSION, count, PATH_CAP, record_floats], dtype="<u4").tobytes())
     f.write(out.astype("<f4", copy=False).tobytes())
 
-# Figure deliberately labels animation indices separately from paper measurements.
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.titleweight": "bold"})
-fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.3), sharex=True)
-for ax, cell in zip(axes, cell_types):
-    a = cell["display_anchors"]
-    t = [x["hours"] / 24 for x in a]
-    v = [x["display_index"] for x in a]
-    ax.plot(t, v, "o-", color=cell["color"], lw=2.2, ms=4)
-    ax.fill_between(t, v, color=cell["color"], alpha=.12)
-    ax.set_title(f'{cell["label"]} · {cell["motion"].replace("_", " ")}')
-    ax.set_xlabel("Hours after local arrival / 24 (display days)")
-    ax.set_ylim(-.04, 1.08)
-    ax.set_xlim(0, 14)
-    ax.grid(alpha=.18)
+# Mouse-level dot plots: no ROI pseudoreplication and no invented significance.
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.titleweight": "bold"})
+fig, axes = plt.subplots(2, 4, figsize=(14.2, 6.8))
+for ax, cell in zip(axes.flat, cell_types):
+    label = cell["source_label"]
+    for x, group, color in [(0, "Vehicle", "#8796a5"), (1, "MRTX", "#148b91")]:
+        rows = mouse[(mouse["domain2"] == "Tumour") & (mouse["clustername2"] == label) & (mouse["treatment"] == group)]
+        values = rows["percent"].to_numpy()
+        jitter = np.linspace(-.07, .07, len(values))
+        ax.scatter(np.full(len(values), x) + jitter, values, s=30, color=color, edgecolor="white", linewidth=.5, zorder=3)
+        mean = values.mean(); sd = values.std(ddof=1)
+        ax.errorbar(x, mean, yerr=sd, fmt="_", ms=15, capsize=4, elinewidth=1.5, color="#24333b", zorder=4)
+        ax.text(x + .13, mean, f"{mean:.2f}%", va="center", fontsize=7.5, color="#24333b")
+    ax.set_title(cell["label"])
+    ax.set_xticks([0, 1], ["Vehicle", "MRTX1257\n day 7"])
+    ax.set_xlim(-.4, 1.55)
+    ax.set_ylim(bottom=0)
+    ax.grid(axis="y", alpha=.18)
     ax.spines[["top", "right"]].set_visible(False)
-axes[0].set_ylabel("Synthetic display index (not cell count)")
-axes[0].annotate("decrease", (2, .42), (2.6, .22), arrowprops={"arrowstyle": "->", "color": "#77573f"})
-axes[0].annotate("partial recovery", (11, .82), (6.4, .93), arrowprops={"arrowstyle": "->", "color": "#77573f"})
-axes[1].annotate("192 h endpoint:\nDC/CD45 31.9±3.23%\ncontrol 15.7±5.89%", (8, 1), (1.0, .48), arrowprops={"arrowstyle": "->", "color": "#8a671c"}, fontsize=8)
-axes[2].annotate("192 h endpoint:\nCD8/CD3 20.9±7.77%\ncontrol 11.4±2.85%", (8, 1), (1.0, .48), arrowprops={"arrowstyle": "->", "color": "#187c72"}, fontsize=8)
-fig.suptitle("DOX literature-informed immune display · MDA_lung2 ROI geometry + external experimental evidence", fontsize=13, fontweight="bold")
-fig.text(.5, -.035, "Curves are synthetic display interpolation, not measured time series. NSG host has no functional T/B/NK. Alizadeh 2014: 4T1 breast cancer; Zhao 2024: B16F1 melanoma. PTX: no matching monotherapy time series; no curve generated.", ha="center", fontsize=8.5)
-fig.tight_layout(rect=[0, .035, 1, .95])
+    if ax in axes[:, 0]: ax.set_ylabel("Classified cells in tumour domain (%)")
+fig.suptitle("3LL ΔNRAS orthotopic lung cancer IMC · mouse-level spatial evidence", fontsize=14, fontweight="bold")
+fig.text(.5, .015, "Dots are independent mice (n=3/group); ROIs were summed within each mouse. Mean ± sample SD. Vehicle is a separate comparator group, not a paired pre-treatment baseline. Symbol positions in MorphGen remain a cross-specimen display mapping.", ha="center", fontsize=8.5)
+fig.tight_layout(rect=[0, .055, 1, .94])
 fig.savefig(FIGURE_OUT, dpi=180, bbox_inches="tight", facecolor="white")
 plt.close(fig)
 
 log = {
-    "schema": "morphgen-immune-build-log-1.0",
-    "generated_utc": evidence["generated_utc"], "processing_host": evidence["processing_host"],
-    "script": str(ROOT / "scripts/build_immune_response.py"),
-    "input": {"path": str(SOURCE), "sha256": sha256(SOURCE)},
+    "schema": "morphgen-immune-build-log-2.0", "generated_utc": evidence["generated_utc"],
+    "processing_host": evidence["processing_host"], "script": str(ROOT / "scripts/viewer_pipeline/build_immune_response.py"),
+    "inputs": {p.name: {"path": str(p), "sha256": sha256(p)} for p in [SOURCE, COUNTS, MEANS]},
+    "source_archive": {"path": str(DATA / "stats_input.zip"), "md5_verified": "23077e63c8f0f5a4e62535bfb669a4ea", "sha256": sha256(DATA / "stats_input.zip")},
     "seed": SEED, "particle_count": count, "counts_by_type": {c["key"]: c["count"] for c in cell_types},
     "path_cap": PATH_CAP, "path_length_um": {"min": min(path_lengths), "median": float(np.median(path_lengths)), "max": max(path_lengths)},
     "verification": {
+        "six_mice_twelve_rois": mouse["specimen_id"].nunique() == 6 and counts["ROI_name"].nunique() == 12,
+        "three_mice_per_condition": all(len(v) == 3 for v in [mouse[mouse["treatment"] == g]["specimen_id"].unique() for g in ["Vehicle", "MRTX"]]),
+        "classified_cells_266530": int(counts["count"].sum()) == 266530,
+        "mouse_level_not_roi_pseudoreplication": True,
         "all_vertices_from_declared_vessel_or_target_paths": True,
         "route_all_voxels_inside_c3_mask": demo["verification"]["route_all_voxels_inside_c3_mask"],
         "diffusion_all_voxels_inside_target_mask": demo["verification"]["diffusion_all_voxels_inside_target_mask"],
         "no_cross_specimen_geometry": True,
-        "independent_immune_recruitment_validation": "unverified",
-        "perfusion_and_flow_direction": "unverified"
+        "imc_statistics_to_mda_positions": "cross-specimen display mapping, not measured coregistration",
+        "independent_immune_recruitment_validation": "unverified", "perfusion_and_flow_direction": "unverified",
+        "breast_and_melanoma_drivers_removed": True
     },
     "outputs": {}
 }
-for p in [EVIDENCE_OUT, BINARY_OUT, FIGURE_OUT]:
+for p in [EVIDENCE_OUT, BINARY_OUT, FIGURE_OUT, MOUSE_CSV, ROI_CSV, SUMMARY_CSV]:
     log["outputs"][p.name] = {"path": str(p), "bytes": p.stat().st_size, "sha256": sha256(p)}
 LOG_OUT.write_text(json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(log, ensure_ascii=False, indent=2), flush=True)

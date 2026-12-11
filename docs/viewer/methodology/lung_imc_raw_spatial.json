@@ -1,0 +1,82 @@
+{
+  "source_article": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11529713/",
+  "source_collection": "https://doi.org/10.25418/crick.5270621",
+  "source_file": "/mnt/storage/bzhang/morphgen/data/lung_imc_cole2024/raw/figures_input/Figures_input/input_celldata_complete.csv",
+  "source_archive": "/mnt/storage/bzhang/morphgen/data/lung_imc_cole2024/raw/figures_input.zip",
+  "source_archive_md5": "ab4e7de71590989ef8a370d3e649f1b5",
+  "source_archive_sha256": "097375347b4769ec392437343c3501e1fcab462dd423e8a3a596c4dedbb95952",
+  "segmented_cells_total": 282837,
+  "roi_total": 12,
+  "mouse_total": 6,
+  "coordinate_unit": "source CellProfiler pixels (Location_Center_X/Y); no micrometre conversion claimed",
+  "density_calculated": false,
+  "paired_longitudinal_animals": false,
+  "macrophage_display_rule": "Macrophages + Macrophages type 1 + Macrophages type 2",
+  "selected_rois": [
+    {
+      "treatment": "Vehicle",
+      "roi_id": "01_Vehicle",
+      "mouse_id": "BRAC3326.4e_Vehicle",
+      "segmented_cells": 28526,
+      "selection_rule": "lexicographically first ROI in treatment group",
+      "counts_by_original_class": {
+        "Tumour": 9599,
+        "Endothelium": 6133,
+        "Neutrophils": 3179,
+        "Macrophages type 2": 2335,
+        "Unclassified": 2157,
+        "Dendritic cells other": 1014,
+        "Macrophages type 1": 909,
+        "B cells": 799,
+        "Epithelium": 795,
+        "CD4 T cells": 607,
+        "Dendritic cells cDC1": 374,
+        "CD8 T cells": 289,
+        "Fibroblasts": 182,
+        "Regulatory T cells": 144,
+        "Macrophages": 10
+      },
+      "counts_by_domain": {
+        "Tumour": 14752,
+        "Normal": 6738,
+        "Interface": 4577,
+        "Structural": 1479,
+        "nan": 980
+      }
+    },
+    {
+      "treatment": "MRTX",
+      "roi_id": "07_MRTX",
+      "mouse_id": "BRAC3529.2b_MRTX",
+      "segmented_cells": 34722,
+      "selection_rule": "lexicographically first ROI in treatment group",
+      "counts_by_original_class": {
+        "Tumour": 14175,
+        "Macrophages type 2": 11876,
+        "Endothelium": 2911,
+        "Dendritic cells other": 1977,
+        "CD4 T cells": 957,
+        "Fibroblasts": 693,
+        "Regulatory T cells": 643,
+        "Dendritic cells cDC1": 525,
+        "CD8 T cells": 454,
+        "B cells": 141,
+        "Neutrophils": 139,
+        "Macrophages type 1": 111,
+        "Unclassified": 89,
+        "Epithelium": 27,
+        "NK cells": 3,
+        "Macrophages": 1
+      },
+      "counts_by_domain": {
+        "Tumour": 32480,
+        "Interface": 1614,
+        "Normal": 524,
+        "nan": 104
+      }
+    }
+  ],
+  "outputs": [
+    "lung_imc_raw_spatial.png"
+  ]
+}

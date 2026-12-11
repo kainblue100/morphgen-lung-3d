@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MorphGen 3D — 虚拟肺癌组织模块</title>
+<style>
+  body { margin: 0; background: #e8e6e3; color: #333; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; overflow: hidden; }
+  #ui { position: fixed; top: 12px; left: 12px; background: rgba(255,255,255,.88); padding: 12px 16px; border-radius: 10px; font-size: 13px; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,.15); max-width: 260px; }
+  #ui label { display: block; margin: 6px 0 2px; }
+  #ui input[type=range] { width: 200px; }
+  #ui a { color: #2563eb; text-decoration: none; }
+  #hdr { position: fixed; top: 12px; right: 12px; background: rgba(255,255,255,.88); padding: 10px 14px; border-radius: 10px; font-size: 12.5px; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,.15); text-align: right; line-height: 1.7; }
+  #info { position: fixed; bottom: 10px; left: 12px; font-size: 12px; color: #777; }
+  #loadvol { margin-top: 8px; padding: 6px 10px; border: 1px solid #2563eb; border-radius: 6px; background: #fff; color: #2563eb; cursor: pointer; font-size: 12.5px; width: 100%; }
+  #loadvol:disabled { border-color: #aaa; color: #aaa; cursor: default; }
+  #volprog { font-size: 11.5px; color: #666; margin-top: 4px; min-height: 14px; }
+  #volctl { display: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="ui">
+  <b>MorphGen 3D 组织模块</b><br>
+  <span style="font-size:11.5px;color:#666">学习模式种子 → 3D 扩散模型 → 细胞级重建</span>
+  <div id="prov" style="margin:8px 0 4px; padding:6px 8px; background:#fff3; border:1px solid #ddd; border-radius:6px; font-size:11px; line-height:1.6">
+    <b>数据分级</b>：<span style="background:#16a34a;color:#fff;padding:0 4px;border-radius:3px">实测</span>
+    <span style="background:#2563eb;color:#fff;padding:0 4px;border-radius:3px">分割</span>
+    <span style="background:#b45309;color:#fff;padding:0 4px;border-radius:3px">推断</span>
+    <span style="background:#dc2626;color:#fff;padding:0 4px;border-radius:3px">合成</span><br>
+    实测/分割层来自 <b>LeGO-3D MDA_lung2</b>（MDA-MB-231 乳腺癌<b>小鼠肺转移模型</b>，非人原发 LUAD）。
+    <b>合成层与实测层未做验证配准</b>，默认仅显示实测/分割层。
+  </div>
+  <div id="volctl">
+    <label>密度阈值 <span id="thv">0.30</span></label>
+    <input id="th" type="range" min="0.05" max="0.9" step="0.01" value="0.30">
+    <label>不透明度增益 <span id="opv">3.0</span></label>
+    <input id="op" type="range" min="0.2" max="6" step="0.1" value="3.0">
+    <label>光照强度 <span id="shv">0.8</span></label>
+    <input id="sh" type="range" min="0" max="1.5" step="0.05" value="0.8">
+  </div>
+  <button id="loadvol">加载 H&E 体渲染（合成 · 扩散模型 · 约 21 MB）</button>
+  <div id="volprog"></div>
+  <label>胞质不透明度 <span id="cyv">0.38</span></label>
+  <input id="cy" type="range" min="0" max="0.8" step="0.02" value="0.38">
+  <label>Z 剖切 <span id="cutv">关闭</span></label>
+  <input id="cut" type="range" min="0" max="1" step="0.01" value="1">
+  <label><input id="rot" type="checkbox" checked> 自动旋转</label>
+  <div id="cells-ui" style="margin-top:8px; border-top:1px solid #ddd; padding-top:6px"></div>
+</div>
+<div id="hdr">
+  <b>肺癌 3D 重建 · 实测 + 合成混合展示</b><br>
+  <span style="font-size:11px;color:#666">实测标本：LeGO-3D MDA_lung2（小鼠转移模型）· 合成层未验证配准</span><br>
+  <a href="tutorial.html">方法教程</a> · <a href="cleared.html" style="color:#c0392b">透明化真实肺叶 3D</a> ·
+  <a href="https://github.com/kainblue100/morphgen-lung-3d">GitHub 仓库</a>
+</div>
+<div id="info">拖动旋转 · 滚轮缩放 · 右键平移</div>
+<canvas id="c"></canvas>
+<script>
+  window.__errs = [];
+  addEventListener('error', e => __errs.push(String(e.message || e.error)));
+  addEventListener('unhandledrejection', e => __errs.push('rej: ' + String(e.reason)));
+</script>
+<script type="module">
+import * as THREE from 'three';
+const DV = '?v=5';   // 数据缓存版本号：数据更新后递增以绕过 CDN/浏览器缓存
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c') });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe8e6e3);
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.01, 10);
+camera.position.set(1.55, 1.15, 1.8);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+const dl = new THREE.DirectionalLight(0xffffff, 0.7);
+dl.position.set(2, 3, 4);
+scene.add(dl);
+
+// unit box frame (z stretched by aspect once volume meta known; cells use z=128)
+const aspect = (128 * 2) / 256;
+const root = new THREE.Group();
+root.scale.set(1, 1, aspect);
+scene.add(root);
+const edges = new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)),
+  new THREE.LineBasicMaterial({ color: 0x666666 }));
+root.add(edges);
+
+// ── H&E volume (lazy, gzip → DecompressionStream) ──
+let volUniforms = null, volMesh = null;
+async function loadVolume() {
+  const btn = document.getElementById('loadvol'), prog = document.getElementById('volprog');
+  btn.disabled = true; prog.textContent = '下载中…';
+  const meta = await (await fetch('./data/volume3d.json')).json();
+  const resp = await fetch('./data/volume3d_256.rgb.gz');
+  const total = +resp.headers.get('Content-Length') || 21281256;
+  const reader = resp.body.pipeThrough(new DecompressionStream('gzip')).getReader();
+  const chunks = []; let got = 0, raw = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); raw += value.length; got += value.length;
+    prog.textContent = `解压中… ${(raw / 1048576).toFixed(0)} MB`;
+  }
+  const rgb = new Uint8Array(raw);
+  let off = 0; for (const ch of chunks) { rgb.set(ch, off); off += ch.length; }
+  prog.textContent = '构建纹理…';
+  const nvox = rgb.length / 3;
+  const data = new Uint8Array(nvox * 4);
+  for (let i = 0; i < nvox; i++) {
+    data[i * 4] = rgb[i * 3]; data[i * 4 + 1] = rgb[i * 3 + 1];
+    data[i * 4 + 2] = rgb[i * 3 + 2]; data[i * 4 + 3] = 255;
+  }
+  const tex = new THREE.Data3DTexture(data, meta.w, meta.h, meta.z);
+  tex.format = THREE.RGBAFormat; tex.type = THREE.UnsignedByteType;
+  tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
+  volUniforms = {
+    uVol: { value: tex }, uThreshold: { value: 0.30 }, uOpacity: { value: 3.0 },
+    uShade: { value: 0.8 }, uTexel: { value: new THREE.Vector3(1 / meta.w, 1 / meta.h, 1 / meta.z) },
+    uInvModel: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Vector3() },
+    uCut: { value: 2.0 },
+  };
+  const material = new THREE.ShaderMaterial({
+    uniforms: volUniforms, glslVersion: THREE.GLSL3, side: THREE.BackSide, transparent: true,
+    vertexShader: `varying vec3 vLocal; void main(){ vLocal = position + 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `
+      precision highp float; precision highp sampler3D; out vec4 fragColor;
+      uniform sampler3D uVol; uniform float uThreshold,uOpacity,uShade,uCut;
+      uniform vec3 uTexel; uniform mat4 uInvModel; uniform vec3 uCamWorld; varying vec3 vLocal;
+      vec2 hitBox(vec3 ro, vec3 rd){ vec3 inv=1.0/rd; vec3 t1=-ro*inv, t2=(vec3(1.0)-ro)*inv;
+        vec3 tmin=min(t1,t2), tmax=max(t1,t2);
+        return vec2(max(max(tmin.x,tmin.y),tmin.z), min(min(tmax.x,tmax.y),tmax.z)); }
+      float dens(vec3 p){ vec3 c=texture(uVol,p).rgb; return 1.0-(c.r*0.45+c.g*0.45+c.b*0.1); }
+      void main(){
+        vec3 ro=(uInvModel*vec4(uCamWorld,1.0)).xyz+0.5; vec3 rd=normalize(vLocal-ro);
+        vec2 tt=hitBox(ro,rd); float t=max(tt.x,0.0); if(tt.y<=t) discard;
+        vec3 p=ro+t*rd; float stepLen=(tt.y-t)/320.0; vec3 lightDir=-rd;
+        vec3 eosin=vec3(0.94,0.66,0.76), hemat=vec3(0.28,0.10,0.40); vec4 acc=vec4(0.0);
+        for(int i=0;i<320;i++){
+          if(acc.a>0.985||t>tt.y) break;
+          float d=(p.z<=uCut)?dens(p):0.0;
+          float a=smoothstep(uThreshold,uThreshold+0.15,d)*uOpacity*stepLen*2.0;
+          if(a>0.0008){
+            vec3 c=texture(uVol,p).rgb; float tcol=smoothstep(0.30,0.72,d);
+            vec3 col=mix(eosin*(0.6+0.6*c.r),hemat,tcol);
+            vec3 grad=vec3(dens(p+vec3(uTexel.x,0.,0.))-dens(p-vec3(uTexel.x,0.,0.)),
+                           dens(p+vec3(0.,uTexel.y,0.))-dens(p-vec3(0.,uTexel.y,0.)),
+                           dens(p+vec3(0.,0.,uTexel.z))-dens(p-vec3(0.,0.,uTexel.z)));
+            float gl2=dot(grad,grad); float shade=1.0;
+            if(gl2>1e-6){ vec3 n=grad*inversesqrt(gl2); shade=1.0-uShade*0.5+uShade*0.5*abs(dot(n,lightDir)); }
+            col*=shade; acc.rgb+=(1.0-acc.a)*a*col; acc.a+=(1.0-acc.a)*a;
+          }
+          p+=rd*stepLen; t+=stepLen;
+        }
+        fragColor=vec4(mix(vec3(0.91,0.90,0.89),acc.rgb,acc.a),1.0);
+      }`,
+  });
+  volMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), material);
+  root.add(volMesh);
+  document.getElementById('volctl').style.display = 'block';
+  btn.style.display = 'none'; prog.textContent = '';
+  const cut = +document.getElementById('cut').value;
+  volUniforms.uCut.value = cut >= 1 ? 2.0 : cut;
+  ['th', 'op', 'sh'].forEach(id => {
+    const el = document.getElementById(id);
+    el.oninput = () => {
+      const map = { th: ['uThreshold', 'thv'], op: ['uOpacity', 'opv'], sh: ['uShade', 'shv'] };
+      volUniforms[map[id][0]].value = +el.value;
+      document.getElementById(map[id][1]).textContent = el.value;
+    };
+  });
+}
+document.getElementById('loadvol').onclick = () => loadVolume().catch(e => {
+  window.__errs.push('vol: ' + String(e));
+  document.getElementById('volprog').textContent = '加载失败: ' + e;
+});
+
+// ── 细胞实例层 ──
+const cellGroup = new THREE.Group();
+root.add(cellGroup);
+const CYT_OPACITY = [0.40, 0.38, 0.34, 0.30, 0.32];
+try {
+  const cellBase = new URLSearchParams(location.search).has('full') ? 'cells3d' : 'cells3d_lobe';
+  const cm = await (await fetch(`./data/${cellBase}.json${DV}`)).json();
+  // 参考肿瘤血管生成医学动画的配色：肿瘤紫、血管红、间质米色
+  cm.colors    = [[0.49, 0.13, 0.78], [0.15, 0.39, 0.92], [0.13, 0.64, 0.29], [0.78, 0.65, 0.47], [0.61, 0.61, 0.63]];
+  cm.colorsCss = ['#7e22ce', '#2563eb', '#16a34a', '#c7a678', '#9c9ca1'];
+  const cbuf = new Float32Array(await (await fetch(`./data/${cellBase}.bin${DV}`)).arrayBuffer());
+  const N = cm.n, ST = 6;
+  const byType = cm.types.map(() => []);
+  for (let i = 0; i < N; i++) {
+    const t = cbuf[i * ST + 5] | 0;
+    if (t >= 1 && t <= cm.types.length) byType[t - 1].push(i);
+  }
+  const cui = document.getElementById('cells-ui');
+  cui.innerHTML = `<b>细胞层</b>（<span>${N.toLocaleString()}</span> 个 · <span style="background:#dc2626;color:#fff;padding:0 4px;border-radius:3px">合成</span> PSO 立体化，经仿射裁入 LeGO 肺叶轮廓，<b>未验证配准</b> · 默认隐藏）`;
+  const nucGeo = new THREE.SphereGeometry(1, 9, 7);
+  const cytGeo = new THREE.SphereGeometry(1, 7, 5);
+  const dummy = new THREE.Object3D();
+  window.__cellData = [];
+  cm.types.forEach((name, ti) => {
+    const idx = byType[ti];
+    if (!idx.length) return;
+    const col = new THREE.Color(...cm.colors[ti]);
+    const nuc = new THREE.InstancedMesh(nucGeo, new THREE.MeshStandardMaterial({
+      color: col.clone().multiplyScalar(0.55), roughness: 0.35, metalness: 0.05 }), idx.length);
+    const cyt = new THREE.InstancedMesh(cytGeo, new THREE.MeshPhysicalMaterial({
+      color: col.clone().lerp(new THREE.Color(1, 1, 1), 0.25),
+      transparent: true, opacity: CYT_OPACITY[ti] ?? 0.38, roughness: 0.18,
+      clearcoat: 0.7, clearcoatRoughness: 0.35, depthWrite: false }), idx.length);
+    nuc.visible = cyt.visible = false;   // 合成层默认隐藏（P0 审查）
+    const rec = { nuc, cyt, pos: new Float32Array(idx.length * 3),
+                  r: new Float32Array(idx.length), R: new Float32Array(idx.length) };
+    idx.forEach((ci, k) => {
+      rec.pos[k * 3]     = cbuf[ci * ST]     / 512 - 0.5;
+      rec.pos[k * 3 + 1] = cbuf[ci * ST + 1] / 512 - 0.5;
+      rec.pos[k * 3 + 2] = cbuf[ci * ST + 2] / 128 - 0.5;
+      rec.r[k] = Math.max(0.004, cbuf[ci * ST + 3] / 512 * 0.9);
+      rec.R[k] = Math.max(0.006, cbuf[ci * ST + 4] / 512 * 0.9);
+      dummy.position.set(rec.pos[k * 3], rec.pos[k * 3 + 1], rec.pos[k * 3 + 2]);
+      dummy.scale.setScalar(rec.r[k]); dummy.updateMatrix();
+      nuc.setMatrixAt(k, dummy.matrix);
+      dummy.scale.setScalar(rec.R[k]); dummy.updateMatrix();
+      cyt.setMatrixAt(k, dummy.matrix);
+    });
+    nuc.instanceMatrix.needsUpdate = cyt.instanceMatrix.needsUpdate = true;
+    cellGroup.add(cyt); cellGroup.add(nuc);
+    window.__cellData.push(rec);
+    const lab = document.createElement('label');
+    lab.style.cssText = 'display:block; margin:3px 0 0; font-size:12px';
+    lab.innerHTML = `<input type="checkbox"> <span style="color:${cm.colorsCss[ti]}">■</span> ${cm.labels[ti]}（${idx.length.toLocaleString()}）`;
+    lab.querySelector('input').onchange = e => { nuc.visible = cyt.visible = e.target.checked; };
+    cui.appendChild(lab);
+  });
+  // PSO 未收敛警示（z_final_loss≈5.4e11）
+  const warn = document.createElement('div');
+  warn.style.cssText = 'font-size:10.5px;color:#b45309;margin-top:2px';
+  warn.textContent = '注：PSO z_final_loss≈5.4×10¹¹ 未收敛，细胞间距为非物理占位。';
+  cui.appendChild(warn);
+} catch (e) { window.__errs.push('cells: ' + String(e)); }
+
+// ── 管道结构层（血管 / 腺体·气道）──
+async function loadMeshLayer(name, labelText, opacity, defaultOn = true, badge = '') {
+  const r = await fetch(`./data/${name}3d.json${DV}`);
+  if (!r.ok) return;
+  const mj = await r.json();
+  if (!mj.n_faces) return;
+  const mbuf = await (await fetch(`./data/${name}3d.bin${DV}`)).arrayBuffer();
+  const nv = mj.n_verts, nf = mj.n_faces;
+  const verts = new Float32Array(mbuf, 0, nv * 3);
+  const norms = new Float32Array(mbuf, nv * 12, nv * 3);
+  const faces = new Uint32Array(mbuf, nv * 24, nf * 3);
+  const pos = new Float32Array(nv * 3);
+  for (let i = 0; i < nv; i++) {
+    pos[i * 3]     = verts[i * 3]     / 512 - 0.5;
+    pos[i * 3 + 1] = verts[i * 3 + 1] / 512 - 0.5;
+    pos[i * 3 + 2] = verts[i * 3 + 2] / 128 - 0.5;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(norms, 3));
+  geo.setIndex(new THREE.BufferAttribute(faces, 1));
+  const mesh = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(...mj.color), transparent: opacity < 1, opacity,
+    emissive: new THREE.Color(...mj.color).multiplyScalar(0.25),
+    roughness: 0.3, clearcoat: 0.6, side: THREE.DoubleSide,
+    depthWrite: opacity >= 0.5 }));
+  mesh.renderOrder = 1;
+  mesh.visible = defaultOn;
+  cellGroup.add(mesh);
+  const lab = document.createElement('label');
+  lab.style.cssText = 'display:block; margin:3px 0 0; font-size:12px';
+  const css = `rgb(${mj.color.map(c => Math.round(c * 255)).join(',')})`;
+  lab.innerHTML = `<input type="checkbox" ${defaultOn ? 'checked' : ''}> <span style="color:${css}">■</span> ${badge ? `<span style="background:${badge[1]};color:#fff;padding:0 4px;border-radius:3px">${badge[0]}</span> ` : ''}${labelText}（${mj.n_components} 段 · ${(nf / 1000).toFixed(0)}k 面）`;
+  lab.querySelector('input').onchange = e => { mesh.visible = e.target.checked; };
+  document.getElementById('cells-ui').appendChild(lab);
+}
+try {
+  await loadMeshLayer('mesh_lobes', '肺叶轮廓（LeGO-3D MDA_lung2 光片）', 0.10, true, ['分割', '#2563eb']);
+  await loadMeshLayer('mesh_vessels_real', '血管铸型树（LeGO-3D 638nm）', 1.0, true, ['分割', '#2563eb']);
+  await loadMeshLayer('mesh_capillaries', '毛细血管网（LeGO-3D L3）', 0.55, true, ['分割', '#2563eb']);
+  await loadMeshLayer('mesh_tumor488_', '转移灶结节·488 亚克隆', 0.95, true, ['分割', '#2563eb']);
+  await loadMeshLayer('mesh_tumor561_', '转移灶结节·561 亚克隆', 0.95, true, ['分割', '#2563eb']);
+  await loadMeshLayer('mesh_ducts', '腺体/气道（扩散体积分割，占位）', 0.60, false, ['合成', '#dc2626']);
+  await loadMeshLayer('mesh_vessels', '血管（程序化支架，占位）', 1.0, false, ['合成', '#dc2626']);
+} catch (e) { window.__errs.push('mesh: ' + String(e)); }
+
+document.getElementById('cy').oninput = e => {
+  const v = +e.target.value;
+  document.getElementById('cyv').textContent = e.target.value;
+  cellGroup.children.forEach(m => { if (m.material.transparent && m.isInstancedMesh) m.material.opacity = v; });
+};
+let __cutRaf = 0;
+document.getElementById('cut').oninput = e => {
+  const v = +e.target.value;
+  document.getElementById('cutv').textContent = v >= 1 ? '关闭' : Math.round(v * 100) + '%';
+  if (volUniforms) volUniforms.uCut.value = v >= 1 ? 2.0 : v;
+  if (__cutRaf) return;
+  __cutRaf = requestAnimationFrame(() => {
+    __cutRaf = 0;
+    const cutLocal = v - 0.5;
+    const d = new THREE.Object3D();
+    (window.__cellData || []).forEach(rec => {
+      for (let k = 0; k < rec.r.length; k++) {
+        const vis = rec.pos[k * 3 + 2] <= cutLocal;
+        d.position.set(rec.pos[k * 3], rec.pos[k * 3 + 1], rec.pos[k * 3 + 2]);
+        d.scale.setScalar(vis ? rec.r[k] : 1e-5); d.updateMatrix();
+        rec.nuc.setMatrixAt(k, d.matrix);
+        d.scale.setScalar(vis ? rec.R[k] : 1e-5); d.updateMatrix();
+        rec.cyt.setMatrixAt(k, d.matrix);
+      }
+      rec.nuc.instanceMatrix.needsUpdate = rec.cyt.instanceMatrix.needsUpdate = true;
+    });
+  });
+};
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (document.getElementById('rot').checked) root.rotation.y += 0.004;
+  controls.update();
+  root.updateMatrixWorld();
+  if (volUniforms) {
+    volUniforms.uInvModel.value.copy(root.matrixWorld).invert();
+    volUniforms.uCamWorld.value.copy(camera.position);
+  }
+  renderer.render(scene, camera);
+}
+animate();
+window.__app = { renderer, scene, camera, root, THREE };
+</script>
+</body>
+</html>
