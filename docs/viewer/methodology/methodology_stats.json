@@ -1,0 +1,1166 @@
+{
+  "schema": "morphgen-methodology-assets-1.0",
+  "generated_utc": "2026-12-11T01:30:45.098326+00:00",
+  "processing_host": "bzhang@10.13.8.200",
+  "assets": {
+    "lego_c0": {
+      "source_file": "/mnt/storage/bzhang/morphgen/data/lego/mda_lung2_L3_c0.npy",
+      "shape_zyx": [
+        439,
+        324,
+        262
+      ],
+      "dtype": "uint16",
+      "voxel_um_zyx": [
+        2.92,
+        32.93,
+        32.93
+      ],
+      "saturated_voxels_zeroed_for_display": 2204658,
+      "saturated_fraction": 0.05916030534351145,
+      "positive_percentiles": {
+        "50": 217.0,
+        "90": 323.0,
+        "99": 433.0,
+        "99.5": 869.0
+      }
+    },
+    "lego_c1": {
+      "source_file": "/mnt/storage/bzhang/morphgen/data/lego/mda_lung2_L3_c1.npy",
+      "shape_zyx": [
+        439,
+        324,
+        262
+      ],
+      "dtype": "uint16",
+      "voxel_um_zyx": [
+        2.92,
+        32.93,
+        32.93
+      ],
+      "saturated_voxels_zeroed_for_display": 2204658,
+      "saturated_fraction": 0.05916030534351145,
+      "positive_percentiles": {
+        "50": 222.0,
+        "90": 518.0,
+        "99": 1288.0,
+        "99.5": 4894.0
+      }
+    },
+    "lego_c2": {
+      "source_file": "/mnt/storage/bzhang/morphgen/data/lego/mda_lung2_L3_c2.npy",
+      "shape_zyx": [
+        439,
+        324,
+        262
+      ],
+      "dtype": "uint16",
+      "voxel_um_zyx": [
+        2.92,
+        32.93,
+        32.93
+      ],
+      "saturated_voxels_zeroed_for_display": 2204658,
+      "saturated_fraction": 0.05916030534351145,
+      "positive_percentiles": {
+        "50": 211.0,
+        "90": 376.0,
+        "99": 639.0,
+        "99.5": 4932.0
+      }
+    },
+    "lego_c3": {
+      "source_file": "/mnt/storage/bzhang/morphgen/data/lego/mda_lung2_L3_c3.npy",
+      "shape_zyx": [
+        439,
+        324,
+        262
+      ],
+      "dtype": "uint16",
+      "voxel_um_zyx": [
+        2.92,
+        32.93,
+        32.93
+      ],
+      "saturated_voxels_zeroed_for_display": 2204658,
+      "saturated_fraction": 0.05916030534351145,
+      "positive_percentiles": {
+        "50": 357.0,
+        "90": 5599.0,
+        "99": 13634.0,
+        "99.5": 17952.0
+      }
+    }
+  },
+  "lego_segmentation": {
+    "display_z_index": 219,
+    "c0_positive_percentile_threshold": 42,
+    "c0_threshold": 215.0,
+    "c3_threshold": 5970,
+    "note": "2D illustration only. Production lung mask uses 3D closing/filling/largest component; vessels use 3D marching cubes."
+  },
+  "coda": {
+    "source_directory": "/home/bzhang/Kludt/coda3d_run",
+    "n_sections": 150,
+    "registered_volume_shape_yxz": [
+      2983,
+      2497,
+      150
+    ],
+    "voxel_um_yxz": [
+      4,
+      4,
+      10
+    ],
+    "example_slice_zero_based": 74,
+    "class_statistics": [
+      {
+        "class": 1,
+        "name": "bronchioles",
+        "voxels": 2088352,
+        "volume_mm3": 0.1337
+      },
+      {
+        "class": 2,
+        "name": "alveoli",
+        "voxels": 115941596,
+        "volume_mm3": 7.4203
+      },
+      {
+        "class": 3,
+        "name": "vasculature",
+        "voxels": 1424078,
+        "volume_mm3": 0.0911
+      },
+      {
+        "class": 4,
+        "name": "cancer",
+        "voxels": 141801,
+        "volume_mm3": 0.0091
+      },
+      {
+        "class": 5,
+        "name": "nonexpanded",
+        "voxels": 8122270,
+        "volume_mm3": 0.5198
+      },
+      {
+        "class": 7,
+        "name": "stroma",
+        "voxels": 9317596,
+        "volume_mm3": 0.5963
+      }
+    ],
+    "interpolation_validation": {
+      "method": "signed-distance 标签插值 (邻层 SDF 均值 + argmin), 体数据为 CODA 已配准已分类体, 隐藏层完全不参与",
+      "voxel_um": [
+        4.0,
+        4.0,
+        10.0
+      ],
+      "heldout_slices": [
+        40,
+        80,
+        120
+      ],
+      "results": [
+        {
+          "z0": 40,
+          "spacing_um": 10.0,
+          "dice": {
+            "bronchioles": 0.3373,
+            "alveoli": 0.3915,
+            "vasculature": 0.4826,
+            "cancer": 0.264,
+            "nonexpanded": 0.7943,
+            "stroma": 0.5512
+          }
+        },
+        {
+          "z0": 40,
+          "spacing_um": 20.0,
+          "dice": {
+            "bronchioles": 0.1745,
+            "alveoli": 0.3142,
+            "vasculature": 0.3001,
+            "cancer": 0.0858,
+            "nonexpanded": 0.7374,
+            "stroma": 0.4258
+          }
+        },
+        {
+          "z0": 40,
+          "spacing_um": 30.0,
+          "dice": {
+            "bronchioles": 0.1136,
+            "alveoli": 0.2923,
+            "vasculature": 0.2056,
+            "cancer": 0.0368,
+            "nonexpanded": 0.7226,
+            "stroma": 0.3321
+          }
+        },
+        {
+          "z0": 80,
+          "spacing_um": 10.0,
+          "dice": {
+            "bronchioles": 0.3135,
+            "alveoli": 0.3534,
+            "vasculature": 0.1359,
+            "cancer": 0.0,
+            "nonexpanded": 0.737,
+            "stroma": 0.3474
+          }
+        },
+        {
+          "z0": 80,
+          "spacing_um": 20.0,
+          "dice": {
+            "bronchioles": 0.3137,
+            "alveoli": 0.3079,
+            "vasculature": 0.2074,
+            "cancer": 0.0059,
+            "nonexpanded": 0.7521,
+            "stroma": 0.2827
+          }
+        },
+        {
+          "z0": 80,
+          "spacing_um": 30.0,
+          "dice": {
+            "bronchioles": 0.095,
+            "alveoli": 0.306,
+            "vasculature": 0.1217,
+            "cancer": 0.0,
+            "nonexpanded": 0.6618,
+            "stroma": 0.2504
+          }
+        },
+        {
+          "z0": 120,
+          "spacing_um": 10.0,
+          "dice": {
+            "bronchioles": 0.2553,
+            "alveoli": 0.3601,
+            "vasculature": 0.2416,
+            "cancer": 0.0,
+            "nonexpanded": 0.0,
+            "stroma": 0.2226
+          }
+        },
+        {
+          "z0": 120,
+          "spacing_um": 20.0,
+          "dice": {
+            "bronchioles": 0.15,
+            "alveoli": 0.2842,
+            "vasculature": 0.1257,
+            "cancer": 0.0,
+            "nonexpanded": 0.0,
+            "stroma": 0.148
+          }
+        },
+        {
+          "z0": 120,
+          "spacing_um": 30.0,
+          "dice": {
+            "bronchioles": 0.1321,
+            "alveoli": 0.2804,
+            "vasculature": 0.1154,
+            "cancer": 0.0,
+            "nonexpanded": 0.0,
+            "stroma": 0.1482
+          }
+        }
+      ]
+    },
+    "architecture_stats": {
+      "voxel_um": [
+        4.0,
+        4.0,
+        10.0
+      ],
+      "n_sections": 150,
+      "note": "统计来自真实 150 层配准分类体 (非模拟)",
+      "vasculature_diameter": {
+        "n": 27525,
+        "median_um": 12.8,
+        "p10_um": 7.8,
+        "p90_um": 40.4,
+        "max_um": 350.3
+      },
+      "bronchioles_diameter": {
+        "n": 36702,
+        "median_um": 14.3,
+        "p10_um": 7.8,
+        "p90_um": 54.3,
+        "max_um": 265.1
+      },
+      "vasculature_skeleton_8um": {
+        "crop_um": [
+          5600,
+          4800,
+          1500
+        ],
+        "skeleton_vox": 86613,
+        "endpoints": 12299,
+        "branchpoints": 21287,
+        "n_segments": 32774,
+        "segment_length_um": {
+          "median": 16.0,
+          "p90": 32.0,
+          "max": 160.0
+        }
+      },
+      "cancer_foci": {
+        "n_total": 4325,
+        "n_ge_3x3x3_vox": 988,
+        "top": [
+          {
+            "voxels": 7418,
+            "equiv_diam_um": 131.4,
+            "centroid": [
+              1343,
+              15,
+              1818
+            ]
+          },
+          {
+            "voxels": 6282,
+            "equiv_diam_um": 124.3,
+            "centroid": [
+              1554,
+              94,
+              2387
+            ]
+          },
+          {
+            "voxels": 4429,
+            "equiv_diam_um": 110.6,
+            "centroid": [
+              1216,
+              40,
+              2453
+            ]
+          },
+          {
+            "voxels": 2875,
+            "equiv_diam_um": 95.8,
+            "centroid": [
+              1266,
+              28,
+              2163
+            ]
+          },
+          {
+            "voxels": 1916,
+            "equiv_diam_um": 83.7,
+            "centroid": [
+              717,
+              83,
+              2169
+            ]
+          },
+          {
+            "voxels": 1709,
+            "equiv_diam_um": 80.5,
+            "centroid": [
+              1033,
+              91,
+              2423
+            ]
+          },
+          {
+            "voxels": 1203,
+            "equiv_diam_um": 71.6,
+            "centroid": [
+              2023,
+              52,
+              1911
+            ]
+          },
+          {
+            "voxels": 1187,
+            "equiv_diam_um": 71.3,
+            "centroid": [
+              607,
+              51,
+              1992
+            ]
+          },
+          {
+            "voxels": 1142,
+            "equiv_diam_um": 70.4,
+            "centroid": [
+              923,
+              78,
+              2333
+            ]
+          },
+          {
+            "voxels": 1038,
+            "equiv_diam_um": 68.2,
+            "centroid": [
+              1070,
+              40,
+              1145
+            ]
+          },
+          {
+            "voxels": 1030,
+            "equiv_diam_um": 68.0,
+            "centroid": [
+              560,
+              61,
+              2175
+            ]
+          },
+          {
+            "voxels": 950,
+            "equiv_diam_um": 66.2,
+            "centroid": [
+              1099,
+              142,
+              2019
+            ]
+          },
+          {
+            "voxels": 846,
+            "equiv_diam_um": 63.7,
+            "centroid": [
+              1099,
+              18,
+              1276
+            ]
+          },
+          {
+            "voxels": 809,
+            "equiv_diam_um": 62.8,
+            "centroid": [
+              1793,
+              72,
+              2336
+            ]
+          },
+          {
+            "voxels": 796,
+            "equiv_diam_um": 62.4,
+            "centroid": [
+              1239,
+              76,
+              2482
+            ]
+          },
+          {
+            "voxels": 794,
+            "equiv_diam_um": 62.4,
+            "centroid": [
+              865,
+              72,
+              2286
+            ]
+          },
+          {
+            "voxels": 770,
+            "equiv_diam_um": 61.7,
+            "centroid": [
+              535,
+              7,
+              1955
+            ]
+          },
+          {
+            "voxels": 768,
+            "equiv_diam_um": 61.7,
+            "centroid": [
+              375,
+              50,
+              1807
+            ]
+          },
+          {
+            "voxels": 745,
+            "equiv_diam_um": 61.1,
+            "centroid": [
+              393,
+              62,
+              1800
+            ]
+          },
+          {
+            "voxels": 660,
+            "equiv_diam_um": 58.6,
+            "centroid": [
+              1069,
+              26,
+              1826
+            ]
+          }
+        ]
+      }
+    },
+    "alveoli_density": {
+      "mean": 0.8544,
+      "std": 0.0859
+    }
+  },
+  "routeA": {
+    "real_patch_source": "/mnt/storage/bzhang/morphgen/data/patches/TCGA-05-4244-01Z-00-DX1.d4ff32cd-38cf-40ea-8213-45c2b100ac01/10240_12800.jpg",
+    "condition_source": "/mnt/storage/bzhang/morphgen/data/conditions_hn/TCGA-05-4244-01Z-00-DX1.d4ff32cd-38cf-40ea-8213-45c2b100ac01__10240_12800.npz",
+    "n_condition_patches_from_training_log": 12808,
+    "generated_zstack": {
+      "n_slices": 128,
+      "xy_pixels": [
+        256,
+        256
+      ],
+      "nominal_xy_um_per_pixel": 1,
+      "nominal_z_um": 2,
+      "label": "synthetic"
+    },
+    "validation_report": {
+      "REAL": {
+        "mean": 0.9073396921157837,
+        "pass_rate": 1.0
+      },
+      "XY": {
+        "mean": 0.003344681579619646,
+        "pass_rate": 0.0
+      },
+      "XZ": {
+        "mean": 0.05984356254339218,
+        "pass_rate": 0.03125
+      },
+      "YZ": {
+        "mean": 0.05062256380915642,
+        "pass_rate": 0.0234375
+      },
+      "valid_3d_module": false
+    },
+    "synthetic_objects_before_clipping": {
+      "n": 27895,
+      "labels": [
+        "肿瘤细胞",
+        "上皮细胞",
+        "炎症细胞",
+        "结缔组织",
+        "坏死"
+      ],
+      "counts": [
+        17945,
+        2852,
+        3261,
+        2672,
+        1165
+      ]
+    },
+    "synthetic_objects_after_lobe_clipping": {
+      "n": 9124,
+      "labels": [
+        "肿瘤细胞",
+        "上皮细胞",
+        "炎症细胞",
+        "结缔组织",
+        "坏死"
+      ],
+      "counts": [
+        6305,
+        776,
+        939,
+        757,
+        347
+      ],
+      "z_final_loss": 543827689472.0,
+      "registration_validated": false
+    },
+    "honesty": "The 128-section H&E, cells, ducts and procedural vessel tree are synthetic. The real TCGA patch supplies 2D conditions; PanNuke supplies HoverNet training, not a real 3D seed."
+  },
+  "visium": {
+    "S5": {
+      "source_h5ad": "/home/bzhang/Kludt/spatial_dyn/GSM9065344_processed_spatial_1_GEO.h5ad",
+      "source_raw_10x_h5": "/home/bzhang/Kludt/spatial_dyn/GSM9065344_S5_filtered_feature_bc_matrix_S5.h5",
+      "n_spots": 1170,
+      "n_genes": 20092,
+      "MKI67_raw_UMI_sum": 1425.0,
+      "hires_scale_factor": 0.03792476,
+      "MKI67_log1p_CPM10k": {
+        "min": 0.0,
+        "median": 0.24928659200668335,
+        "p90": 0.5738027691841125,
+        "max": 1.1937663555145264
+      },
+      "coordinate_note": "Raw Visium section coordinates only. It is not registered to MDA_lung2."
+    },
+    "S7": {
+      "source_h5ad": "/home/bzhang/Kludt/spatial_dyn/GSM9065345_processed_spatial_2_GEO.h5ad",
+      "source_raw_10x_h5": "/home/bzhang/Kludt/spatial_dyn/GSM9065345_S7_filtered_feature_bc_matrix_S7.h5",
+      "n_spots": 1105,
+      "n_genes": 20092,
+      "MKI67_raw_UMI_sum": 792.0,
+      "hires_scale_factor": 0.03792476,
+      "MKI67_log1p_CPM10k": {
+        "min": 0.0,
+        "median": 0.0,
+        "p90": 0.5875168442726135,
+        "max": 1.2929185628890991
+      },
+      "coordinate_note": "Raw Visium section coordinates only. It is not registered to MDA_lung2."
+    }
+  },
+  "visium_module_summary": {
+    "dataset": "GSE300613 MDA-MB-231 xenograft Visium (10x, 公开)",
+    "slices": [
+      {
+        "n_spots": 1170,
+        "n_genes": 20092,
+        "modules_present": {
+          "hypoxia": [
+            "HIF1A",
+            "VEGFA",
+            "CA9",
+            "LDHA",
+            "SLC2A1",
+            "BNIP3"
+          ],
+          "proliferation": [
+            "MKI67",
+            "TOP2A",
+            "PCNA",
+            "MCM2"
+          ],
+          "emt": [
+            "VIM",
+            "FN1",
+            "SNAI2",
+            "ZEB1"
+          ],
+          "angiogenesis": [
+            "VEGFA",
+            "KDR",
+            "PECAM1",
+            "VWF",
+            "ENG"
+          ],
+          "immune_myeloid": [
+            "PTPRC",
+            "CD68",
+            "CD14",
+            "CSF1R"
+          ]
+        },
+        "hypoxia": {
+          "median": 2.117,
+          "p90": 3.408,
+          "frac_spots_gt_p90": 0.1
+        },
+        "proliferation": {
+          "median": 1.516,
+          "p90": 1.997,
+          "frac_spots_gt_p90": 0.1
+        },
+        "emt": {
+          "median": 4.764,
+          "p90": 5.889,
+          "frac_spots_gt_p90": 0.1
+        },
+        "angiogenesis": {
+          "median": 0.428,
+          "p90": 0.666,
+          "frac_spots_gt_p90": 0.1
+        },
+        "immune_myeloid": {
+          "median": 0.327,
+          "p90": 0.557,
+          "frac_spots_gt_p90": 0.1
+        },
+        "corr_hypoxia_angiogenesis": -0.038
+      },
+      {
+        "n_spots": 1105,
+        "n_genes": 20092,
+        "modules_present": {
+          "hypoxia": [
+            "HIF1A",
+            "VEGFA",
+            "CA9",
+            "LDHA",
+            "SLC2A1",
+            "BNIP3"
+          ],
+          "proliferation": [
+            "MKI67",
+            "TOP2A",
+            "PCNA",
+            "MCM2"
+          ],
+          "emt": [
+            "VIM",
+            "FN1",
+            "SNAI2",
+            "ZEB1"
+          ],
+          "angiogenesis": [
+            "VEGFA",
+            "KDR",
+            "PECAM1",
+            "VWF",
+            "ENG"
+          ],
+          "immune_myeloid": [
+            "PTPRC",
+            "CD68",
+            "CD14",
+            "CSF1R"
+          ]
+        },
+        "hypoxia": {
+          "median": 2.661,
+          "p90": 4.118,
+          "frac_spots_gt_p90": 0.1
+        },
+        "proliferation": {
+          "median": 1.425,
+          "p90": 2.105,
+          "frac_spots_gt_p90": 0.1
+        },
+        "emt": {
+          "median": 7.349,
+          "p90": 8.918,
+          "frac_spots_gt_p90": 0.1
+        },
+        "angiogenesis": {
+          "median": 0.456,
+          "p90": 0.771,
+          "frac_spots_gt_p90": 0.1
+        },
+        "immune_myeloid": {
+          "median": 0.364,
+          "p90": 0.674,
+          "frac_spots_gt_p90": 0.1
+        },
+        "corr_hypoxia_angiogenesis": 0.122
+      }
+    ],
+    "module_summary": {},
+    "honest_notes": [
+      "宿主为 NSG 重度免疫缺陷小鼠: 无功能性 T/B/NK 细胞, 免疫模块仅反映髓系(单核/巨噬), 不代表完整免疫动态",
+      "Visium 为原发移植瘤切片(S5/S7), 非肺转移灶切片; 用于分子参数标定, 不声称空间位置对应",
+      "模块分数为 CPM10k 归一化的标记基因均值, 是相对指标"
+    ]
+  },
+  "scrna": {
+    "source_h5ad": "/home/bzhang/Kludt/spatial_dyn/GSE299393_processed_scRNA_GEO.h5ad",
+    "n_cells": 131062,
+    "n_genes": 20092,
+    "tissue_counts": {
+      "Liver": 42647,
+      "LN": 42250,
+      "Primary": 28478,
+      "Lung": 17687
+    },
+    "n_leiden_clusters": 13,
+    "n_viewer_cells": 59998,
+    "n_gene_panel": 49,
+    "raw_sparse_excerpt": {
+      "columns": [
+        "AL627309.1",
+        "AL669831.5",
+        "FAM87B",
+        "LINC00115",
+        "FAM41C",
+        "AL645608.3",
+        "AL645608.5",
+        "SAMD11",
+        "NOC2L",
+        "KLHL17",
+        "PLEKHN1",
+        "PERM1"
+      ],
+      "rows": [
+        "cell_0",
+        "cell_1",
+        "cell_2",
+        "cell_3",
+        "cell_4",
+        "cell_5"
+      ],
+      "values": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.8163469433784485,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.9238688349723816,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.9238688349723816,
+          0.9238688349723816,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.8459703922271729,
+          1.1963828802108765,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.81863272190094,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "unit": "source matrix stored values"
+    },
+    "alignment_note": "reference organisms in matrix: {'grch38': 20092} -> all captured cells are human MDA-MB-231; mouse host cells not identifiable (raw FASTQ realignment to mixed reference needed)",
+    "data_gaps": [
+      "mouse host stromal/immune cells absent (human-only GRCh38 alignment; NSG host has only myeloid anyway)",
+      "no treatment arms in this dataset (drug response must use literature PK/PD parameters)"
+    ]
+  },
+  "drug_model": {
+    "source": "runs/hybrid_web/dynamics/drug_model2.json",
+    "honesty": "PK params are literature-typical for mouse doxorubicin/paclitaxel, NOT measured in this specific model. State-sensitivity multipliers are qualitative assumptions consistent with hypoxia/EMT chemoresistance literature.",
+    "data_gaps_for_real_calibration": [
+      "measured plasma & tumor doxorubicin concentration time series in THIS model (LC-MS at 0.5/2/6/24/48h post dose)",
+      "treated-arm tumor growth curves for this xenograft line (caliper or IVIS, 3x/week, >= 3 weeks)",
+      "spatial drug distribution (MALDI imaging or fluorescence microscopy of DOX autofluorescence on sections)",
+      "post-treatment scRNA/Visium time series (e.g. 24h/72h/7d) to calibrate state-shift dynamics",
+      "mouse host cell census: re-align GSE299393 FASTQ to GRCh38+mm10 mixed reference to recover myeloid compartment",
+      "microvascular flow/pressure measurements in the tumor region (intravital microscopy or Doppler)"
+    ],
+    "reference_doses": {
+      "doxorubicin": 2.5,
+      "paclitaxel": 15.0
+    }
+  },
+  "virtual_cell": {
+    "meta": {
+      "title": "真实 LINCS 扰动签名驱动的虚拟细胞响应",
+      "method": "signature-driven heuristic; NOT STATE or Illumina CellularAI inference",
+      "model_reference": "扰动→表达状态→表型响应的思想参考 STATE；未下载、训练或运行 STATE/CellularAI 权重",
+      "normalization": "每个系数除以三种完整签名 95% 绝对系数的中位数 0.018223669，截断至 [-1,1]",
+      "response_formula": "增殖下降=mean(max(0,−clip(CD/scale)))；凋亡/应激=mean(max(0,clip(CD/scale)))；response=0.5×增殖下降+0.25×凋亡+0.25×应激；Emax 系数=clip(0.75+0.5×response,0.75,1.25)。",
+      "display_effect_limit": 0.018223668999999998,
+      "caution": "体外细胞系差异签名到小鼠肺转移组织及患者的迁移未验证；分数只调节探索性 Emax，不是训练出的疗效预测。缺少 PK/PD 的药物禁止联动体积。",
+      "host_note": "MDA_lung2 为 NSG 小鼠内的人源 MDA-MB-231 乳腺癌肺转移模型，不是人原发 LUAD。NSG 免疫外推默认关闭。"
+    },
+    "signatures": [
+      {
+        "id": "cce5472b-8de5-5653-ac04-ae6e41808b46",
+        "drug_key": "doxorubicin",
+        "drug_name": "阿霉素 Doxorubicin",
+        "cell_line": "MDA-MB-231",
+        "treatment_hours": 24.0,
+        "concentration": 0.74,
+        "concentration_unit": "uM",
+        "plate": "REP.B026_MDAMB231_24H",
+        "pkpd_linked": true,
+        "response": {
+          "proliferation_score": 0.30506015406267933,
+          "apoptosis_score": 0.301692919246942,
+          "stress_score": 0.33117332647631675,
+          "response_score": 0.3107466384621544,
+          "emax_multiplier": 0.9053733192310772,
+          "normalization_effect": 0.018223668999999998,
+          "n_module_genes": {
+            "proliferation": 11,
+            "apoptosis": 10,
+            "stress": 12
+          }
+        },
+        "source": {
+          "dataset": "SigCom LINCS · L1000 Level 5 chemical perturbation signature",
+          "license": "LINCS Data Release Policy（不是 CC0 声明）",
+          "record_url": "https://lincs-dcic.s3.amazonaws.com/LINCS-sigs-2021/cd/cp/L1000_LINCS_DCIC_REP.B026_MDAMB231_24H_L20_doxorubicin_0.74uM.tsv",
+          "dataset_url": "https://maayanlab.cloud/sigcom-lincs/",
+          "release_policy_url": "https://lincsproject.org/LINCS/data/release-policy",
+          "n_source_rows": 12327,
+          "signature_id": "cce5472b-8de5-5653-ac04-ae6e41808b46",
+          "cmap_id": "REP.B026_MDAMB231_24H:L20",
+          "data_level": 5,
+          "reported_sha256": "cab6998957511e0ecf929ecc0af0af099c0d1031c064f3c3c6035f6e23b4abb3",
+          "downloaded_sha256": "05c255ae7443c5fce7f4cccc5c038766554b4378062a1d224dcb928e58df526b",
+          "reported_sha256_matches_download": false,
+          "integrity_note": "保留源记录与实下载两种 SHA-256；当前文件大小与记录一致但摘要不一致，未宣称哈希验证通过。"
+        }
+      },
+      {
+        "id": "e5ef4b5d-4f63-55a0-ba20-a43d6e93652c",
+        "drug_key": "paclitaxel",
+        "drug_name": "紫杉醇 Paclitaxel",
+        "cell_line": "MDA-MB-231",
+        "treatment_hours": 24.0,
+        "concentration": 0.74,
+        "concentration_unit": "uM",
+        "plate": "REP.B009_MDAMB231_24H",
+        "pkpd_linked": true,
+        "response": {
+          "proliferation_score": 0.6363636363636364,
+          "apoptosis_score": 0.12320202918523157,
+          "stress_score": 0.0646119432188253,
+          "response_score": 0.3651353112828324,
+          "emax_multiplier": 0.9325676556414162,
+          "normalization_effect": 0.018223668999999998,
+          "n_module_genes": {
+            "proliferation": 11,
+            "apoptosis": 10,
+            "stress": 12
+          }
+        },
+        "source": {
+          "dataset": "SigCom LINCS · L1000 Level 5 chemical perturbation signature",
+          "license": "LINCS Data Release Policy（不是 CC0 声明）",
+          "record_url": "https://lincs-dcic.s3.amazonaws.com/LINCS-sigs-2021/cd/cp/L1000_LINCS_DCIC_REP.B009_MDAMB231_24H_H20_paclitaxel_0.74uM.tsv",
+          "dataset_url": "https://maayanlab.cloud/sigcom-lincs/",
+          "release_policy_url": "https://lincsproject.org/LINCS/data/release-policy",
+          "n_source_rows": 12327,
+          "signature_id": "e5ef4b5d-4f63-55a0-ba20-a43d6e93652c",
+          "cmap_id": "REP.B009_MDAMB231_24H:H20",
+          "data_level": 5,
+          "reported_sha256": "509dc1a2fce35f74b9e9c10bb732f1d704201f02363172d6af71f01c0eb9951f",
+          "downloaded_sha256": "151982327de75fa6dbcc9f80ef8e7305821b1a6868a1ca31a58596e08a4e067a",
+          "reported_sha256_matches_download": false,
+          "integrity_note": "保留源记录与实下载两种 SHA-256；当前文件大小与记录一致但摘要不一致，未宣称哈希验证通过。"
+        }
+      },
+      {
+        "id": "7fed96fb-6d0e-550c-997c-7abc14e720a4",
+        "drug_key": "gemcitabine",
+        "drug_name": "吉西他滨 Gemcitabine",
+        "cell_line": "MDA-MB-231",
+        "treatment_hours": 24.0,
+        "concentration": 0.74,
+        "concentration_unit": "uM",
+        "plate": "REP.B010_MDAMB231_24H",
+        "pkpd_linked": false,
+        "response": {
+          "proliferation_score": 0.2677897478972389,
+          "apoptosis_score": 0.3788043944389025,
+          "stress_score": 0.2765161614820814,
+          "response_score": 0.29772501292886544,
+          "emax_multiplier": 0.8988625064644327,
+          "normalization_effect": 0.018223668999999998,
+          "n_module_genes": {
+            "proliferation": 11,
+            "apoptosis": 10,
+            "stress": 12
+          }
+        },
+        "source": {
+          "dataset": "SigCom LINCS · L1000 Level 5 chemical perturbation signature",
+          "license": "LINCS Data Release Policy（不是 CC0 声明）",
+          "record_url": "https://lincs-dcic.s3.amazonaws.com/LINCS-sigs-2021/cd/cp/L1000_LINCS_DCIC_REP.B010_MDAMB231_24H_N14_gemcitabine_0.74uM.tsv",
+          "dataset_url": "https://maayanlab.cloud/sigcom-lincs/",
+          "release_policy_url": "https://lincsproject.org/LINCS/data/release-policy",
+          "n_source_rows": 12327,
+          "signature_id": "7fed96fb-6d0e-550c-997c-7abc14e720a4",
+          "cmap_id": "REP.B010_MDAMB231_24H:N14",
+          "data_level": 5,
+          "reported_sha256": "66cfddeb7ce3f337d9b412729466529c129241ad627ba4e06fc02845a4d9048e",
+          "downloaded_sha256": "02041fa3a46794cc39514699b21faa8a7597bfe05b722a46627f7b43f7c11747",
+          "reported_sha256_matches_download": false,
+          "integrity_note": "保留源记录与实下载两种 SHA-256；当前文件大小与记录一致但摘要不一致，未宣称哈希验证通过。"
+        }
+      }
+    ],
+    "raw_excerpt_doxorubicin": [
+      {
+        "symbol": "A1CF",
+        "CD-coefficient": 0.00442324
+      },
+      {
+        "symbol": "A2M",
+        "CD-coefficient": 0.00811646
+      },
+      {
+        "symbol": "A4GALT",
+        "CD-coefficient": 0.00425678
+      },
+      {
+        "symbol": "A4GNT",
+        "CD-coefficient": 0.00114736
+      },
+      {
+        "symbol": "AAAS",
+        "CD-coefficient": 0.00088712
+      },
+      {
+        "symbol": "AACS",
+        "CD-coefficient": 0.00556147
+      },
+      {
+        "symbol": "AADAC",
+        "CD-coefficient": 0.02073671
+      },
+      {
+        "symbol": "AAGAB",
+        "CD-coefficient": 0.0007464
+      }
+    ]
+  },
+  "hybrid_manifest": {
+    "title": "合成混合器官: MDA_lung2 (实测) + CODA 架构 (实测, 变形嵌入)",
+    "warning": "混合器官: CODA 血管/细支气管/癌灶架构经发明的仿射变形嵌入 MDA_lung2 肺叶轮廓。不代表任何真实动物。变形诚实度见 warp_honesty。",
+    "units": "um (x,y,z)",
+    "generated": "2026-12-09",
+    "elements": {
+      "mda_lobe_silhouette": {
+        "src": "MDA_lung2 c0 自发荧光 (实测)",
+        "label": "measured",
+        "file": "mda_lobe_silhouette.bin.gz",
+        "nv": 29992,
+        "nf": 60000
+      },
+      "mda_mets488": {
+        "src": "MDA_lung2 488nm Venus/tSapphire 转移灶 (实测)",
+        "label": "measured",
+        "file": "mda_mets488.bin.gz",
+        "nv": 17968,
+        "nf": 30000,
+        "n_nodules": 1097
+      },
+      "mda_mets561": {
+        "src": "MDA_lung2 561nm tdTomato 转移灶 (实测)",
+        "label": "measured",
+        "file": "mda_mets561.bin.gz",
+        "nv": 17178,
+        "nf": 29999,
+        "n_nodules": 400
+      },
+      "mda_vessel_cast": {
+        "src": "MDA_lung2 638nm 血管铸型 (实测)",
+        "label": "measured",
+        "file": "mda_vessel_cast.bin.gz",
+        "nv": 76380,
+        "nf": 149999
+      },
+      "coda_bronchioles_warped": {
+        "src": "CODA 小鼠肺细支气管 (实测架构, 发明的变形)",
+        "label": "measured-warped-synthetic",
+        "file": "coda_bronchioles_warped.bin.gz",
+        "nv": 58283,
+        "nf": 119998
+      },
+      "coda_vasculature_warped": {
+        "src": "CODA 小鼠肺血管 (实测架构, 发明的变形)",
+        "label": "measured-warped-synthetic",
+        "file": "coda_vasculature_warped.bin.gz",
+        "nv": 81118,
+        "nf": 150000
+      },
+      "coda_cancer_warped": {
+        "src": "CODA 小鼠肺癌灶 (实测架构, 发明的变形)",
+        "label": "measured-warped-synthetic",
+        "file": "coda_cancer_warped.bin.gz",
+        "nv": 14824,
+        "nf": 19999
+      }
+    },
+    "warp_honesty": {
+      "warp_type": "矩匹配仿射 (质心+主轴+各向异性缩放; 符号由轮廓中位距离最优选定)",
+      "note": "该变形是发明的: 把一个真实 CODA 组织块嵌入 MDA_lung2 肺叶轮廓, 产物不属于任何真实动物",
+      "coda_surface_to_mda_um": {
+        "median": 225.5,
+        "p90": 679.4
+      },
+      "mda_surface_to_coda_um": {
+        "median": 70.3,
+        "p90": 439.3
+      },
+      "approx_hausdorff_um": 1343.0
+    },
+    "coda_stats_prior": "结构统计见 coda_stats.json (血管直径 median 12.8µm, 细支气管 14.3µm, 分支点 21287, 肺泡密度 85.4%)"
+  },
+  "warp_affine": {
+    "order": "(z,y,x) um",
+    "A": [
+      [
+        -0.83590497,
+        -0.0038801,
+        0.00832065
+      ],
+      [
+        -0.00642537,
+        0.3788213,
+        -1.33129691
+      ],
+      [
+        -0.00346457,
+        1.17402674,
+        0.35721977
+      ]
+    ],
+    "c_mu_zyx": [
+      714.017,
+      5933.827,
+      4891.703
+    ],
+    "m_mu_zyx": [
+      583.316,
+      4631.195,
+      4320.718
+    ],
+    "apply": "p_zyx' = (p_zyx - c_mu) @ A.T + m_mu"
+  }
+}

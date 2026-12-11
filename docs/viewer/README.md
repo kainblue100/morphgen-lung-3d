@@ -6,6 +6,8 @@
 
 **在线打开**（GitHub Pages）：<https://kainblue100.github.io/morphgen-lung-3d/viewer/hybrid.html>
 
+**方法说明、原始数据示例、统计表与论文原图**：<https://kainblue100.github.io/morphgen-lung-3d/viewer/methodology.html>
+
 或本地：任意静态服务器指向本目录后打开 `hybrid.html`，例如：
 
 ```bash

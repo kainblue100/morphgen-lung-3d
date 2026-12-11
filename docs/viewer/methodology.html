@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MorphGen 三维肺肿瘤模型的逐步方法、原始数据、统计图、论文原图、质控与数据缺口。">
+<link rel="icon" href="data:,">
+<title>MorphGen 方法说明 · 数据、图表与论文溯源</title>
+<link rel="stylesheet" href="./methodology.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="./methodology.html" aria-label="MorphGen 方法说明首页">
+    <span class="brand-mark">MG</span>
+    <span>MorphGen<small>METHODS &amp; PROVENANCE</small></span>
+  </a>
+  <div class="top-actions">
+    <a class="button github-link" href="https://github.com/kainblue100/morphgen-lung-3d" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+    <a class="button primary" href="./drug_demo_preview.html">← 返回 3D 模型</a>
+  </div>
+</header>
+
+<section class="hero" aria-labelledby="page-title">
+  <div class="hero-inner">
+    <div>
+      <p class="eyebrow">Research archive · build 2026-12-11</p>
+      <h1 id="page-title">从原始信号到<br>可交互三维模型</h1>
+      <p class="hero-lead">逐步说明每一步使用了什么数据、怎样处理、得到什么结果。论文原图、原始数据示例、本项目处理图和合成资产分开展示；所有统计由服务器上的真实文件或已有质控报告生成。</p>
+      <div class="badges" aria-label="数据分级">
+        <span class="badge measured">实测 measured</span>
+        <span class="badge segmented">分割 segmented</span>
+        <span class="badge inferred">推断 inferred</span>
+        <span class="badge synthetic">合成 synthetic</span>
+        <span class="badge literature">文献参数 literature</span>
+      </div>
+      <div class="hero-actions">
+        <a class="button primary" href="#sources">从数据总表开始 ↓</a>
+        <a class="button" href="./drug_demo_preview.html">打开交互模型</a>
+      </div>
+    </div>
+    <aside class="hero-note">
+      <h2>先读结论</h2>
+      <ul>
+        <li>当前模型不是人原发肺腺癌数字孪生。形态底座是 NSG 小鼠内的人源 MDA‑MB‑231 乳腺癌肺转移模型。</li>
+        <li>CODA、Visium、scRNA 与光片不是同一供体；空间叠加强制映射只用于显示。</li>
+        <li>路线 A 的 H&amp;E、细胞和程序血管是合成资产；药物与虚拟细胞结果是探索性模拟，不是疗效或剂量建议。</li>
+      </ul>
+    </aside>
+  </div>
+  <div class="flow-wrap">
+    <p class="flow-title">完整流程 · 点击步骤跳转</p>
+    <ol class="flow">
+      <li><a href="#sources"><b>01</b>数据来源与标本关系</a></li>
+      <li><a href="#lego"><b>02</b>光片体数据与三维分割</a></li>
+      <li><a href="#coda"><b>03</b>连续切片与混合器官</a></li>
+      <li><a href="#route-a"><b>04</b>学习模式与合成细胞</a></li>
+      <li><a href="#visium"><b>05</b>空间转录组叠加</a></li>
+      <li><a href="#scrna"><b>06</b>单细胞状态与基因面板</a></li>
+      <li><a href="#dynamics"><b>07</b>血流、呼吸与送药</a></li>
+      <li><a href="#virtual-cell"><b>08</b>虚拟细胞药效探索</a></li>
+      <li><a href="#qc"><b>09</b>质控、缺口与复现</a></li>
+    </ol>
+  </div>
+</section>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="步骤导航">
+    <p class="sidebar-title">METHOD INDEX</p>
+    <nav id="stepNav">
+      <a href="#sources"><span>01</span><span>数据来源</span></a>
+      <a href="#lego"><span>02</span><span>光片与分割</span></a>
+      <a href="#coda"><span>03</span><span>连续切片</span></a>
+      <a href="#route-a"><span>04</span><span>生成路线</span></a>
+      <a href="#visium"><span>05</span><span>空间转录组</span></a>
+      <a href="#scrna"><span>06</span><span>单细胞</span></a>
+      <a href="#dynamics"><span>07</span><span>动态与送药</span></a>
+      <a href="#virtual-cell"><span>08</span><span>虚拟细胞</span></a>
+      <a href="#qc"><span>09</span><span>质控与缺口</span></a>
+      <a href="#references"><span>10</span><span>论文与图片版权</span></a>
+    </nav>
+    <div class="sidebar-meta">
+      <p><strong>计算位置</strong><br><span class="mono">bzhang@10.13.8.200</span></p>
+      <p><strong>构建产物</strong><br><span class="mono">runs/drug_demo_preview/methodology/</span></p>
+    </div>
+  </aside>
+
+  <main class="content" id="main">
+    <section class="step" id="sources" data-step>
+      <div class="step-heading"><span class="step-no">01</span><div><p class="step-kicker">DATA INVENTORY</p><h2>数据来源与标本关系</h2></div></div>
+      <p>项目有两条互补路线。<strong>路线 A</strong> 从真实二维切片提取条件，再生成合成三维组织；<strong>路线 B</strong> 将真实光片、连续切片、空间与单细胞组学分层整合，并叠加文献参数驱动的动态探索。两者不能互相替代实测验证。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>数据集</th><th>原始内容</th><th>在项目中的处理</th><th>标本身份与边界</th></tr></thead>
+          <tbody>
+            <tr><td>TCGA‑LUAD patches<br>PanNuke / HoverNet</td><td>人肺腺癌二维 H&amp;E；HoverNet 的泛癌核分型先验</td><td>12,808 个 patch 条件；128 层扩散体；PSO 合成对象</td><td><span class="badge synthetic">合成</span> 真实二维条件不等于真实三维种子</td></tr>
+            <tr><td>LeGO‑3D<br><span class="mono">S-BIAD2145 / MDA_lung2</span></td><td>4 通道透明化光片体数据；L3 为 439×324×262</td><td>肺叶、488／561 nm 转移灶、638 nm 血管铸型分割与网格化</td><td><span class="badge measured">实测</span> NSG 小鼠＋人乳腺癌细胞肺转移，非人原发 LUAD</td></tr>
+            <tr><td>CODA 教程小鼠肺</td><td>150 层连续 H&amp;E 与分类体；4×4×10 µm</td><td>血管、细支气管、癌灶骨架和网格；仿射嵌入 MDA 轮廓</td><td><span class="badge inferred">跨标本变形</span> 另一个体，变形是发明</td></tr>
+            <tr><td>Visium<br><span class="mono">GSE300613</span></td><td>S5／S7 原发移植瘤切片、H&amp;E、10x H5 与空间坐标</td><td>1,170／1,105 spots、20,092 基因；模块评分与单平面显示映射</td><td><span class="badge measured">实测</span> 不是 MDA_lung2 肺切片，不做 Z 复制</td></tr>
+            <tr><td>scRNA‑seq<br><span class="mono">GSE299393</span></td><td>131,062 细胞、20,092 基因；原发瘤和肺／肝／淋巴结转移</td><td>60,000 细胞分层导出；13 个 Leiden 簇；49 基因面板</td><td><span class="badge measured">实测</span> GRCh38 比对，人源肿瘤细胞；宿主细胞不可识别</td></tr>
+            <tr><td>SigCom LINCS L1000</td><td>MDA‑MB‑231、24 h、0.74 µM 的 Level 5 CD 签名</td><td>三种药物、每种 12,327 基因；33 个功能基因展示；启发式 Emax 调节</td><td><span class="badge inferred">体外扰动</span> 不是本小鼠标本给药实验，未通过哈希核验</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warning"><strong>“整合”不等于“配准”。</strong>本页面保留每个数据源自己的坐标系。跨标本叠加、强制显示映射、文献常数和合成补全都单独标记；缺什么就列什么，不用插值冒充实测。</div>
+      <h3>阅读图例</h3>
+      <p><span class="figure-tag raw">原始数据</span> 仅做显示所需拉伸或坐标缩放；<span class="figure-tag">本项目处理图</span> 来自服务器构建产物；<span class="figure-tag paper">论文原图</span> 为未裁切的原文图，仅浏览器缩放；<span class="figure-tag synthetic">合成资产</span> 不是实测生物结构。</p>
+    </section>
+
+    <section class="step" id="lego" data-step>
+      <div class="step-heading"><span class="step-no">02</span><div><p class="step-kicker">LIGHT-SHEET → SEGMENTATION → MESH</p><h2>LeGO 光片体数据与三维分割</h2></div></div>
+      <h3>2.1 原始数据长什么样</h3>
+      <p>输入是四个 <span class="mono">uint16</span> NPY 体数据，每个 L3 体积为 <strong>439×324×262（z,y,x）</strong>。项目使用降采样 L3：z=2.92 µm，xy=32.93 µm；原文显微镜采样约 xy=1.22 µm、z=2.88–2.92 µm，二者不可混写。</p>
+      <div class="figure-grid">
+        <figure class="figure-card"><a href="./methodology/lego_raw_channels_mip.png" target="_blank"><img src="./methodology/lego_raw_channels_mip.png" alt="MDA_lung2 四个原始光片通道的最大强度投影" loading="lazy"></a><figcaption><span class="figure-tag raw">原始数据 · 本项目显示</span><strong>四通道最大强度投影</strong>c0 组织／自发荧光，c1 488 nm 转移灶，c2 561 nm 转移灶，c3 638 nm 血管铸型。仅将 65535 饱和体素置零并做 99.5 百分位显示拉伸。<a class="figure-link" href="./methodology/lego_raw_channels_mip.png" target="_blank">查看原图 ↗</a></figcaption></figure>
+        <figure class="figure-card"><a href="./methodology/lego_paper_fig1.jpg" target="_blank"><img src="./methodology/lego_paper_fig1.jpg" alt="LeGO-3D 论文图1，透明化、血管铸型与肺转移光片图" loading="lazy"></a><figcaption><span class="figure-tag paper">论文原图</span><strong>Lewis et al. Fig. 1</strong>原文展示组织透明化、血管铸型和肺转移成像。它提供实验与成像对照，不是本项目重新生成的图。<a class="figure-link" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12595114/" target="_blank" rel="noopener">原文与完整图注 ↗</a></figcaption></figure>
+      </div>
+      <h3>2.2 从荧光信号到结构</h3>
+      <ol>
+        <li><strong>饱和伪影处理：</strong>将 uint16=65535 的体素置零，避免饱和板条主导阈值。</li>
+        <li><strong>肺叶：</strong>c0 正值第 42 百分位作为初始阈值，再做三维闭运算、孔洞填充和最大连通体提取。</li>
+        <li><strong>转移灶：</strong>c1／c2 分别取正值 99.3 百分位，保留至少 6 个体素的连通域。</li>
+        <li><strong>血管铸型：</strong>c3 以 5970 为阈值分割，再用 marching cubes 生成表面；平滑版本只改变显示网格，不增加生物测量。</li>
+      </ol>
+      <div class="figure-grid">
+        <figure class="figure-card"><a href="./methodology/lego_slice_segmentation.png" target="_blank"><img src="./methodology/lego_slice_segmentation.png" alt="光片原始光学断面与分割阈值轮廓" loading="lazy"></a><figcaption><span class="figure-tag">本项目处理图</span><strong>原始断面 → 阈值轮廓</strong>橙色轮廓用于展示分割逻辑；生产流程使用三维连通域，而不是只处理这一层。</figcaption></figure>
+        <figure class="figure-card"><a href="./methodology/lego_paper_fig2.jpg" target="_blank"><img src="./methodology/lego_paper_fig2.jpg" alt="LeGO-3D 论文图2，Ilastik 分割和血管距离分析流程" loading="lazy"></a><figcaption><span class="figure-tag paper">论文原图</span><strong>Lewis et al. Fig. 2</strong>原文的 Ilastik／Fiji／Python 分割、血管直径与距离分析流程。当前项目阈值网格管线与原文方法并不完全相同。</figcaption></figure>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>输出元素</th><th>来源</th><th>顶点 / 面</th><th>附加统计</th></tr></thead>
+        <tbody>
+          <tr><td>肺叶轮廓</td><td>c0 实测分割</td><td class="num">29,992 / 60,000</td><td>显示用平滑网格另有版本</td></tr>
+          <tr><td>488 nm 转移灶</td><td>c1 实测分割</td><td class="num">17,968 / 30,000</td><td class="num">1,097 个连通结节</td></tr>
+          <tr><td>561 nm 转移灶</td><td>c2 实测分割</td><td class="num">17,178 / 29,999</td><td class="num">400 个连通结节</td></tr>
+          <tr><td>血管铸型</td><td>c3 实测分割</td><td class="num">76,380 / 149,999</td><td>不将 CD31 近邻线当实测管腔</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warning"><strong>分辨率边界：</strong>L3 的 32.93 µm 横向采样不能支撑单细胞或完整毛细血管重建。肺叶间桥接、细小管腔和结节边界都可能受阈值及固定伪影影响。</div>
+    </section>
+
+    <section class="step" id="coda" data-step>
+      <div class="step-heading"><span class="step-no">03</span><div><p class="step-kicker">SERIAL H&E → CODA → HYBRID ORGAN</p><h2>连续切片、管道骨架与混合器官</h2></div></div>
+      <h3>3.1 CODA 原论文做什么</h3>
+      <p>CODA 将连续切片 H&amp;E 做非线性配准、细胞检测和语义分割，再重建三维组织。原文总体流程使用约 0.5 µm/pixel 扫描、2 µm 分割及 12 µm 轴向采样；<strong>本项目教程复现体是 4×4×10 µm</strong>，两套尺度分开记录。</p>
+      <div class="figure-grid">
+        <figure class="figure-card"><a href="./methodology/coda_paper_fig1.jpg" target="_blank"><img src="./methodology/coda_paper_fig1.jpg" alt="CODA 论文图1，连续切片、配准、细胞检测和三维重建" loading="lazy"></a><figcaption><span class="figure-tag paper">论文原图</span><strong>Kiemen et al. Fig. 1</strong>连续 H&amp;E → 非线性配准 → 细胞检测 → 语义分割 → 三维重建。</figcaption></figure>
+        <figure class="figure-card"><a href="./methodology/coda_raw_he_and_registered_labels.png" target="_blank"><img src="./methodology/coda_raw_he_and_registered_labels.png" alt="CODA 原始H&E与配准后的语义分类体" loading="lazy"></a><figcaption><span class="figure-tag raw">原始切片 + 本项目分类体</span><strong>第 75 层对照</strong>左侧是 lungs_075.tif；右侧是 150 层配准分类体的 z=74。不同导出网格并排展示，不宣称逐像素叠加。</figcaption></figure>
+      </div>
+      <h3>3.2 结构统计与三维表面</h3>
+      <p>分类编码：1 细支气管、2 肺泡、3 血管、4 癌灶、5 非扩张区、6 背景、7 间质。血管和细支气管从分类体提取，骨架化后追踪连续路径；marching cubes 生成管道表面。</p>
+      <div class="figure-grid">
+        <figure class="figure-card"><a href="./methodology/coda_class_volume_stats.png" target="_blank"><img src="./methodology/coda_class_volume_stats.png" alt="CODA 150层分类体各组织类别体积统计" loading="lazy"></a><figcaption><span class="figure-tag">本项目统计图</span><strong>150 层分类体体积</strong>体积直接由体素数与 4×4×10 µm 体素尺寸计算；背景单独排除。</figcaption></figure>
+        <figure class="figure-card"><a href="./methodology/coda_paper_fig3.jpg" target="_blank"><img src="./methodology/coda_paper_fig3.jpg" alt="CODA 论文图3，包含小鼠肺细支气管、血管与转移灶三维重建" loading="lazy"></a><figcaption><span class="figure-tag paper">论文原图</span><strong>Kiemen et al. Fig. 3</strong>图 3b 是本项目管道和气道显示方式的主要参照；当前结果不是原图复刻，也不共享同一坐标系。</figcaption></figure>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>指标</th><th>结果</th><th>解释</th></tr></thead>
+        <tbody>
+          <tr><td>血管直径中位数</td><td class="num">12.8 µm（P10 7.8；P90 40.4）</td><td>来自已配准分类体，不是血流测量</td></tr>
+          <tr><td>细支气管直径中位数</td><td class="num">14.3 µm（P10 7.8；P90 54.3）</td><td>分类与体素分辨率会影响细支管</td></tr>
+          <tr><td>血管骨架</td><td class="num">12,299 端点；21,287 分支点</td><td>骨架端点可能包含切片边界断裂</td></tr>
+          <tr><td>肺泡体积密度</td><td class="num">85.44% ± 8.59%</td><td>150 层分类体的 z 向统计</td></tr>
+        </tbody>
+      </table></div>
+      <h3>3.3 跨标本仿射：混合器官如何形成</h3>
+      <div class="formula">p′ = (p − c<sub>mu</sub>) · A<sup>T</sup> + m<sub>mu</sub><br>A = 主轴旋转 × 各向异性尺度比；8 种符号组合以轮廓中位距离择优</div>
+      <p>CODA 坐标先换算为 (z,y,x) µm，再施加与网格相同的仿射。这个操作是用户要求的“混合器官”探索，<strong>不是图像配准发现的生物对应关系</strong>。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>表面误差</th><th>中位数</th><th>P90 / 近似 Hausdorff</th></tr></thead>
+        <tbody><tr><td>CODA → MDA 表面</td><td class="num">225.5 µm</td><td class="num">P90 679.4 µm</td></tr><tr><td>MDA → CODA 表面</td><td class="num">70.3 µm</td><td class="num">P90 439.3 µm</td></tr><tr><td>整体边界</td><td>—</td><td class="num">近似 Hausdorff 1343.0 µm</td></tr></tbody>
+      </table></div>
+      <div class="figure-grid two">
+        <figure class="figure-card"><a href="./methodology/viewer_lung_overview.png" target="_blank"><img src="./methodology/viewer_lung_overview.png" alt="混合器官三维总览界面" loading="lazy"></a><figcaption><span class="figure-tag synthetic">合成混合器官</span><strong>当前三维总览</strong>实测 MDA 形态与变形 CODA 架构共同显示，不代表任何真实动物。</figcaption></figure>
+        <figure class="figure-card"><a href="./methodology/viewer_airway.png" target="_blank"><img src="./methodology/viewer_airway.png" alt="模型中的气道结构显示" loading="lazy"></a><figcaption><span class="figure-tag">本项目显示结果</span><strong>气道／细支气管</strong>结构来自 CODA 分类架构，嵌入 MDA 后只保留显示层级，不声称真实供血或通气关系。</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="step" id="route-a" data-step>
+      <div class="step-heading"><span class="step-no">04</span><div><p class="step-kicker">LEARNED PATTERN → SYNTHETIC TISSUE</p><h2>路线 A：学习模式、扩散 H&amp;E 与合成细胞</h2></div></div>
+      <div class="callout danger"><strong>这一节全部是生成路线。</strong>真实 TCGA patch 只提供二维条件；PanNuke 提供 HoverNet 训练先验。128 层 H&amp;E、27,895 个裁剪前对象、9,124 个裁入肺轮廓对象、53 个腺腔和程序血管树均不是实测细胞或管道。</div>
+      <h3>4.1 条件提取</h3>
+      <p>每个 512 px、0.5 µm/px 的 TCGA patch 放大至 1024 px，TorchScript PanNuke HoverNet 以 36 个交叠 tile 推理，输出核概率与六类概率。服务器汇总为 64×64 密度图和五类比例向量；训练日志记录 12,808 个 patch。</p>
+      <figure class="figure-card"><a href="./methodology/routeA_real_patch_and_conditions.png" target="_blank"><img src="./methodology/routeA_real_patch_and_conditions.png" alt="真实TCGA二维切片、HoverNet密度和五类比例条件" loading="lazy"></a><figcaption><span class="figure-tag raw">真实 2D 输入 + 推断条件</span><strong>真实 patch 不等于三维种子</strong>示例来自 TCGA‑05‑4244；条件文件包含 density、types 和空 centroids 占位数组。</figcaption></figure>
+      <h3>4.2 条件扩散生成</h3>
+      <p>模型以学习到的组织模式生成 128×256×256 H&amp;E 体，记录的名义采样为 xy≈1 µm/px、z≈2 µm；80,000 步条件微调日志为 <span class="mono">results/train_hn2.log</span>。这些“切片”是生成体平面，不是组织学切片。</p>
+      <div class="figure-grid">
+        <figure class="figure-card"><a href="./methodology/routeA_generated_he.png" target="_blank"><img src="./methodology/routeA_generated_he.png" alt="扩散模型生成的H&E体平面" loading="lazy"></a><figcaption><span class="figure-tag synthetic">合成资产</span><strong>生成 H&amp;E 的 XY 平面</strong>纹理与颜色由模型生成，不能回溯到某个病人的原片。</figcaption></figure>
+        <figure class="figure-card"><a href="./methodology/routeA_synthetic_cells.png" target="_blank"><img src="./methodology/routeA_synthetic_cells.png" alt="生成体上通过光密度撒点和PSO形成的合成细胞" loading="lazy"></a><figcaption><span class="figure-tag synthetic">合成资产</span><strong>从纹理到合成对象</strong>光密度驱动飞镖投掷，再以 CellSqueeze3D 式 PSO 调整 z 偏移与胞体半径。</figcaption></figure>
+      </div>
+      <h3>4.3 细胞化与管道</h3>
+      <ol>
+        <li>对生成体逐层运行 HoverNet，取核概率和类型图。</li>
+        <li>以苏木精光密度控制撒点，拒绝中心距小于 <span class="mono">(rᵢ+rⱼ)×0.92</span> 的对象。</li>
+        <li>PSO 采用 28 粒子×80 迭代，调整 z 偏移与胞体半径；裁入肺轮廓版本的最终损失仍约 <strong>5.44×10¹¹</strong>，标记为未收敛。</li>
+        <li>腺腔从合成 H&amp;E 的亮低饱和内腔分割；血管则由空间殖民与 Murray 定律生成，属于占位支架。</li>
+      </ol>
+      <div class="table-wrap"><table>
+        <thead><tr><th>对象</th><th>肿瘤</th><th>上皮</th><th>炎症</th><th>结缔组织</th><th>坏死</th><th>合计</th></tr></thead>
+        <tbody><tr><td>裁剪前合成对象</td><td class="num">17,945</td><td class="num">2,852</td><td class="num">3,261</td><td class="num">2,672</td><td class="num">1,165</td><td class="num"><strong>27,895</strong></td></tr><tr><td>裁入 LeGO 轮廓后</td><td class="num">6,305</td><td class="num">776</td><td class="num">939</td><td class="num">757</td><td class="num">347</td><td class="num"><strong>9,124</strong></td></tr></tbody>
+      </table></div>
+      <p class="small muted">9,124 与 27,895 是不同裁剪口径，不再混用。裁入真实肺轮廓是手调仿射和掩膜裁剪，不是已验证配准。</p>
+      <div class="figure-grid three">
+        <figure class="figure-card"><a href="./methodology/routeA_val_xy.png" target="_blank"><img src="./methodology/routeA_val_xy.png" alt="生成体XY验证" loading="lazy"></a><figcaption><span class="figure-tag synthetic">合成体验证</span><strong>XY</strong></figcaption></figure>
+        <figure class="figure-card"><a href="./methodology/routeA_val_xz.png" target="_blank"><img src="./methodology/routeA_val_xz.png" alt="生成体XZ验证" loading="lazy"></a><figcaption><span class="figure-tag synthetic">合成体验证</span><strong>XZ</strong></figcaption></figure>
+        <figure class="figure-card"><a href="./methodology/routeA_val_yz.png" target="_blank"><img src="./methodology/routeA_val_yz.png" alt="生成体YZ验证" loading="lazy"></a><figcaption><span class="figure-tag synthetic">合成体验证</span><strong>YZ</strong></figcaption></figure>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>指标</th><th>结果</th><th>通过率</th><th>说明</th></tr></thead>
+        <tbody><tr><td>REAL</td><td class="num">0.90734</td><td class="num">100%</td><td>自研判别分，不是病理学家评价</td></tr><tr><td>XY</td><td class="num">0.00334</td><td class="num">0%</td><td>层内误差</td></tr><tr><td>XZ</td><td class="num">0.05984</td><td class="num">3.125%</td><td>层间一致性</td></tr><tr><td>YZ</td><td class="num">0.05062</td><td class="num">2.344%</td><td>层间一致性</td></tr></tbody>
+      </table></div>
+      <div class="callout warning"><strong>验证结论：</strong>报告中的 <span class="mono">valid_3d_module=false</span>。XY 分数改善不能抵消 Z 向连续性不足，也不能把合成对象提升为“实测细胞”。</div>
+      <div class="figure-grid">
+        <figure class="figure-card"><a href="./methodology/routeA_ducts.png" target="_blank"><img src="./methodology/routeA_ducts.png" alt="合成体上的腺腔分割" loading="lazy"></a><figcaption><span class="figure-tag synthetic">合成体上的分割</span><strong>53 个腺腔</strong>“数据驱动”指从合成体提取，不表示真实腺体。</figcaption></figure>
+        <figure class="figure-card"><a href="./methodology/routeA_procedural_vessels.png" target="_blank"><img src="./methodology/routeA_procedural_vessels.png" alt="空间殖民算法生成的占位血管树" loading="lazy"></a><figcaption><span class="figure-tag synthetic">程序占位</span><strong>血管树</strong>4,171 节点；不是从 CD31 或血管铸型测量得到。</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="step" id="visium" data-step>
+      <div class="step-heading"><span class="step-no">05</span><div><p class="step-kicker">VISIUM SPOTS → SPATIAL OVERLAY</p><h2>空间转录组：从原片和 spot 到模型叠加</h2></div></div>
+      <h3>5.1 原始组织与表达矩阵</h3>
+      <p>GSE300613 包含两片 MDA‑MB‑231 原发移植瘤 Visium：S5 1,170 spots、S7 1,105 spots，均为 20,092 基因。原始 H&amp;E、scalefactors、filtered 10x H5 和 processed h5ad 均保留；下图 MKI67 由<strong>原始 10x H5 的 UMI 计数</strong>计算 log1p(CPM10k)。</p>
+      <div class="figure-grid">
+        <figure class="figure-card"><a href="./methodology/visium_S5_raw_and_MKI67.png" target="_blank"><img src="./methodology/visium_S5_raw_and_MKI67.png" alt="S5 Visium原始H&E及原始计数计算的MKI67空间表达" loading="lazy"></a><figcaption><span class="figure-tag raw">原始 H&amp;E + 原始计数</span><strong>S5：1,170 spots</strong>左为原始组织，右为 GRCh38_MKI67 的 log1p(CPM10k)；spot 坐标乘以 hires scale factor。</figcaption></figure>
+        <figure class="figure-card"><a href="./methodology/visium_S7_raw_and_MKI67.png" target="_blank"><img src="./methodology/visium_S7_raw_and_MKI67.png" alt="S7 Visium原始H&E及原始计数计算的MKI67空间表达" loading="lazy"></a><figcaption><span class="figure-tag raw">原始 H&amp;E + 原始计数</span><strong>S7：1,105 spots</strong>同样使用原始 filtered_feature_bc_matrix，而不是将 processed h5ad 存储值称为 raw UMI。</figcaption></figure>
+      </div>
+      <figure class="figure-card"><a href="./methodology/aanet_paper_fig5.jpg" target="_blank"><img src="./methodology/aanet_paper_fig5.jpg" alt="AAnet论文图5，原发瘤空间转录组与空间细胞状态" loading="lazy"></a><figcaption><span class="figure-tag paper">论文原图</span><strong>Venkat et al. Fig. 5</strong>原文用 scMMGAN 对齐空间与单细胞模态，再以 AAnet 推断 archetype affinity。当前项目没有运行这套模型，只做文献模块评分与显示映射。</figcaption></figure>
+      <h3>5.2 模块评分</h3>
+      <p>现有管线对 processed h5ad 的存储值再做 CPM10k 归一化，然后计算标记基因均值：缺氧 HIF1A／VEGFA／CA9…，增殖 MKI67／TOP2A…，EMT VIM／FN1…，血管生成 VEGFA／KDR／PECAM1…，髓系 PTPRC／CD68…。这是相对模块分数，不是 AAnet 细胞状态概率。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>切片</th><th>spots / 基因</th><th>缺氧模块中位数</th><th>增殖模块中位数</th><th>缺氧–血管生成相关</th></tr></thead>
+        <tbody><tr><td>S5</td><td class="num">1,170 / 20,092</td><td class="num">2.117</td><td class="num">1.516</td><td class="num">r = −0.038</td></tr><tr><td>S7</td><td class="num">1,105 / 20,092</td><td class="num">2.661</td><td class="num">1.425</td><td class="num">r = 0.122</td></tr></tbody>
+      </table></div>
+      <p class="small muted">两个相关都很弱，不能据此宣称缺氧驱动血管生成；spot 级相关也不等于独立生物学重复。</p>
+      <h3>5.3 为什么能叠到肺模型上</h3>
+      <p>查看器将每个实测 spot 的源 XY 坐标中心化，按统一尺度映射到目标病灶的 PCA 平面。S5 尺度 0.0113488891 µm/源单位，S7 为 0.0145462976；<strong>一个实测切片只放在一个平面，不沿 Z 复制或插值</strong>。</p>
+      <figure class="figure-card"><a href="./methodology/viewer_spatial_overlay.png" target="_blank"><img src="./methodology/viewer_spatial_overlay.png" alt="Visium表达spot与三维病灶的强制显示叠加" loading="lazy"></a><figcaption><span class="figure-tag">强制跨标本显示映射</span><strong>模型中的基因表达叠加</strong>spot 的表达值是实测，位置关系不是实测。映射状态在数据中记录为 <span class="mono">FORCED_CROSS_SPECIMEN_DISPLAY_MAPPING</span>。</figcaption></figure>
+      <div class="callout warning"><strong>缺口：</strong>S5／S7 是原发移植瘤，不是 MDA_lung2 的肺转移灶。要变成真实空间配准，需要同标本、同切片的形态与共视地标，以及可验证的物理变换。</div>
+    </section>
+
+    <section class="step" id="scrna" data-step>
+      <div class="step-heading"><span class="step-no">06</span><div><p class="step-kicker">SINGLE-CELL MATRIX → CELL STATES</p><h2>单细胞状态、细胞点击与基因表达</h2></div></div>
+      <h3>6.1 原始矩阵与生物学来源</h3>
+      <p>GSE299393 的 processed h5ad 为 131,062×20,092。原发瘤 28,478、肺转移 17,687、肝转移 42,647、淋巴结转移 42,250 个细胞。矩阵仅含 GRCh38 基因，捕获对象解释为人源 MDA‑MB‑231 肿瘤细胞；小鼠宿主细胞需从 FASTQ 重比对混合参考才能恢复。</p>
+      <div class="figure-grid">
+        <figure class="figure-card"><a href="./methodology/aanet_paper_fig1.jpg" target="_blank"><img src="./methodology/aanet_paper_fig1.jpg" alt="AAnet论文图1，实验设计与单细胞空间组学" loading="lazy"></a><figcaption><span class="figure-tag paper">论文原图</span><strong>实验设计与 AAnet 总览</strong>说明 MDA‑MB‑231 小鼠模型、原发与转移取材、scRNA 和空间 RNA 的关系。</figcaption></figure>
+        <figure class="figure-card"><a href="./methodology/aanet_paper_fig4.jpg" target="_blank"><img src="./methodology/aanet_paper_fig4.jpg" alt="AAnet论文图4，肺肝淋巴结转移细胞状态" loading="lazy"></a><figcaption><span class="figure-tag paper">论文原图</span><strong>跨转移部位的细胞状态</strong>原文五类 archetype 与本项目七类文献模块、13 个 Leiden 簇不是同一套标签。</figcaption></figure>
+      </div>
+      <h3>原始 processed 矩阵片段</h3>
+      <p class="small muted">下表直接读取 h5ad 的稀疏 X 存储值。它是 GEO processed 值，不是 FASTQ，也不重新命名为 raw UMI。</p>
+      <div class="table-wrap"><table id="scMatrix"><tbody><tr><td class="loading">正在读取服务器生成的矩阵片段…</td></tr></tbody></table></div>
+      <h3>6.2 本项目如何处理</h3>
+      <ol>
+        <li>对 processed X 做项目内 normalize_total 与 log1p，再计算七类文献模块分数。</li>
+        <li>按组织分层抽取 60,000 细胞，3,000 高变基因、40 个 PCA 分量、UMAP 和 Leiden 聚类。</li>
+        <li>13 个簇按簇均模块的相对优势命名；每个细胞保留 UMAP、组织、样本、簇与模块分数。</li>
+        <li>导出 49 个功能基因的 0–255 显示量化矩阵；点击散点时读取该细胞的相对表达条形图。</li>
+      </ol>
+      <div class="figure-grid">
+        <figure class="figure-card"><a href="./methodology/scrna_umap_tissue_and_state.png" target="_blank"><img src="./methodology/scrna_umap_tissue_and_state.png" alt="单细胞UMAP按组织和模块状态着色" loading="lazy"></a><figcaption><span class="figure-tag">本项目处理图</span><strong>60k 导出细胞的 UMAP</strong>为绘图清晰固定种子抽样 24,000 点；统计仍使用完整或 60k 导出数据并分别标明。</figcaption></figure>
+        <figure class="figure-card"><a href="./methodology/scrna_cell_and_cluster_counts.png" target="_blank"><img src="./methodology/scrna_cell_and_cluster_counts.png" alt="单细胞组织计数与13个Leiden簇计数" loading="lazy"></a><figcaption><span class="figure-tag">本项目统计图</span><strong>组织构成与 13 个 Leiden 簇</strong>左图是 131,062 细胞全量计数；右图是 60k 分层导出的簇计数。</figcaption></figure>
+      </div>
+      <div class="callout warning"><strong>不要混同三种“细胞类型”。</strong>AAnet archetype 是连续状态；Leiden 是计算簇；优势模块是可读标签。当前面板不是完整细胞类型普查，也不包含可识别的小鼠基质／免疫细胞。</div>
+    </section>
+
+    <section class="step" id="dynamics" data-step>
+      <div class="step-heading"><span class="step-no">07</span><div><p class="step-kicker">VESSEL PATHS → DELIVERY → RESPONSE</p><h2>血流、呼吸、送药与到达后响应</h2></div></div>
+      <h3>7.1 几何、生理与动画分别来自哪里</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>层</th><th>依据</th><th>计算</th><th>不能推出</th></tr></thead>
+        <tbody>
+          <tr><td>血管路径</td><td>CODA 实测分类骨架</td><td>端点起沿 26 邻域追踪；264 条路径；统一仿射进入混合空间</td><td>不证明 MDA 病灶的真实供血连通</td></tr>
+          <tr><td>血流</td><td>文献小鼠常数</td><td>心率 550 bpm；RBC 速度 0.7 mm/s；按弧长与慢放时钟显示</td><td>不是本标本活体流速或血压</td></tr>
+          <tr><td>呼吸</td><td>文献小鼠常数</td><td>180/min；整体器官扩张动画</td><td>不是肺叶差异顺应性或真实通气</td></tr>
+          <tr><td>单病灶送药</td><td>MDA_lung2 同标本 ROI 与血管</td><td>固定入口、弧长推进、跨阈值到达、局部显影后淡出</td><td>示意路径不等于验证供血或组织剂量</td></tr>
+          <tr><td>PK／PD</td><td>文献典型参数</td><td>双指数血浆曲线、肿瘤 uptake ODE、Emax／Hill 与延迟</td><td>不是实测疗效、临床预测或剂量建议</td></tr>
+        </tbody>
+      </table></div>
+      <h3>7.2 送药镜头的事件顺序</h3>
+      <p>演示使用确定性时钟：定位病灶 → 同一团蓝色示踪沿连续分支推进 → 跨过到达阈值后才触发局部信号 → 局部响应随时间推进 → 淡出并允许复位。非目标病灶不联动发光；没有有效掩膜就不生成组织扩散。</p>
+      <div class="keyframes" aria-label="送药演示关键帧">
+        <figure><a href="./methodology/drug_frame_0s.png" target="_blank"><img src="./methodology/drug_frame_0s.png" alt="送药演示0秒" loading="lazy"></a><figcaption>0 s · 定位</figcaption></figure>
+        <figure><a href="./methodology/drug_frame_2s.png" target="_blank"><img src="./methodology/drug_frame_2s.png" alt="送药演示2秒" loading="lazy"></a><figcaption>2 s · 血管内推进</figcaption></figure>
+        <figure><a href="./methodology/drug_frame_4s.png" target="_blank"><img src="./methodology/drug_frame_4s.png" alt="送药演示4秒" loading="lazy"></a><figcaption>4 s · 到达后显影</figcaption></figure>
+        <figure><a href="./methodology/drug_frame_6s.png" target="_blank"><img src="./methodology/drug_frame_6s.png" alt="送药演示6秒" loading="lazy"></a><figcaption>6 s · 局部阶段结束</figcaption></figure>
+      </div>
+      <div class="figure-grid">
+        <figure class="figure-card"><a href="./methodology/drug_exploratory_pk_curves.png" target="_blank"><img src="./methodology/drug_exploratory_pk_curves.png" alt="阿霉素与紫杉醇文献参数PK曲线" loading="lazy"></a><figcaption><span class="figure-tag">文献参数探索</span><strong>血浆 Cp 与肿瘤 Ct</strong>由当前 drug_model2.json 重算；参考剂量分别为 2.5 和 15 mg/kg，不是本标本实测浓度。</figcaption></figure>
+        <figure class="figure-card"><a href="./methodology/drug_response_panel.png" target="_blank"><img src="./methodology/drug_response_panel.png" alt="到达后药效时间响应面板" loading="lazy"></a><figcaption><span class="figure-tag synthetic">探索性响应</span><strong>到达后随时间变化</strong>与送药按钮、药效时间滑块联动；体积变化由文献 PK／PD 与启发式状态敏感性产生。</figcaption></figure>
+      </div>
+      <div class="callout danger"><strong>NSG 免疫边界：</strong>宿主缺少功能性 T／B／NK 细胞。文献免疫外推默认关闭，显示粒子不代表该动物发生了适应性免疫浸润。</div>
+    </section>
+
+    <section class="step" id="virtual-cell" data-step>
+      <div class="step-heading"><span class="step-no">08</span><div><p class="step-kicker">LINCS PERTURBATION → EXPRESSION → HEURISTIC RESPONSE</p><h2>虚拟细胞：真实扰动签名驱动的探索</h2></div></div>
+      <h3>8.1 下载的是什么</h3>
+      <p>三种条件均为 MDA‑MB‑231、24 h、0.74 µM 的 L1000 <strong>Level 5 Characteristic Direction 共识差异签名</strong>。每个 TSV 有 symbol 与 CD‑coefficient 两列、12,327 个基因；不是 Level 3 样本表达矩阵，也不是单细胞 UMI。</p>
+      <div class="table-wrap"><table id="lincsRaw"><thead><tr><th>symbol</th><th>CD-coefficient</th></tr></thead><tbody><tr><td colspan="2" class="loading">正在读取阿霉素原始 TSV 前 8 行…</td></tr></tbody></table></div>
+      <div class="figure-grid">
+        <figure class="figure-card"><a href="./methodology/sigcom_paper_fig3.jpg" target="_blank"><img src="./methodology/sigcom_paper_fig3.jpg" alt="SigCom LINCS论文图3，CD与其他差异表达方法比较" loading="lazy"></a><figcaption><span class="figure-tag paper">论文原图</span><strong>Evangelista et al. Fig. 3</strong>CD 与 FC、MODZ、limma 的 benchmark。978 个 landmark 经推断扩展到 12,327 个基因；Level 5 是签名而非原始表达。</figcaption></figure>
+        <figure class="figure-card"><a href="./methodology/lincs_cd_coefficient_distributions.png" target="_blank"><img src="./methodology/lincs_cd_coefficient_distributions.png" alt="三种药物完整L1000签名CD系数分布" loading="lazy"></a><figcaption><span class="figure-tag">原始签名统计</span><strong>12,327 基因的 CD 分布</strong>左图直方图仅为显示限制横轴，右图绝对系数 ECDF 不截断；计算响应使用完整签名。</figcaption></figure>
+      </div>
+      <h3>8.2 33 基因与响应分数</h3>
+      <p>共同尺度为三种完整签名 95% 绝对系数的中位数 <strong>0.018223669</strong>。每个系数除以该尺度并截断至 [−1,1]，再计算增殖下降、凋亡和应激分数。</p>
+      <div class="formula">response = 0.5 × proliferation↓ + 0.25 × apoptosis + 0.25 × stress<br>Emax multiplier = clip(0.75 + 0.5 × response, 0.75, 1.25)</div>
+      <figure class="figure-card"><a href="./methodology/lincs_33_gene_heatmap.png" target="_blank"><img src="./methodology/lincs_33_gene_heatmap.png" alt="三种药物33个功能基因的归一化CD热图" loading="lazy"></a><figcaption><span class="figure-tag">本项目处理图</span><strong>33 个功能基因热图</strong>CD‑coefficient 不是 log₂FC、绝对 UMI 或配对前后表达；参考零点 0 只是“无差异”的显示约定。</figcaption></figure>
+      <div class="table-wrap"><table id="signatureStats"><thead><tr><th>药物</th><th>签名 ID</th><th>响应分数</th><th>Emax 系数</th><th>接入体积</th><th>哈希</th></tr></thead><tbody><tr><td colspan="6" class="loading">正在读取签名统计…</td></tr></tbody></table></div>
+      <figure class="figure-card"><a href="./methodology/viewer_virtual_cell.png" target="_blank"><img src="./methodology/viewer_virtual_cell.png" alt="虚拟细胞药效预测独立视窗" loading="lazy"></a><figcaption><span class="figure-tag">当前交互视窗</span><strong>表达值、筛选与模型联动</strong>阿霉素和紫杉醇只调节探索性 Emax；吉西他滨缺少 PK／组织暴露参数，因此禁止联动体积。</figcaption></figure>
+      <div class="callout danger"><strong>完整限制：</strong>三个源文件的源记录 SHA‑256 与实下载 SHA‑256 均不一致，未通过哈希核验；对照样本 ID 与重复数未随记录提供。STATE／Illumina CellularAI 只借鉴“扰动→表达→表型”的思想，未运行权重。体外签名到肺转移组织及患者的迁移未验证。</div>
+    </section>
+
+    <section class="step" id="qc" data-step>
+      <div class="step-heading"><span class="step-no">09</span><div><p class="step-kicker">VALIDATION, GAPS &amp; REPRODUCIBILITY</p><h2>质控、失败边界与待采数据</h2></div></div>
+      <h3>9.1 留出切片：能补多少，不能补多少</h3>
+      <p>从 CODA 已配准分类体完全隐藏 z=40／80／120，再以邻层 signed-distance 标签插值恢复。下图是三个留出位置的 Dice 均值和标准差；间距增大时血管和癌灶迅速恶化。</p>
+      <figure class="figure-card"><a href="./methodology/coda_holdout_dice.png" target="_blank"><img src="./methodology/coda_holdout_dice.png" alt="CODA留出切片在不同间距下的Dice验证" loading="lazy"></a><figcaption><span class="figure-tag">质控图</span><strong>插值的失败边界</strong>10 µm 时血管 Dice 在不同位置为 0.4826／0.1359／0.2416，癌灶在后两个位置为 0；不能把插值层称为实测层。</figcaption></figure>
+      <div class="table-wrap"><table>
+        <thead><tr><th>质控项</th><th>当前结果</th><th>结论</th></tr></thead>
+        <tbody>
+          <tr><td>路线 A 三维模块</td><td class="mono">valid_3d_module=false</td><td>不作为验证通过的组织重建</td></tr>
+          <tr><td>裁入肺轮廓 PSO</td><td class="num">最终损失 5.438×10¹¹</td><td>未收敛；合成对象只作显示</td></tr>
+          <tr><td>跨标本表面误差</td><td class="num">中位 225.5 µm；近似 Hausdorff 1343 µm</td><td>混合器官不是同源配准</td></tr>
+          <tr><td>Visium 空间映射</td><td class="mono">FORCED_CROSS_SPECIMEN_DISPLAY_MAPPING</td><td>表达实测，映射位置非实测</td></tr>
+          <tr><td>独立几何误差</td><td>无跨通道共视地标</td><td>标为未验证，不以坐标共享声称 0 µm TRE</td></tr>
+          <tr><td>LINCS 文件完整性</td><td>3／3 源记录与下载哈希不一致</td><td>保留两种摘要，不宣称验证通过</td></tr>
+        </tbody>
+      </table></div>
+      <h3>9.2 仍需采集的真实数据</h3>
+      <ol>
+        <li>同一肺标本的连续病理、血管／气道染色和空间组学，带切片 ID、体素尺寸、真实 Z 和版本化变换。</li>
+        <li>未参与配准的跨通道共视地标，报告独立 TRE、轮廓／表面误差、拓扑断点与分叉误差。</li>
+        <li>本模型给药后的血浆与肿瘤 LC‑MS 时间序列，例如 0.5／2／6／24／48 h。</li>
+        <li>治疗组肿瘤生长曲线，以及 MALDI 或荧光切片中的空间药物分布。</li>
+        <li>24 h／72 h／7 d 给药后 scRNA／Visium，校准细胞状态迁移而非仅调 Emax。</li>
+        <li>GSE299393 FASTQ 的 GRCh38＋mm10 混合比对，恢复宿主细胞普查；免疫完整宿主另行实验。</li>
+        <li>肿瘤区域活体微血管流速、压力和局部组织顺应性，替换文献常数。</li>
+      </ol>
+      <h3>9.3 服务器产物与复现入口</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>内容</th><th>服务器路径</th></tr></thead>
+        <tbody>
+          <tr><td>方法页图表与统计</td><td class="mono">/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/methodology/</td></tr>
+          <tr><td>图表构建脚本</td><td class="mono">/mnt/storage/bzhang/morphgen/scripts/build_methodology_assets.py</td></tr>
+          <tr><td>构建日志</td><td class="mono">/mnt/storage/bzhang/morphgen/logs/methodology_assets.log</td></tr>
+          <tr><td>光片原始体</td><td class="mono">/mnt/storage/bzhang/morphgen/data/lego/</td></tr>
+          <tr><td>Visium / scRNA 源文件</td><td class="mono">/home/bzhang/Kludt/spatial_dyn/</td></tr>
+          <tr><td>CODA 连续切片与分类体</td><td class="mono">/home/bzhang/Kludt/coda3d_run/</td></tr>
+          <tr><td>LINCS 原始签名</td><td class="mono">/mnt/storage/bzhang/morphgen/data/virtual_cell/raw/</td></tr>
+        </tbody>
+      </table></div>
+      <p>数据级统计见 <a href="./methodology/methodology_stats.json" target="_blank">methodology_stats.json</a>；论文图来源、原始 URL、图注、许可和 SHA‑256 见 <a href="./methodology/credits.json" target="_blank">credits.json</a>；构建记录见 <a href="./methodology/build_log.json" target="_blank">build_log.json</a>。</p>
+    </section>
+
+    <section class="step" id="references" data-step>
+      <div class="step-heading"><span class="step-no">10</span><div><p class="step-kicker">REFERENCES &amp; IMAGE CREDITS</p><h2>引用论文与图片版权</h2></div></div>
+      <ol class="reference-list">
+        <li><cite>Lewis et al. LeGO‑3D: 3D imaging of lung metastases and vascularisation using light sheet fluorescence microscopy.</cite> 2025. DOI <a href="https://doi.org/10.1038/s44303-025-00111-0" target="_blank" rel="noopener">10.1038/s44303-025-00111-0</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12595114/" target="_blank" rel="noopener">PMC 全文</a>；数据 S‑BIAD2145。CC BY 4.0。</li>
+        <li><cite>Kiemen et al. CODA: quantitative 3D reconstruction of large tissues at cellular resolution.</cite> Nature Methods, 2022. DOI <a href="https://doi.org/10.1038/s41592-022-01650-9" target="_blank" rel="noopener">10.1038/s41592-022-01650-9</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10500590/" target="_blank" rel="noopener">PMC 作者手稿</a>。原图权利归作者／出版方，未按 CC0 处理。</li>
+        <li><cite>Venkat et al. AAnet Resolves a Continuum of Spatially Localized Cell States to Unveil Intratumoral Heterogeneity.</cite> Cancer Discovery, 2025. DOI <a href="https://doi.org/10.1158/2159-8290.CD-24-0684" target="_blank" rel="noopener">10.1158/2159-8290.CD-24-0684</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12498099/" target="_blank" rel="noopener">PMC 全文</a>。CC BY‑NC‑ND 4.0，原图未修改。</li>
+        <li><cite>Evangelista et al. SigCom LINCS: data and metadata search engine for a million gene expression signatures.</cite> Nucleic Acids Research, 2022. DOI <a href="https://doi.org/10.1093/nar/gkac328" target="_blank" rel="noopener">10.1093/nar/gkac328</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9252724/" target="_blank" rel="noopener">PMC 全文</a>。CC BY‑NC 4.0。</li>
+        <li><cite>Gamper et al. PanNuke Dataset Extension</cite> 与 <cite>Graham et al. HoverNet</cite>：用于细胞核分割与类型先验；<cite>Kong &amp; Lu, CellSqueeze3D</cite>：用于路线 A 的合成细胞立体化思路。</li>
+      </ol>
+      <h3>逐图来源与许可</h3>
+      <p class="small muted">以下条目由 credits.json 自动生成；论文图只缩放显示，不裁切、不重绘。科研非商业使用仍需遵守各原文许可与署名要求。</p>
+      <div class="credits" id="creditList"><p class="loading">正在读取论文图 credits…</p></div>
+    </section>
+  </main>
+</div>
+
+<footer class="footer">
+  <p><strong>MorphGen 方法说明</strong> · 实测、分割、推断、合成与文献参数分层记录 · 不用于临床诊断、剂量决策或疗效承诺。</p>
+  <p><a href="./drug_demo_preview.html">返回当前 3D 模型</a> · <a href="../tutorial.html">查看旧版路线 A 教程</a> · <a href="https://github.com/kainblue100/morphgen-lung-3d" target="_blank" rel="noopener">GitHub</a></p>
+</footer>
+<script src="./methodology.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+[
+  {
+    "file": "lego_paper_fig1.jpg",
+    "article": "LeGO-3D",
+    "citation": "Lewis et al. LeGO-3D: 3D imaging of lung metastases and vascularisation using light sheet fluorescence microscopy (2025). DOI: 10.1038/s44303-025-00111-0.",
+    "article_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12595114/",
+    "figure_id": "Fig1",
+    "image_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/d1fb/12595114/045f598022d6/44303_2025_111_Fig1_HTML.jpg",
+    "caption": "Fig. 1. Tissue clearing, blood vessel and metastasis visualisation in murine lungs.  a Streamlined workflow for SVT BP tracking and vessel casting in large tissue volumes. Created in BioRender. Lewis, S. (2025) https://BioRender.com/2abbxqj . b Venn diagram representing seven unique combinations for cancer cell populations tracking by expression of three fluorescent proteins: tSapphire, Venus and tdTomato. c Representative light sheet image of vessel cast vasculature (grey) and SVT metastases in lungs. Scale bar 1000 μm. d , e Magnified regions from white boxes in ( c ) are shown. Scale bar 250 μm.",
+    "license": "CC BY 4.0",
+    "display": "unchanged original figure; browser scaling only",
+    "pixel_size": [
+      800,
+      900
+    ],
+    "sha256": "b5d92fa489474d5a750a030d4057da0492f77c08fdfb8bc6240ad745b1ffb7b8"
+  },
+  {
+    "file": "lego_paper_fig2.jpg",
+    "article": "LeGO-3D",
+    "citation": "Lewis et al. LeGO-3D: 3D imaging of lung metastases and vascularisation using light sheet fluorescence microscopy (2025). DOI: 10.1038/s44303-025-00111-0.",
+    "article_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12595114/",
+    "figure_id": "Fig2",
+    "image_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/d1fb/12595114/60a50cad0609/44303_2025_111_Fig2_HTML.jpg",
+    "caption": "Fig. 2. LeGO metastasis and vessel analysis pipeline.  a Analysis workflow using semi-automatic and automatic Fiji Macro and Python scripts. Created in BioRender. Lewis, S. (2025) https://BioRender.com/g0il646 . b Each image channel is segmented using Ilastik. Manual training is performed before automatic interpolation across the entire lung is completed. Representative image of a metastasis-containing lung, acquired on a light sheet microscope. TSaphhire (cyan), Venus (yellow), TdTomato (magenta) and blood vessel (grey) channels, as well as overlay image is shown. Original and segmented image is shown. Scale bar 1000 μm. c LeGO BPs are automatically classified across thousands of metastases in lungs. Representation SVT metastasis (left), LeGO BPs classification of SVT metastasis (middle) and LeGO BPs correction of SVT metastasis (right). Scale bar, 50 μm. d , e Automatic measurement of the metastasis’ nearest vessel and diameter of that vessel is performed. d Representative local thickness map shows diameter of vessels in lung. Brightest pixels represent larger vessel diameters, whereas dimmer pixels represent smaller vessel diameters (μm). White pixels represent vessels that are 150 μm or larger. Scale bar, 1000 μm. e Representative local distance map shows distance to vessels in lung. Brightest pixels represent nearer vessels, whereas dimmer pixels represent further vessels. White pixels represent distances that are 180 μm or further. Scale bar, 1000 μm.",
+    "license": "CC BY 4.0",
+    "display": "unchanged original figure; browser scaling only",
+    "pixel_size": [
+      788,
+      999
+    ],
+    "sha256": "6b8c3b02e7571072b299b6d50bceacbf6920bdc509b7708af47dc3631f15ee1b"
+  },
+  {
+    "file": "coda_paper_fig1.jpg",
+    "article": "CODA",
+    "citation": "Kiemen et al. CODA: quantitative 3D reconstruction of large tissues at cellular resolution. Nature Methods (2022). DOI: 10.1038/s41592-022-01650-9.",
+    "article_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10500590/",
+    "figure_id": "F1",
+    "image_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/2dd4/10500590/a476e57daee0/nihms-1905018-f0001.jpg",
+    "caption": "Fig. 1. CODA.  ( a ) Human pancreatic tissue was serially-sectioned, stained, and scanned. ( b ) Images were registered using a nonlinear approach to create a digital volume. ( c ) Cells were identified using the hematoxylin channel of the H&E images. ( d ) Deep learning semantic segmentation models were trained using randomly overlaid annotations of tissue types. Images are labelled to a resolution of 2μm. ( e ) 3D reconstruction of >1000 serially sectioned pancreas sections. 3D renderings are created at the cm, mm, and μm scale at tissue and single cell resolution.",
+    "license": "PMC author manuscript; original figure rights remain with authors/publisher; unchanged scholarly source display, not CC0",
+    "display": "unchanged original figure; browser scaling only",
+    "pixel_size": [
+      986,
+      1050
+    ],
+    "sha256": "29be76533e5c03428e357b460fdba14f5ea40bb664c7d3cc6d883d607dcc2729"
+  },
+  {
+    "file": "coda_paper_fig3.jpg",
+    "article": "CODA",
+    "citation": "Kiemen et al. CODA: quantitative 3D reconstruction of large tissues at cellular resolution. Nature Methods (2022). DOI: 10.1038/s41592-022-01650-9.",
+    "article_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10500590/",
+    "figure_id": "F3",
+    "image_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/2dd4/10500590/ca41af6b4813/nihms-1905018-f0003.jpg",
+    "caption": "Fig. 3. CODA processing of additional organs.  ( a ) 3D reconstruction of human scalp tissue. Sample H&E and semantically segmented image (far left), visualization of the H&E volume (topleft), epidermis, sweat glands, and oil glands (top right), external (bottom left) and internal (bottom right) views of epidermis, hair follicles and oil glands, and visualization of single cell resolution (far right). ( b ) 3D reconstruction of mouse lung tissue. Z-projections of all components together and individually (left) and 3D renderings of bronchioles (right-top) and vasculature and metastases (right-bottom). ( c ) 3D reconstruction of mouse liver tissue. Sample H&E and semantically segmented image (far left), z-projection of vasculature and bile duct (middle-top) and hepatocytes (middle-bottom) and 3D rendering of vasculature (far right).",
+    "license": "PMC author manuscript; original figure rights remain with authors/publisher; unchanged scholarly source display, not CC0",
+    "display": "unchanged original figure; browser scaling only",
+    "pixel_size": [
+      902,
+      1050
+    ],
+    "sha256": "256af3d6d98ff419daf802ad9d1e5200a735b14df97648634bc72f2e788f572f"
+  },
+  {
+    "file": "aanet_paper_fig1.jpg",
+    "article": "AAnet",
+    "citation": "Venkat et al. AAnet Resolves a Continuum of Spatially Localized Cell States to Unveil Intratumoral Heterogeneity. Cancer Discovery (2025). DOI: 10.1158/2159-8290.CD-24-0684.",
+    "article_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12498099/",
+    "figure_id": "fig1",
+    "image_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/0451/12498099/aef324329c04/cd-24-0684_f1.jpg",
+    "caption": "Figure 1.  Overview of experimental design, AAnet, and downstream analyses. In an MDA-MB-231 mouse model, scRNA-seq and spatial RNA-seq data were collected for primary tumors, and scRNA-seq was collected for LN, liver, and lung metastases. AAnet infers ATs by transforming the data into a simplicial latent space for AA. AAnet learns cellular ATs within each tumor and enables downstream analysis of gene set enrichment within and across tissue sites, spatial organizations, and ME associations. AAnet also identifies related ATs in human breast cancer tumors and archetypal similarity across cancer subtypes.",
+    "license": "CC BY-NC-ND 4.0; unchanged, attributed, noncommercial display",
+    "display": "unchanged original figure; browser scaling only",
+    "pixel_size": [
+      788,
+      971
+    ],
+    "sha256": "77e554450eb254dfe01a3d130061a2293fd0d2bdd2da4cf9e530335888204bcd"
+  },
+  {
+    "file": "aanet_paper_fig4.jpg",
+    "article": "AAnet",
+    "citation": "Venkat et al. AAnet Resolves a Continuum of Spatially Localized Cell States to Unveil Intratumoral Heterogeneity. Cancer Discovery (2025). DOI: 10.1158/2159-8290.CD-24-0684.",
+    "article_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12498099/",
+    "figure_id": "fig4",
+    "image_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/0451/12498099/52347efe91ca/cd-24-0684_f4.jpg",
+    "caption": "Figure 4.  A, Approach to define tumor ATs in TNBC metastases from the LNs, liver, and lungs. MDA-MB-231 breast cancer cells were injected into the mammary fat pad of NSG mice and left to grow. At 12 weeks, primary tumors were resected, and human cancer cells were sequenced. At 16 weeks, the LN, liver, and lung metastases were resected and human cancer cells were sequenced. AAnet identified ATs for downstream analysis. B, Embedding of tumor cells from each tissue with similar ATs indicated using colored circles. C, Representative histologic sections of tumors and metastases taken for single-cell sequencing. D, Enriched Hallmark gene sets associated with ATs from each tissue (indicated using colors). P value is FDR-corrected; gene sets in which P > 0.1 are shown in gray. Enrichment represents log 2 fold change. LI, liver; LU, lungs; P, primary. E, Stacked bar plot showing the percentage of tumor cells in each tissue committed to each AT (colored) or uncommitted to an AT (gray). F, Stacked bar plot showing the cell-cycle phase of cells committed to each AT.",
+    "license": "CC BY-NC-ND 4.0; unchanged, attributed, noncommercial display",
+    "display": "unchanged original figure; browser scaling only",
+    "pixel_size": [
+      784,
+      1063
+    ],
+    "sha256": "c08caa208693b3af2fe85370e4ad9b266f83ebb5fae5c7b57b85382487ef540b"
+  },
+  {
+    "file": "aanet_paper_fig5.jpg",
+    "article": "AAnet",
+    "citation": "Venkat et al. AAnet Resolves a Continuum of Spatially Localized Cell States to Unveil Intratumoral Heterogeneity. Cancer Discovery (2025). DOI: 10.1158/2159-8290.CD-24-0684.",
+    "article_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12498099/",
+    "figure_id": "fig5",
+    "image_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/0451/12498099/24f51840db07/cd-24-0684_f5.jpg",
+    "caption": "Figure 5.  A, Histologic sections of TNBC xenografts used for spatial transcriptome sequencing ( n = 2). B, Spatial transcriptomics data from primary tumor (consisting of human tumor and mouse microenvironment) are aligned to scRNA-seq primary tumor data using scMMGAN. Aligned spatial RNA-seq voxels are input into trained AAnet primary tumor model to determine archetypal affinity of each spot. C, Spatial voxels with a strong affinity (>0.3) for each AT (colored) as determined by scMMGAN and AAnet. ATs show spatial organization within primary tumor. D, Spatial plots colored by marker gene set score for AT. Gene set scores show spatial organization within primary tumor. E, DREMI score between archetypal affinity and marker gene set scores shows high correspondence, meaning that biology defining each AT is maintained in spatial map.",
+    "license": "CC BY-NC-ND 4.0; unchanged, attributed, noncommercial display",
+    "display": "unchanged original figure; browser scaling only",
+    "pixel_size": [
+      727,
+      781
+    ],
+    "sha256": "138eef4eddc45647203c7d82d74c08fa7d3b62f4d6aadf8cddcc34ab3cb4ddf3"
+  },
+  {
+    "file": "sigcom_paper_fig3.jpg",
+    "article": "SigCom LINCS",
+    "citation": "Evangelista et al. SigCom LINCS: data and metadata search engine for a million gene expression signatures. Nucleic Acids Research (2022). DOI: 10.1093/nar/gkac328.",
+    "article_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9252724/",
+    "figure_id": "F3",
+    "image_url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/46b6/9252724/55d2a8f6a741/gkac328fig3.jpg",
+    "caption": "Figure 3.  L1000 benchmarking. Random walk visualizations of the recovery of transcription factor (TF) target genes for L1000 CRISPR knockdown signatures targeting 44 TFs. The signatures are computed with four different differential expression analysis methods: fold change (FC), moderated Z-score (MODZ), limma, and the characteristic direction (CD). ( A ) Unweighted random walk comparing ranked genes from L1000 differential expression signatures with ChEA3 TF target gene sets. ( B ) Unweighted random walk comparing differentially expressed genes to ENCODE TF target gene sets. ( C ) Weighted walk comparing differentially expressed genes to ChEA3 target gene sets. Weighted increments were determined by the absolute value of the expression value for each gene, normalized to a scale of (0,1). ( D ) Weighted walk comparing differentially expressed genes to ENCODE target gene sets.",
+    "license": "CC BY-NC 4.0; attributed, noncommercial display",
+    "display": "unchanged original figure; browser scaling only",
+    "pixel_size": [
+      799,
+      595
+    ],
+    "sha256": "122748e3734abbc7cb85bf1cb1bc42e727b0e05a5e131aaa8db555acc1107677"
+  }
+]

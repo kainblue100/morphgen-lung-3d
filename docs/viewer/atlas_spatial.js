@@ -7,7 +7,7 @@ atlas.setAttribute('aria-label', 'MorphGen 人体器官导航');
 atlas.innerHTML = `
   <header class="atlas-header">
     <div class="atlas-brand">MorphGen 数字人体图谱<small>MULTI-ORGAN MODELING WORKSPACE</small></div>
-    <div class="atlas-header-status">模型服务已连接 · 当前开放肺部</div>
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><a id="atlasMethodologyLink" href="./methodology.html" style="color:#b7f2f5;border:1px solid #39627a;border-radius:5px;padding:7px 11px;text-decoration:none;font-size:12px">方法说明 · 数据与论文 ↗</a><div class="atlas-header-status">模型服务已连接 · 当前开放肺部</div></div>
   </header>
   <div class="atlas-main">
     <aside class="atlas-nav" aria-label="器官列表">

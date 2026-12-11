@@ -1,0 +1,149 @@
+{
+  "host": "bzhang@10.13.8.200",
+  "preview_root": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview",
+  "viewports": {
+    "1440": {
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "horizontalOverflow": false
+    },
+    "1024": {
+      "viewport": 1024,
+      "documentWidth": 1024,
+      "bodyWidth": 1024,
+      "horizontalOverflow": false
+    },
+    "768": {
+      "viewport": 768,
+      "documentWidth": 768,
+      "bodyWidth": 768,
+      "horizontalOverflow": false
+    },
+    "375": {
+      "viewport": 375,
+      "documentWidth": 375,
+      "bodyWidth": 375,
+      "horizontalOverflow": false
+    }
+  },
+  "checks": {
+    "dynamic_tables": {
+      "matrixRows": 6,
+      "lincsRows": 8,
+      "signatureRows": 3,
+      "credits": 8,
+      "sections": 10,
+      "figures": 37
+    },
+    "images": {
+      "total": 37,
+      "loaded": 37,
+      "broken": []
+    },
+    "anchors": [
+      {
+        "href": "#main",
+        "ok": true
+      },
+      {
+        "href": "#sources",
+        "ok": true
+      },
+      {
+        "href": "#sources",
+        "ok": true
+      },
+      {
+        "href": "#lego",
+        "ok": true
+      },
+      {
+        "href": "#coda",
+        "ok": true
+      },
+      {
+        "href": "#route-a",
+        "ok": true
+      },
+      {
+        "href": "#visium",
+        "ok": true
+      },
+      {
+        "href": "#scrna",
+        "ok": true
+      },
+      {
+        "href": "#dynamics",
+        "ok": true
+      },
+      {
+        "href": "#virtual-cell",
+        "ok": true
+      },
+      {
+        "href": "#qc",
+        "ok": true
+      },
+      {
+        "href": "#sources",
+        "ok": true
+      },
+      {
+        "href": "#lego",
+        "ok": true
+      },
+      {
+        "href": "#coda",
+        "ok": true
+      },
+      {
+        "href": "#route-a",
+        "ok": true
+      },
+      {
+        "href": "#visium",
+        "ok": true
+      },
+      {
+        "href": "#scrna",
+        "ok": true
+      },
+      {
+        "href": "#dynamics",
+        "ok": true
+      },
+      {
+        "href": "#virtual-cell",
+        "ok": true
+      },
+      {
+        "href": "#qc",
+        "ok": true
+      },
+      {
+        "href": "#references",
+        "ok": true
+      }
+    ],
+    "model_panel_link": "./methodology.html",
+    "model_entry_destination": "http://127.0.0.1:58957/methodology.html",
+    "model_entry_reached": true
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "request_failed": [],
+  "http_errors": [],
+  "screenshots": [
+    "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_methodology/desktop_1440_top.png",
+    "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_methodology/desktop_1440_visium.png",
+    "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_methodology/desktop_1440_virtual_cell.png",
+    "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_methodology/laptop_1024_dynamics.png",
+    "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_methodology/tablet_768_sources.png",
+    "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_methodology/mobile_375_top.png",
+    "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_methodology/mobile_375_routeA.png",
+    "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_methodology/model_atlas_method_link.png"
+  ],
+  "passed": true
+}
