@@ -106,14 +106,14 @@
   <canvas id="umapCv" width="360" height="280" style="background:#111;margin-top:4px;cursor:crosshair"></canvas>
   <div id="cellInfo" style="font-size:11.5px;line-height:1.7;min-height:34px"></div>
   <canvas id="geneCv" width="360" height="230" style="background:#111;margin-top:4px"></canvas>
-  <button id="vcOpenBtn">虚拟细胞药效预测 · 真实表达签名</button>
   <details id="explorer">
-    <summary>送药与药效面板（联动 · 非实测组织剂量或疗效）</summary>
-    <div style="font-size:11.5px;line-height:1.65;color:#caa;margin-bottom:5px">抵达阈值触发药效时钟：先慢放早期响应，再按 1 秒 = 1 天推进。血管内示踪、组织暴露与慢响应相互区分；体积变化是文献参数探索，不输出真实剂量建议或临床疗效。</div>
+    <summary>送药、药效与虚拟细胞（统一药物 · 联动探索）</summary>
+    <div style="font-size:11.5px;line-height:1.65;color:#caa;margin-bottom:5px">这里统一选择药物、播放送药动画并查看该药的虚拟细胞表达。抵达阈值触发药效时钟；体积变化是文献参数探索，不输出真实剂量建议或临床疗效。</div>
     <div style="font-size:12px;line-height:1.9">
-      药物 <select id="drugSel"><option value="doxorubicin">阿霉素 Doxorubicin</option><option value="paclitaxel">紫杉醇 Paclitaxel</option><option value="mrtx1257">MRTX1257 · KRAS G12C（肺癌 IMC）</option></select>
+      药物 <select id="drugSel"><option value="doxorubicin">阿霉素 Doxorubicin</option><option value="paclitaxel">紫杉醇 Paclitaxel</option><option value="gemcitabine">吉西他滨 Gemcitabine（仅表达）</option><option value="mrtx1257">MRTX1257 · KRAS G12C（肺癌 IMC）</option></select>
       剂量 <input id="doseIn" type="number" value="2.5" step="0.5" min="0.5" max="20" style="width:56px"> <span id="doseUnit">mg/kg</span>
       <button id="doseBtn">仅运行独立探索</button> <button id="resetBtn">重置探索</button> <button id="drugViewBtn">CODA 对照特写</button><br>
+      <button id="vcOpenBtn" style="margin:3px 0">查看当前药物的基因表达与联动依据</button><br>
       模拟 <select id="simDays"><option value="3">3 天</option><option value="7" selected>7 天</option><option value="14">14 天</option><option value="30">30 天</option></select>
       <button id="simPlayBtn" title="播放或暂停当前联动演示">播放 / 暂停</button>
       <label style="display:inline"><input type="checkbox" id="playSim" checked> 独立探索自动播放</label>
@@ -735,7 +735,10 @@ function runSim() {
   const dose = +document.getElementById('doseIn').value;
   const days = +document.getElementById('simDays').value;
   const drug = drugModel.drugs[dk];
-  if (dk === 'mrtx1257' || !drug) throw new Error('MRTX1257 无匹配 PK／组织暴露模型；禁止回退到其他药物参数');
+  if (!drug) {
+    const label = document.getElementById('drugSel').selectedOptions[0].textContent;
+    throw new Error(`${label} 无匹配 PK／组织暴露模型；禁止回退到其他药物参数`);
+  }
   const pk = drug.pk, pd = drug.pd;
   const vc = window.__virtualCellModel?.get(dk) || null;
   const vcLinked = vc?.pkpd_linked === true && Number.isFinite(vc?.response?.emax_multiplier);
@@ -896,9 +899,12 @@ function applyDrugToScene() {
 document.getElementById('doseBtn').onclick = () => {
   if (demoActive) { demoStatus.textContent = '联动演示正在使用当前药效参数；请先重置，再运行独立探索。'; return; }
   const dk = document.getElementById('drugSel').value, drug = drugModel.drugs[dk];
-  if (dk === 'mrtx1257' || !drug) {
+  if (!drug) {
+    const label = document.getElementById('drugSel').selectedOptions[0].textContent;
     sim = null; simPlaying = false; drugParticles.visible = false;
-    document.getElementById('drugNote').textContent = 'MRTX1257：缺少本标本 PK、组织暴露与体积疗效数据；不运行独立探索、不回退均匀递送、不生成缩瘤。可单独查看肺癌 IMC 免疫证据映射。';
+    document.getElementById('drugNote').textContent = dk === 'mrtx1257'
+      ? 'MRTX1257：缺少本标本 PK、组织暴露与体积疗效数据；不运行独立探索、不回退均匀递送、不生成缩瘤。可在本面板查看肺癌 IMC 免疫证据映射。'
+      : `${label}：只有真实 LINCS 表达签名，缺少匹配的 PK、组织暴露与体积疗效数据；不运行独立探索、不生成缩瘤。`;
     return;
   }
   if (!Number.isFinite(+document.getElementById('doseIn').value) || +document.getElementById('doseIn').value <= 0) {
@@ -1179,6 +1185,14 @@ function startLinkedResponse() {
     demoEvents.push({ type: 'pkpd_blocked_imc_evidence_only', reason: demoLinkedError, t: demoT });
     return false;
   }
+  if (!drugModel.drugs[dk]) {
+    const label = document.getElementById('drugSel').selectedOptions[0].textContent;
+    demoLinkedError = `${label} 只有表达签名，缺少匹配的 PK／组织暴露与体积疗效数据`;
+    sim = null; simPlaying = false; simT = 0; restoreDemoTargetGeometry();
+    document.getElementById('drugNote').textContent = `无数据：${demoLinkedError}；送药镜头仅保留局部示踪，不生成缩瘤或疗效信号。`;
+    demoEvents.push({ type: 'linked_response_blocked_expression_only', reason: demoLinkedError, t: demoT });
+    return false;
+  }
   if (!Number.isFinite(dose) || dose <= 0 || !exposure) {
     demoLinkedError = !Number.isFinite(dose) || dose <= 0 ? '剂量无效' : `${dk} 缺少该目标对应的组织暴露数据`;
     sim = null; simPlaying = false; simT = 0;
@@ -1391,24 +1405,31 @@ document.getElementById('simTime').oninput = event => {
   }
 };
 document.getElementById('simDays').onchange = () => { if (!sim) { simT = 0; updateSimTimeUI(); } };
-let doseBeforeMrtx = '2.5';
+let doseBeforeNoPk = '2.5';
 function syncDrugEvidenceUI() {
-  const mrtx = document.getElementById('drugSel').value === 'mrtx1257';
+  const dk = document.getElementById('drugSel').value;
+  const mrtx = dk === 'mrtx1257';
+  const noPk = !drugModel.drugs[dk];
   const doseInput = document.getElementById('doseIn');
-  if (mrtx) {
-    if (!doseInput.disabled) doseBeforeMrtx = doseInput.value;
-    doseInput.value = ''; doseInput.disabled = true;
-    document.getElementById('doseUnit').textContent = '无本标本 PK／剂量数据';
-    document.getElementById('simDays').value = '7';
-    document.getElementById('drugNote').textContent = 'MRTX1257：肺癌 IMC 实测免疫端点可用；本标本 PK、组织暴露和体积疗效无数据。独立探索已禁用，不套用其他药物参数。';
+  if (noPk) {
+    if (!doseInput.disabled) doseBeforeNoPk = doseInput.value;
+    doseInput.value = '';
+    document.getElementById('doseUnit').textContent = mrtx ? '无本标本 PK／剂量数据' : '仅表达签名 · 无 PK／剂量数据';
+    if (mrtx) {
+      document.getElementById('simDays').value = '7';
+      document.getElementById('drugNote').textContent = 'MRTX1257：肺癌 IMC 实测免疫端点可用；本标本 PK、组织暴露和体积疗效无数据。独立探索已禁用，不套用其他药物参数。';
+    } else {
+      document.getElementById('drugNote').textContent = '吉西他滨：真实 LINCS 表达签名已并入本面板；缺少匹配的 PK、组织暴露与体积疗效数据。送药镜头不生成缩瘤，独立探索禁用。';
+    }
   } else {
-    doseInput.disabled = false; if (!doseInput.value) doseInput.value = doseBeforeMrtx;
+    doseInput.disabled = false; if (!doseInput.value) doseInput.value = doseBeforeNoPk;
     document.getElementById('doseUnit').textContent = 'mg/kg';
   }
-  doseInput.disabled = mrtx;
-  document.getElementById('doseBtn').disabled = mrtx;
-  document.getElementById('simDays').disabled = mrtx;
-  document.getElementById('playSim').disabled = mrtx;
+  doseInput.disabled = noPk;
+  document.getElementById('doseBtn').disabled = noPk;
+  document.getElementById('simDays').disabled = noPk;
+  document.getElementById('playSim').disabled = noPk;
+  window.__virtualCellCtl?.selectDrug(dk);
   updateSimTimeUI();
 }
 document.getElementById('drugSel').addEventListener('change', () => {

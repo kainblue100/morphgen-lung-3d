@@ -3,13 +3,14 @@
 import asyncio
 import hashlib
 import json
+import os
 import time
 from pathlib import Path
 
 import requests
 from playwright.async_api import async_playwright
 
-COMMIT = '445e78f'
+COMMIT = os.environ.get('RELEASE_COMMIT', '445e78f')
 BASE = 'https://kainblue100.github.io/morphgen-lung-3d'
 SERVER = Path('/mnt/storage/bzhang/morphgen/runs')
 OUT = SERVER / 'site_preview/acceptance_public_release'
@@ -18,8 +19,10 @@ FILES = {
     'index.html': SERVER / 'site_preview/index.html',
     'viewer/drug_demo_preview.html': SERVER / 'drug_demo_preview/drug_demo_preview.html',
     'viewer/immune_response.js': SERVER / 'drug_demo_preview/immune_response.js',
+    'viewer/virtual_cell.js': SERVER / 'drug_demo_preview/virtual_cell.js',
     'viewer/methodology.html': SERVER / 'drug_demo_preview/methodology.html',
     'viewer/methodology/credits.json': SERVER / 'drug_demo_preview/methodology/credits.json',
+    'viewer/methodology/viewer_virtual_cell.png': SERVER / 'drug_demo_preview/methodology/viewer_virtual_cell.png',
     'viewer/methodology/lung_imc_raw_spatial.png': SERVER / 'drug_demo_preview/methodology/lung_imc_raw_spatial.png',
     'viewer/methodology/cole2024_fig1.jpg': SERVER / 'drug_demo_preview/methodology/cole2024_fig1.jpg',
     'viewer/methodology/cole2024_fig3.jpg': SERVER / 'drug_demo_preview/methodology/cole2024_fig3.jpg',

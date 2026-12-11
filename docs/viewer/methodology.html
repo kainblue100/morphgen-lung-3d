@@ -328,7 +328,7 @@
       <div class="formula">response = 0.5 × proliferation↓ + 0.25 × apoptosis + 0.25 × stress<br>Emax multiplier = clip(0.75 + 0.5 × response, 0.75, 1.25)</div>
       <figure class="figure-card"><a href="./methodology/lincs_33_gene_heatmap.png" target="_blank"><img src="./methodology/lincs_33_gene_heatmap.png" alt="三种药物33个功能基因的归一化CD热图" loading="lazy"></a><figcaption><span class="figure-tag">本项目处理图</span><strong>33 个功能基因热图</strong>CD‑coefficient 不是 log₂FC、绝对 UMI 或配对前后表达；参考零点 0 只是“无差异”的显示约定。</figcaption></figure>
       <div class="table-wrap"><table id="signatureStats"><thead><tr><th>药物</th><th>签名 ID</th><th>响应分数</th><th>Emax 系数</th><th>接入体积</th><th>哈希</th></tr></thead><tbody><tr><td colspan="6" class="loading">正在读取签名统计…</td></tr></tbody></table></div>
-      <figure class="figure-card"><a href="./methodology/viewer_virtual_cell.png" target="_blank"><img src="./methodology/viewer_virtual_cell.png" alt="虚拟细胞药效预测独立视窗" loading="lazy"></a><figcaption><span class="figure-tag">当前交互视窗</span><strong>表达值、筛选与模型联动</strong>阿霉素和紫杉醇只调节探索性 Emax；吉西他滨缺少 PK／组织暴露参数，因此禁止联动体积。</figcaption></figure>
+      <figure class="figure-card"><a href="./methodology/viewer_virtual_cell.png" target="_blank"><img src="./methodology/viewer_virtual_cell.png" alt="统一送药面板中的当前药物虚拟细胞表达视窗" loading="lazy"></a><figcaption><span class="figure-tag">统一送药面板 · 当前药物表达</span><strong>唯一药物选择器、表达值与模型联动</strong>主面板同时控制送药动画和表达签名，弹窗不再提供第二套药物选择。阿霉素和紫杉醇只调节探索性 Emax；吉西他滨缺少 PK／组织暴露参数，因此禁止联动体积；MRTX 不借用其他药物的表达签名。</figcaption></figure>
       <div class="callout danger"><strong>完整限制：</strong>三个源文件的源记录 SHA‑256 与实下载 SHA‑256 均不一致，未通过哈希核验；对照样本 ID 与重复数未随记录提供。STATE／Illumina CellularAI 只借鉴“扰动→表达→表型”的思想，未运行权重。体外签名到肺转移组织及患者的迁移未验证。</div>
     </section>
 

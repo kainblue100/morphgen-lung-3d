@@ -10,15 +10,18 @@ const num = (value, digits = 6) => value === null || value === undefined || valu
 const signed = (value, digits = 6) => value === null || value === undefined || !Number.isFinite(Number(value))
   ? '未提供' : `${Number(value) >= 0 ? '+' : ''}${Number(value).toFixed(digits)}`;
 
+function currentDrugKey() { return $('drugSel')?.value || 'doxorubicin'; }
+function currentDrugLabel() { return $('drugSel')?.selectedOptions?.[0]?.textContent || currentDrugKey(); }
+
 function makePanel() {
   const dialog = document.createElement('section');
   dialog.id = 'vcDialog'; dialog.className = 'vc-dialog'; dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true'); dialog.setAttribute('aria-labelledby', 'vcTitle');
   dialog.innerHTML = `
-    <header class="vc-head"><div><h2 id="vcTitle">虚拟细胞 · 药物扰动表达预测<span class="vc-badge">真实签名驱动</span></h2><div class="vc-sub">SigCom LINCS L1000 Level 5 · MDA-MB-231 · 24 h · 非原版 STATE / CellularAI 推理</div></div><button id="vcCloseBtn" aria-label="关闭虚拟细胞视窗">关闭 Esc</button></header>
+    <header class="vc-head"><div><h2 id="vcTitle">当前药物 · 虚拟细胞表达与送药联动<span class="vc-badge">统一药物选择</span></h2><div class="vc-sub">SigCom LINCS L1000 Level 5 · MDA-MB-231 · 24 h · 非原版 STATE / CellularAI 推理</div></div><button id="vcCloseBtn" aria-label="关闭虚拟细胞视窗">关闭 Esc</button></header>
     <div class="vc-body">
       <div class="vc-toolbar">
-        <label>药物 / 实验条件<select id="vcDrug" aria-label="选择药物签名"></select></label>
+        <div id="vcActiveDrug" class="vc-notice" style="margin:0;flex:1 1 340px"></div>
         <label>功能模块<select id="vcModule"><option value="all">全部基因</option><option value="proliferation">增殖</option><option value="apoptosis">凋亡</option><option value="stress">应激</option></select></label>
         <label>基因检索<input id="vcSearch" placeholder="例如 MKI67" autocomplete="off"></label>
         <button id="vcCsvBtn">导出当前表格 CSV</button>
@@ -26,9 +29,9 @@ function makePanel() {
       <div id="vcNotice" class="vc-notice" role="status"></div><div id="vcMeta" class="vc-meta"></div><div id="vcCards" class="vc-cards"></div>
       <div class="vc-section"><h3>参考零点与给药后差异表达系数热图</h3><div class="vc-legend"><span>负向 CD 系数</span><span class="vc-gradient"></span><span>正向 CD 系数</span><span>参考零点 0 是无差异的显示约定，不是实测 DMSO 绝对表达</span></div><canvas id="vcHeatmap" class="vc-canvas" width="760" height="560" aria-label="所选基因的 LINCS CD 系数热图"></canvas></div>
       <div class="vc-section"><h3>基因差异表达系数与来源统计</h3><div class="vc-tablewrap"><table class="vc-table"><thead><tr><th>基因 / 模块</th><th>参考零点</th><th>给药后 CD-coefficient</th><th>Δ 系数</th><th>归一化 CD</th><th>全签名 |CD| 排名</th><th>其他统计</th></tr></thead><tbody id="vcRows"></tbody></table></div></div>
-      <div class="vc-section"><h3>响应分数如何进入肿瘤体积模型</h3><div id="vcFormula" class="vc-formula"></div></div>
+      <div class="vc-section"><h3>响应分数如何进入当前送药动画</h3><div id="vcFormula" class="vc-formula"></div></div>
       <div class="vc-section"><h3>数据来源与适用边界</h3><div id="vcSource"></div></div>
-    </div><footer class="vc-foot">实测来源：SigCom LINCS L1000 Level 5 体外共识差异签名；CD-coefficient 不是 log₂FC、绝对 UMI 或配对前后表达。跨实验到小鼠肺转移组织及患者的迁移未验证；分数只调节探索性 PK/PD，不是临床疗效或剂量建议。</footer>`;
+    </div><footer class="vc-foot">药物由上方“送药、药效与虚拟细胞”面板统一选择；本视窗不再提供第二套给药控件。CD-coefficient 不是 log₂FC、绝对 UMI 或配对前后表达；分数只调节探索性 PK/PD，不是临床疗效或剂量建议。</footer>`;
   document.body.appendChild(dialog);
   $('vcCloseBtn').onclick = closePanel;
   dialog.addEventListener('keydown', e => {
@@ -41,7 +44,6 @@ function makePanel() {
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
-  $('vcDrug').onchange = () => selectSignature($('vcDrug').value);
   $('vcModule').onchange = () => { state.module = $('vcModule').value; renderGenes(); };
   $('vcSearch').oninput = () => { state.query = $('vcSearch').value.trim().toUpperCase(); renderGenes(); };
   $('vcCsvBtn').onclick = exportCsv;
@@ -49,10 +51,12 @@ function makePanel() {
 
 function renderLoadError() {
   if (!$('vcNotice') || !state.error) return;
+  state.signature = null;
+  $('vcActiveDrug').innerHTML = `<b>当前送药药物：${esc(currentDrugLabel())}</b><br>药物只在主面板选择。`;
   $('vcNotice').className = 'vc-notice vc-error';
   $('vcNotice').textContent = `无数据：${state.error}；不回退为虚构表达、均匀递送或默认疗效。`;
   for (const id of ['vcMeta', 'vcCards', 'vcFormula', 'vcSource']) if ($(id)) $(id).innerHTML = '';
-  for (const id of ['vcDrug', 'vcModule', 'vcSearch', 'vcCsvBtn']) if ($(id)) $(id).disabled = true;
+  for (const id of ['vcModule', 'vcSearch', 'vcCsvBtn']) if ($(id)) $(id).disabled = true;
   if ($('vcRows')) $('vcRows').innerHTML = '<tr><td colspan="7">无数据：签名文件不可用</td></tr>';
   const canvas = $('vcHeatmap');
   if (canvas) {
@@ -62,17 +66,25 @@ function renderLoadError() {
   }
 }
 
+function clearExpression(message) {
+  state.signature = null;
+  $('vcActiveDrug').innerHTML = `<b>当前送药药物：${esc(currentDrugLabel())}</b><br>与主面板和送药动画使用同一药物选择。`;
+  $('vcNotice').className = 'vc-notice vc-error'; $('vcNotice').textContent = message;
+  for (const id of ['vcMeta', 'vcCards', 'vcFormula', 'vcSource']) $(id).innerHTML = '';
+  for (const id of ['vcModule', 'vcSearch', 'vcCsvBtn']) $(id).disabled = true;
+  $('vcRows').innerHTML = '<tr><td colspan="7">无数据：当前药物没有可用的 LINCS 表达签名</td></tr>';
+  const canvas = $('vcHeatmap'), ctx = canvas.getContext('2d');
+  canvas.height = 150; ctx.fillStyle = '#10151a'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.font = '14px system-ui'; ctx.fillStyle = '#e5b2b2'; ctx.fillText('无数据：不借用其他药物的表达签名',18,68);
+}
+
 function openPanel() {
   if (!$('vcDialog')) makePanel();
   $('vcDialog').classList.add('open');
   $('vcCloseBtn').focus();
   if (state.error) renderLoadError();
   else if (!state.data && !state.loading) loadData();
-  else if (state.data) {
-    for (const id of ['vcDrug', 'vcModule', 'vcSearch', 'vcCsvBtn']) $(id).disabled = false;
-    if (!$('vcDrug').options.length) $('vcDrug').innerHTML = state.data.signatures.map(s => `<option value="${esc(s.id)}">${esc(s.drug_name)} · ${num(s.concentration, 2)} ${esc(s.concentration_unit)}</option>`).join('');
-    selectSignature(state.signature?.id || state.data.signatures[0].id);
-  }
+  else if (state.data) selectDrug(currentDrugKey());
 }
 function closePanel() { if ($('vcDialog')) $('vcDialog').classList.remove('open'); if ($('vcOpenBtn')) $('vcOpenBtn').focus(); }
 
@@ -90,30 +102,38 @@ function installModel(data) {
 async function loadData() {
   if (state.loading) return;
   state.loading = true;
-  if ($('vcOpenBtn')) $('vcOpenBtn').textContent = '虚拟细胞：载入真实签名…';
+  if ($('vcOpenBtn')) $('vcOpenBtn').textContent = '正在载入当前药物的真实签名…';
   try {
     const response = await fetch(VC_URL, { cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP ${response.status}：服务器未提供签名文件`);
     const data = await response.json();
     if (!Array.isArray(data.signatures) || !data.signatures.length) throw new Error('签名为空');
     state.data = data; state.error = null; installModel(data);
-    if ($('vcDrug')) {
-      $('vcDrug').innerHTML = data.signatures.map(s => `<option value="${esc(s.id)}">${esc(s.drug_name)} · ${num(s.concentration, 2)} ${esc(s.concentration_unit)}</option>`).join('');
-      selectSignature(data.signatures[0].id);
-    }
-    if ($('vcOpenBtn')) { $('vcOpenBtn').disabled = false; $('vcOpenBtn').textContent = '虚拟细胞药效预测 · 真实表达签名'; }
+    if ($('vcDialog')) selectDrug(currentDrugKey());
+    if ($('vcOpenBtn')) { $('vcOpenBtn').disabled = false; $('vcOpenBtn').textContent = '查看当前药物的基因表达与联动依据'; }
   } catch (error) {
     state.data = null; state.signature = null; state.error = String(error.message || error); installModel(null);
     renderLoadError();
-    if ($('vcOpenBtn')) $('vcOpenBtn').textContent = '虚拟细胞：无数据（点击查看）';
+    if ($('vcOpenBtn')) $('vcOpenBtn').textContent = '当前药物表达：无数据（点击查看）';
   } finally { state.loading = false; }
+}
+
+function selectDrug(drugKey) {
+  if (!state.data || !$('vcDialog')) return;
+  const signature = state.data.signatures.find(s => s.drug_key === drugKey);
+  if (!signature) {
+    clearExpression(`${currentDrugLabel()}：没有匹配的 LINCS 表达签名；不显示其他药物的热图或响应分数。MRTX1257 的肺癌 IMC 证据请直接在主面板查看。`);
+    return;
+  }
+  selectSignature(signature.id);
 }
 
 function selectSignature(id) {
   if (!state.data) return;
   state.signature = state.data.signatures.find(s => s.id === id) || null;
   if (!state.signature) return;
-  if ($('vcDrug') && $('vcDrug').value !== id) $('vcDrug').value = id;
+  for (const id of ['vcModule', 'vcSearch', 'vcCsvBtn']) $(id).disabled = false;
+  $('vcActiveDrug').innerHTML = `<b>当前送药药物：${esc(currentDrugLabel())}</b><br>实验签名：${esc(state.signature.drug_name)} · ${num(state.signature.concentration, 2)} ${esc(state.signature.concentration_unit)} · ${state.signature.treatment_hours} h。药物只在主面板选择。`;
   renderSummary(); renderGenes();
 }
 
@@ -184,8 +204,17 @@ function exportCsv() {
 const openButton = $('vcOpenBtn');
 if (openButton) openButton.onclick = openPanel;
 window.__virtualCellCtl = {
-  open: openPanel, close: closePanel, load: loadData,
-  select(id) { if (!$('vcDialog')) makePanel(); selectSignature(id); },
+  open: openPanel, close: closePanel, load: loadData, selectDrug,
+  select(id) {
+    const signature = state.data?.signatures?.find(s => s.id === id);
+    if (signature && $('drugSel') && $('drugSel').value !== signature.drug_key) {
+      $('drugSel').value = signature.drug_key;
+      $('drugSel').dispatchEvent(new Event('change'));
+    } else {
+      if (!$('vcDialog')) makePanel();
+      if (signature) selectSignature(id);
+    }
+  },
   filter(module = 'all', query = '') {
     state.module = module; state.query = String(query).trim().toUpperCase();
     if ($('vcModule')) $('vcModule').value = module;
@@ -193,7 +222,7 @@ window.__virtualCellCtl = {
     renderGenes();
   },
   selectedGenes,
-  report() { const s = state.signature, r = s?.response; return { loaded: !!state.data, error: state.error, signature: s?.id, drug: s?.drug_key, source: s?.source?.record_url, response: r || null, visibleGenes: selectedGenes().length, panelOpen: !!$('vcDialog')?.classList.contains('open'), errors: window.__errs || [] }; },
+  report() { const s = state.signature, r = s?.response; return { loaded: !!state.data, error: state.error, signature: s?.id, drug: s?.drug_key, unifiedDrug: currentDrugKey(), independentDrugSelectors: document.querySelectorAll('#vcDrug').length, source: s?.source?.record_url, response: r || null, visibleGenes: selectedGenes().length, panelOpen: !!$('vcDialog')?.classList.contains('open'), errors: window.__errs || [] }; },
   validate() {
     const signatures = state.data?.signatures || [], issues = [];
     for (const s of signatures) {
