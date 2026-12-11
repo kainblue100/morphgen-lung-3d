@@ -1,0 +1,48 @@
+{
+  "schema": "morphgen-immune-build-log-1.0",
+  "generated_utc": "2026-12-11T02:25:32.880900+00:00",
+  "processing_host": "bzhang@10.13.8.200",
+  "script": "/mnt/storage/bzhang/morphgen/scripts/build_immune_response.py",
+  "input": {
+    "path": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/data/hybrid/dynamics/mda_demo.json",
+    "sha256": "34a85d047e959cbbcefcd6ca95016f18b98c0d9527bc51753a3e1e382577c3c8"
+  },
+  "seed": 20261211,
+  "particle_count": 720,
+  "counts_by_type": {
+    "mdsc": 240,
+    "dc": 220,
+    "cd8": 260
+  },
+  "path_cap": 192,
+  "path_length_um": {
+    "min": 79.65000000000029,
+    "median": 851.405,
+    "max": 1376.2600000000025
+  },
+  "verification": {
+    "all_vertices_from_declared_vessel_or_target_paths": true,
+    "route_all_voxels_inside_c3_mask": true,
+    "diffusion_all_voxels_inside_target_mask": true,
+    "no_cross_specimen_geometry": true,
+    "independent_immune_recruitment_validation": "unverified",
+    "perfusion_and_flow_direction": "unverified"
+  },
+  "outputs": {
+    "immune_response_evidence.json": {
+      "path": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/data/hybrid/dynamics/immune_response_evidence.json",
+      "bytes": 14067,
+      "sha256": "12c41c520dec5a05dd011e3a347e2a4664f4b8b9e01828b9122db71f41792817"
+    },
+    "mda_demo_immune.bin": {
+      "path": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/data/hybrid/dynamics/mda_demo_immune.bin",
+      "bytes": 2223384,
+      "sha256": "2d6777a7ce4048639e28773369614de940712d6e426d512f21db48596aa65650"
+    },
+    "immune_response_evidence.png": {
+      "path": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/methodology/immune_response_evidence.png",
+      "bytes": 161865,
+      "sha256": "1525e7df01811a75bdd2ea180ab2a11bdedee4a0de3fbde05580e1d60bef7365"
+    }
+  }
+}

@@ -272,10 +272,11 @@
           <tr><td>呼吸</td><td>文献小鼠常数</td><td>180/min；整体器官扩张动画</td><td>不是肺叶差异顺应性或真实通气</td></tr>
           <tr><td>单病灶送药</td><td>MDA_lung2 同标本 ROI 与血管</td><td>固定入口、弧长推进、跨阈值到达、局部显影后淡出</td><td>示意路径不等于验证供血或组织剂量</td></tr>
           <tr><td>PK／PD</td><td>文献典型参数</td><td>双指数血浆曲线、肿瘤 uptake ODE、Emax／Hill 与延迟</td><td>不是实测疗效、临床预测或剂量建议</td></tr>
+          <tr><td>三类型免疫外推</td><td>4T1 乳腺癌与 B16F1 黑色素瘤文献</td><td>MDSC、DC、CD8 分类型时钟；720 个固定种子符号仅沿 MDA ROI 已核验路径移动</td><td>不是 NSG 标本实测免疫、绝对细胞数或真实招募路线</td></tr>
         </tbody>
       </table></div>
       <h3>7.2 送药镜头的事件顺序</h3>
-      <p>演示使用确定性时钟：定位病灶 → 同一团蓝色示踪沿连续分支推进 → 跨过到达阈值后才触发局部信号 → 局部响应随时间推进 → 淡出并允许复位。非目标病灶不联动发光；没有有效掩膜就不生成组织扩散。</p>
+      <p>演示使用确定性时钟：定位病灶 → 同一团蓝色示踪沿连续分支推进 → 跨过到达阈值后才触发局部信号 → 局部响应随时间推进 → 淡出并允许复位。非目标病灶不联动发光；没有有效掩膜就不生成组织扩散。勾选免疫外推后，MDSC／DC／CD8 仍须等到到达事件才出现，暂停、拖动时间和重播读取同一药效时钟。</p>
       <div class="keyframes" aria-label="送药演示关键帧">
         <figure><a href="./methodology/drug_frame_0s.png" target="_blank"><img src="./methodology/drug_frame_0s.png" alt="送药演示0秒" loading="lazy"></a><figcaption>0 s · 定位</figcaption></figure>
         <figure><a href="./methodology/drug_frame_2s.png" target="_blank"><img src="./methodology/drug_frame_2s.png" alt="送药演示2秒" loading="lazy"></a><figcaption>2 s · 血管内推进</figcaption></figure>
@@ -286,7 +287,20 @@
         <figure class="figure-card"><a href="./methodology/drug_exploratory_pk_curves.png" target="_blank"><img src="./methodology/drug_exploratory_pk_curves.png" alt="阿霉素与紫杉醇文献参数PK曲线" loading="lazy"></a><figcaption><span class="figure-tag">文献参数探索</span><strong>血浆 Cp 与肿瘤 Ct</strong>由当前 drug_model2.json 重算；参考剂量分别为 2.5 和 15 mg/kg，不是本标本实测浓度。</figcaption></figure>
         <figure class="figure-card"><a href="./methodology/drug_response_panel.png" target="_blank"><img src="./methodology/drug_response_panel.png" alt="到达后药效时间响应面板" loading="lazy"></a><figcaption><span class="figure-tag synthetic">探索性响应</span><strong>到达后随时间变化</strong>与送药按钮、药效时间滑块联动；体积变化由文献 PK／PD 与启发式状态敏感性产生。</figcaption></figure>
       </div>
-      <div class="callout danger"><strong>NSG 免疫边界：</strong>宿主缺少功能性 T／B／NK 细胞。文献免疫外推默认关闭，显示粒子不代表该动物发生了适应性免疫浸润。</div>
+      <h3>7.3 给药后免疫：实测终点与显示插值分开</h3>
+      <p><strong>阿霉素</strong>使用三类独立显示时钟：MDSC 先减少、随后部分恢复；DC 较晚进入并出现 CD86 激活光晕；CD8 更晚进入，随后呈现 IFNγ／GZMB／穿孔素功能锚点。<strong>紫杉醇</strong>缺少匹配的单药同模型时间序列，因此不生成免疫外推，也不复用阿霉素曲线。</p>
+      <figure class="figure-card"><a href="./methodology/immune_response_evidence.png" target="_blank"><img src="./methodology/immune_response_evidence.png" alt="阿霉素MDSC、DC和CD8三类免疫显示曲线与实测终点" loading="lazy"></a><figcaption><span class="figure-tag synthetic">文献外推＋显示插值</span><strong>曲线不是实测时间序列。</strong>实测终点以文字保留原论文模型、时间、均值、标准差和分母；曲线中的中间索引只为连续动画服务。</figcaption></figure>
+      <div class="table-wrap"><table>
+        <thead><tr><th>类型／药物</th><th>文献实测依据</th><th>当前动画</th><th>外推边界</th></tr></thead>
+        <tbody>
+          <tr><td>MDSC · DOX</td><td>Alizadeh 2014，4T1／BALB/c；最后一次给药后 48、120 h 减少，264 h 部分恢复</td><td>暗橙符号减少后部分返回</td><td>显示索引不是残留比例；脾／血结果不称为肺局部实测</td></tr>
+          <tr><td>DC · DOX</td><td>Zhao 2024，192 h：DC／CD45 31.9±3.23% vs 15.7±5.89%；CD86+ DC 20.8±2.18% vs 15.1±3.57%</td><td>金色符号较晚进入，激活光晕渐强</td><td>B16F1 黑色素瘤跨癌种外推；不是绝对细胞数</td></tr>
+          <tr><td>CD8 · DOX</td><td>Alizadeh 2014 的乳腺癌时序；Zhao 2024：CD8／CD3 20.9±7.77% vs 11.4±2.85%，并测 IFNγ／GZMB／perforin</td><td>青绿符号最迟进入，在病灶局部聚集并激活</td><td>不同研究不把百分比拼成一条“实测曲线”；局部位置只是可视化映射</td></tr>
+          <tr><td>PTX</td><td>现有证据为 PTX＋GM-CSF 疫苗或 PTX＋巨噬细胞干预等联合方案</td><td>显示证据缺口，不生成送达后免疫信号</td><td>联合治疗效应不能冒充 PTX 单药效应</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small">可机读证据、原始比例与来源：<a href="./data/hybrid/dynamics/immune_response_evidence.json" target="_blank">immune_response_evidence.json</a>；固定种子路径和输入哈希：<a href="./data/hybrid/dynamics/immune_response_build_log.json" target="_blank">immune_response_build_log.json</a>。构建脚本为 <span class="mono">scripts/viewer_pipeline/build_immune_response.py</span>。</p>
+      <div class="callout danger"><strong>NSG 免疫边界：</strong>宿主缺少功能性 T／B／NK 细胞。文献免疫外推默认关闭，显示符号不代表该动物发生了适应性免疫浸润；同标本路径也不证明免疫细胞真实招募、供血关系或流向。</div>
     </section>
 
     <section class="step" id="virtual-cell" data-step>
@@ -321,6 +335,7 @@
           <tr><td>Visium 空间映射</td><td class="mono">FORCED_CROSS_SPECIMEN_DISPLAY_MAPPING</td><td>表达实测，映射位置非实测</td></tr>
           <tr><td>独立几何误差</td><td>无跨通道共视地标</td><td>标为未验证，不以坐标共享声称 0 µm TRE</td></tr>
           <tr><td>LINCS 文件完整性</td><td>3／3 源记录与下载哈希不一致</td><td>保留两种摘要，不宣称验证通过</td></tr>
+          <tr><td>免疫外推</td><td>720 个符号的路径顶点 100% 来自声明的 ROI 路径；独立免疫招募与灌注未验证</td><td>只通过几何边界检查，不把外部文献当作本标本免疫实测</td></tr>
         </tbody>
       </table></div>
       <h3>9.2 仍需采集的真实数据</h3>
@@ -331,6 +346,7 @@
         <li>治疗组肿瘤生长曲线，以及 MALDI 或荧光切片中的空间药物分布。</li>
         <li>24 h／72 h／7 d 给药后 scRNA／Visium，校准细胞状态迁移而非仅调 Emax。</li>
         <li>GSE299393 FASTQ 的 GRCh38＋mm10 混合比对，恢复宿主细胞普查；免疫完整宿主另行实验。</li>
+        <li>同一肺病灶在 DOX 后 48／120／192／264 h 的 MDSC、DC／CD86、CD8／IFNγ／GZMB／perforin 空间计数，以及 PTX 单药匹配时间序列。</li>
         <li>肿瘤区域活体微血管流速、压力和局部组织顺应性，替换文献常数。</li>
       </ol>
       <h3>9.3 服务器产物与复现入口</h3>
@@ -340,6 +356,7 @@
           <tr><td>方法页图表与统计</td><td class="mono">/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/methodology/</td></tr>
           <tr><td>图表构建脚本</td><td class="mono">/mnt/storage/bzhang/morphgen/scripts/build_methodology_assets.py</td></tr>
           <tr><td>构建日志</td><td class="mono">/mnt/storage/bzhang/morphgen/logs/methodology_assets.log</td></tr>
+          <tr><td>免疫证据、路径与验收</td><td class="mono">/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_immune_response/；日志 logs/immune_response_build.log 与 immune_response_acceptance.log</td></tr>
           <tr><td>光片原始体</td><td class="mono">/mnt/storage/bzhang/morphgen/data/lego/</td></tr>
           <tr><td>Visium / scRNA 源文件</td><td class="mono">/home/bzhang/Kludt/spatial_dyn/</td></tr>
           <tr><td>CODA 连续切片与分类体</td><td class="mono">/home/bzhang/Kludt/coda3d_run/</td></tr>
@@ -356,6 +373,9 @@
         <li><cite>Kiemen et al. CODA: quantitative 3D reconstruction of large tissues at cellular resolution.</cite> Nature Methods, 2022. DOI <a href="https://doi.org/10.1038/s41592-022-01650-9" target="_blank" rel="noopener">10.1038/s41592-022-01650-9</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10500590/" target="_blank" rel="noopener">PMC 作者手稿</a>。原图权利归作者／出版方，未按 CC0 处理。</li>
         <li><cite>Venkat et al. AAnet Resolves a Continuum of Spatially Localized Cell States to Unveil Intratumoral Heterogeneity.</cite> Cancer Discovery, 2025. DOI <a href="https://doi.org/10.1158/2159-8290.CD-24-0684" target="_blank" rel="noopener">10.1158/2159-8290.CD-24-0684</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12498099/" target="_blank" rel="noopener">PMC 全文</a>。CC BY‑NC‑ND 4.0，原图未修改。</li>
         <li><cite>Evangelista et al. SigCom LINCS: data and metadata search engine for a million gene expression signatures.</cite> Nucleic Acids Research, 2022. DOI <a href="https://doi.org/10.1093/nar/gkac328" target="_blank" rel="noopener">10.1093/nar/gkac328</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9252724/" target="_blank" rel="noopener">PMC 全文</a>。CC BY‑NC 4.0。</li>
+        <li><cite>Alizadeh et al.</cite> Cancer Research, 2014：4T1 乳腺癌中 DOX 后 MDSC 的减少／恢复及 T 细胞功能时序。DOI <a href="https://doi.org/10.1158/0008-5472.CAN-13-1545" target="_blank" rel="noopener">10.1158/0008-5472.CAN-13-1545</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3896092/" target="_blank" rel="noopener">PMC 全文</a>。</li>
+        <li><cite>Zhao et al.</cite> Frontiers in Immunology, 2024：B16F1 黑色素瘤中 DOX 后 DC、CD86、CD8 与细胞毒性功能终点。DOI <a href="https://doi.org/10.3389/fimmu.2024.1302751" target="_blank" rel="noopener">10.3389/fimmu.2024.1302751</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10879401/" target="_blank" rel="noopener">PMC 全文</a>。CC BY。</li>
+        <li><cite>Mattarollo et al.</cite> Cancer Research, 2011：乳腺癌模型中 DOX、CD8 与 IFNγ 机制支持，PMID <a href="https://pubmed.ncbi.nlm.nih.gov/21646474/" target="_blank" rel="noopener">21646474</a>；<cite>Pfannenstiel et al.</cite> 2010 与 <cite>Ruffell et al.</cite> 2014 仅用于说明 PTX 联合治疗证据边界，未冒充单药曲线。</li>
         <li><cite>Gamper et al. PanNuke Dataset Extension</cite> 与 <cite>Graham et al. HoverNet</cite>：用于细胞核分割与类型先验；<cite>Kong &amp; Lu, CellSqueeze3D</cite>：用于路线 A 的合成细胞立体化思路。</li>
       </ol>
       <h3>逐图来源与许可</h3>

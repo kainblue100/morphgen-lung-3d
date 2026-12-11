@@ -46,6 +46,7 @@
 | scanpy 模块评分 + Leiden 聚类 | scanpy 1.11 | scRNA 细胞状态注释（簇级区分度命名） | 13 簇：增殖×4、免疫信号×3、代谢×3、EMT×2、缺氧×1 |
 | 留出切片插值验证 | 本项目实现 | 补层能力边界实测 | Dice：肺泡 0.35–0.39、血管 0.14–0.48（10µm 间距） |
 | 双房室 PK + Emax PD | 参数见 `drug_model.json` 逐项来源 | 药物模拟（阿霉素/紫杉醇） | 浓度曲线、负荷曲线、状态演变 |
+| 分类型免疫文献外推 | Alizadeh 2014；Zhao 2024；Mattarollo 2011 | DOX 后 MDSC／DC／CD8 的独立时序与激活动画；PTX 显示单药证据缺口 | 720 个 ROI 固定路径符号、实测终点表、证据 JSON |
 | 逐顶点血管距离（KD 树） | scipy | 药物递送梯度 exp(-d/150µm) | 3 个肿瘤网格的距离场 |
 | 高斯预平滑 + Taubin + fast-simplification | trimesh | 肺叶实测网格真实感重建（30k 顶点，坐标轴对齐验证） | mda_lobe_silhouette_smooth |
 | L-R 簇间互作启发式 | CellTalkDB + scanpy | 多细胞通讯模块 | lr_interactions.json（top pair LGALS1→ITGB1） |
@@ -66,6 +67,14 @@
 - 三个源文件大小与源记录一致，但源记录 SHA-256 与实下载 SHA-256 均不一致；页面同时保留两种摘要并标注“未通过哈希核验”。对照样本 ID 与重复数未随签名提供。
 - 构建：`scripts/build_virtual_cell_signatures.py`；数据：`docs/viewer/data/hybrid/dynamics/virtual_cell_signatures.json`；服务器浏览器验收：`scripts/validate_virtual_cell.py`。
 
+## 给药后免疫文献外推（默认关闭）
+
+- **阿霉素**：MDSC 依据 Alizadeh et al. 2014 的 4T1 乳腺癌时序呈现减少后部分恢复；DC 与 CD8 依据该文及 Zhao et al. 2024 的实测终点分别呈现延迟进入和激活。Mattarollo et al. 2011 提供乳腺癌 CD8／IFNγ 机制支持。
+- **紫杉醇**：缺少匹配的单药同模型时间序列，不生成免疫曲线。PTX＋GM-CSF 疫苗或 PTX＋巨噬细胞干预的联合治疗证据没有被冒充为单药效应。
+- 动画有 720 个固定种子显示符号，路径顶点全部来自 MDA_lung2 同标本已核验的血管与目标病灶掩膜路径；不跨标本撒点。文献比例、动画显示索引和局部位置映射分别保存，插值不称为新增测量点。
+- **MDA_lung2 为 NSG 宿主**，无功能性 T／B／NK；这一层是免疫完整宿主的跨模型外推，不是当前标本实测免疫或临床预测。
+- 构建：`scripts/viewer_pipeline/build_immune_response.py`；证据：`docs/viewer/data/hybrid/dynamics/immune_response_evidence.json`；服务器验收：`scripts/viewer_pipeline/validate_immune_response.py`，报告位于服务器 `runs/drug_demo_preview/acceptance_immune_response/report.json`。
+
 ## 定量质控摘要
 
 - 生成体判别验证：REAL 0.907 / XY 0.003 / XZ 0.060 / YZ 0.051（XY 各向同性良好，Z 方向仍弱）
@@ -78,7 +87,7 @@
 
 - 路线 A 组织为**生成模型产物**，不对应任何真实病人样本；血管树为程序化占位支架。
 - 路线 B 混合器官为**合成拼合体**，不代表任何真实动物；跨标本变形为发明，不代表真实解剖关系。
-- NSG 宿主无 T/B/NK 细胞，免疫动态仅限髓系；药物 PK/PD 为文献典型值，**未在本模型实测**。
+- NSG 宿主无功能性 T/B/NK；本标本不模拟适应性免疫实测过程。可选的 MDSC／DC／CD8 层为外部文献外推并默认关闭；药物 PK/PD 为文献典型值，**未在本模型实测**。
 - 校准所需补采的真实数据清单：[`viewer/data/hybrid/dynamics/drug_model.json`](docs/viewer/data/hybrid/dynamics/drug_model.json) 的 `data_gaps_for_real_calibration` 字段。
 
 ## 仓库结构
