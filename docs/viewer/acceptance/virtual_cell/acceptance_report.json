@@ -1,0 +1,312 @@
+{
+  "preview_url_temporary": "http://127.0.0.1:52629/drug_demo_preview.html",
+  "server_root": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview",
+  "checks": {
+    "three_valid_real_signatures": true,
+    "different_drugs_have_distinct_responses": true,
+    "each_signature_has_33_genes_and_12327_source_rows": true,
+    "all_source_hash_mismatches_remain_visible_in_data": true,
+    "doxorubicin_response_matches_server_build": true,
+    "paclitaxel_response_matches_server_build": true,
+    "gemcitabine_response_close_to_server_build": true,
+    "cd_coefficient_not_mislabeled_as_log2fc": true,
+    "null_statistics_show_not_provided_not_zero": true,
+    "source_and_hash_warning_visible": true,
+    "no_tahoe_or_paired_dmso_claim": true,
+    "gene_module_and_text_filter_work": true,
+    "csv_export_contains_real_cd_values": true,
+    "paclitaxel_selector_updates_signature": true,
+    "gemcitabine_selector_updates_signature": true,
+    "gemcitabine_expression_only_no_pkpd": true,
+    "escape_closes_and_restores_focus": true,
+    "gemcitabine_not_in_pkpd_drug_selector": true,
+    "doxorubicin_real_signature_linked_to_emax": true,
+    "doxorubicin_emax_effect_changes_volume_curve": true,
+    "paclitaxel_real_signature_linked_to_emax": true,
+    "paclitaxel_emax_effect_changes_volume_curve": true,
+    "drug_baseline_no_drug_no_tracer": true,
+    "drug_target_dark_before_arrival": true,
+    "drug_no_shrink_before_arrival": true,
+    "drug_non_target_lesions_unchanged": true,
+    "drug_low_frame_jump_does_not_miss_arrival": true,
+    "drug_first_signal_after_arrival": true,
+    "drug_linked_response_starts_after_arrival": true,
+    "drug_target_volume_decreases_with_time": true,
+    "drug_target_geometry_follows_volume_curve": true,
+    "drug_response_panel_and_slider_linked": true,
+    "drug_no_immune_layer_by_default": true,
+    "drug_diffusion_confined_to_declared_paths": true,
+    "drug_route_confined_to_vessel": true,
+    "drug_replay_deterministic": true,
+    "drug_reset_restores": true,
+    "drug_missing_path_or_data_blocks_delivery": true,
+    "zero_console_errors": true,
+    "zero_404": true,
+    "zero_request_failures": true,
+    "missing_json_explicitly_reports_no_data": true,
+    "missing_json_displays_empty_state_and_discontrols": true,
+    "missing_json_does_not_fabricate_signature_or_emax": true
+  },
+  "screenshots": {
+    "doxorubicin": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_virtual_cell/virtual_cell_doxorubicin.png",
+    "paclitaxel": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_virtual_cell/virtual_cell_paclitaxel.png",
+    "gemcitabine": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_virtual_cell/virtual_cell_gemcitabine.png",
+    "missing_data": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_virtual_cell/virtual_cell_missing_data.png"
+  },
+  "signature_validation": {
+    "signatures": 3,
+    "distinct_responses": true,
+    "issues": [],
+    "pass": true
+  },
+  "drugs": {
+    "doxorubicin": {
+      "id": "cce5472b-8de5-5653-ac04-ae6e41808b46",
+      "response": {
+        "proliferation_score": 0.30506015406267933,
+        "apoptosis_score": 0.301692919246942,
+        "stress_score": 0.33117332647631675,
+        "response_score": 0.3107466384621544,
+        "emax_multiplier": 0.9053733192310772,
+        "normalization_effect": 0.018223668999999998,
+        "n_module_genes": {
+          "proliferation": 11,
+          "apoptosis": 10,
+          "stress": 12
+        }
+      },
+      "pkpd_linked": true,
+      "gene_count": 33,
+      "rows": 12327,
+      "hash_match": false,
+      "scale": 0.9053733192310772
+    },
+    "paclitaxel": {
+      "id": "e5ef4b5d-4f63-55a0-ba20-a43d6e93652c",
+      "response": {
+        "proliferation_score": 0.6363636363636364,
+        "apoptosis_score": 0.12320202918523157,
+        "stress_score": 0.0646119432188253,
+        "response_score": 0.3651353112828324,
+        "emax_multiplier": 0.9325676556414162,
+        "normalization_effect": 0.018223668999999998,
+        "n_module_genes": {
+          "proliferation": 11,
+          "apoptosis": 10,
+          "stress": 12
+        }
+      },
+      "pkpd_linked": true,
+      "gene_count": 33,
+      "rows": 12327,
+      "hash_match": false,
+      "scale": 0.9325676556414162
+    },
+    "gemcitabine": {
+      "id": "7fed96fb-6d0e-550c-997c-7abc14e720a4",
+      "response": {
+        "proliferation_score": 0.2677897478972389,
+        "apoptosis_score": 0.3788043944389025,
+        "stress_score": 0.2765161614820814,
+        "response_score": 0.29772501292886544,
+        "emax_multiplier": 0.8988625064644327,
+        "normalization_effect": 0.018223668999999998,
+        "n_module_genes": {
+          "proliferation": 11,
+          "apoptosis": 10,
+          "stress": 12
+        }
+      },
+      "pkpd_linked": false,
+      "gene_count": 33,
+      "rows": 12327,
+      "hash_match": false,
+      "scale": null
+    }
+  },
+  "linkage": {
+    "gemOption": false,
+    "doxorubicin": {
+      "linked": {
+        "status": "linked",
+        "signature_id": "cce5472b-8de5-5653-ac04-ae6e41808b46",
+        "drug_key": "doxorubicin",
+        "source": "https://lincs-dcic.s3.amazonaws.com/LINCS-sigs-2021/cd/cp/L1000_LINCS_DCIC_REP.B026_MDAMB231_24H_L20_doxorubicin_0.74uM.tsv",
+        "response_score": 0.3107466384621544,
+        "emax_multiplier": 0.9053733192310772,
+        "emax_multiplier_applied": 0.9053733192310772,
+        "note": "真实 LINCS 签名调节探索性 Emax；非实测疗效"
+      },
+      "unlinked": {
+        "status": "unavailable",
+        "signature_id": null,
+        "drug_key": "doxorubicin",
+        "source": null,
+        "response_score": null,
+        "emax_multiplier": null,
+        "emax_multiplier_applied": 1,
+        "note": "无签名，未使用虚拟细胞调节"
+      },
+      "linkedFinal": 0.8292652292373699,
+      "unlinkedFinal": 0.7544183311671324,
+      "note": "真实 LINCS 签名调节探索性 Emax；非实测疗效"
+    },
+    "paclitaxel": {
+      "linked": {
+        "status": "linked",
+        "signature_id": "e5ef4b5d-4f63-55a0-ba20-a43d6e93652c",
+        "drug_key": "paclitaxel",
+        "source": "https://lincs-dcic.s3.amazonaws.com/LINCS-sigs-2021/cd/cp/L1000_LINCS_DCIC_REP.B009_MDAMB231_24H_H20_paclitaxel_0.74uM.tsv",
+        "response_score": 0.3651353112828324,
+        "emax_multiplier": 0.9325676556414162,
+        "emax_multiplier_applied": 0.9325676556414162,
+        "note": "真实 LINCS 签名调节探索性 Emax；非实测疗效"
+      },
+      "unlinked": {
+        "status": "unavailable",
+        "signature_id": null,
+        "drug_key": "paclitaxel",
+        "source": null,
+        "response_score": null,
+        "emax_multiplier": null,
+        "emax_multiplier_applied": 1,
+        "note": "无签名，未使用虚拟细胞调节"
+      },
+      "linkedFinal": 0.08941334008683095,
+      "unlinkedFinal": 0.0740930307630834,
+      "note": "真实 LINCS 签名调节探索性 Emax；非实测疗效"
+    }
+  },
+  "drug_acceptance": {
+    "baseline_no_drug_no_tracer": true,
+    "target_dark_before_arrival": true,
+    "no_shrink_before_arrival": true,
+    "non_target_lesions_unchanged": true,
+    "low_frame_jump_does_not_miss_arrival": true,
+    "first_signal_after_arrival": true,
+    "linked_response_starts_after_arrival": true,
+    "target_volume_decreases_with_time": true,
+    "target_geometry_follows_volume_curve": true,
+    "response_panel_and_slider_linked": true,
+    "no_immune_layer_by_default": true,
+    "diffusion_confined_to_declared_paths": true,
+    "route_confined_to_vessel": true,
+    "replay_deterministic": true,
+    "reset_restores": true,
+    "missing_path_or_data_blocks_delivery": true,
+    "responseSeries": {
+      "at4": {
+        "arrived": true,
+        "firstSignal": 4,
+        "nonTargetsUnchanged": true,
+        "immuneVisible": false,
+        "volume": 1.017882693063328,
+        "simT": 4.799999999999999,
+        "hasSim": true
+      },
+      "at6": {
+        "volume": 0.9248382816592132,
+        "simT": 16.799999999999997,
+        "geometryHash": "67a9081f"
+      },
+      "at10": {
+        "volume": 0.11585934515608431,
+        "simT": 112.8,
+        "nonTargetsUnchanged": true,
+        "immuneVisible": false,
+        "panelOpen": true,
+        "geometryChanged": true
+      },
+      "seek": {
+        "simT": 47.99999999999999,
+        "slider": 48,
+        "paused": true
+      }
+    },
+    "normalReset": {
+      "camera": true,
+      "materials": true,
+      "visibility": true,
+      "interactions": true,
+      "targetGeometry": true
+    },
+    "jumpEvents": [
+      {
+        "type": "start",
+        "t": 0
+      },
+      {
+        "type": "arrival_threshold_crossed",
+        "detected_at": 5,
+        "threshold_time": 3.2
+      },
+      {
+        "type": "linked_response_started",
+        "drug": "paclitaxel",
+        "dose_mgkg": 2.5,
+        "t": 5,
+        "response_days": 7,
+        "virtual_cell": {
+          "status": "linked",
+          "signature_id": "e5ef4b5d-4f63-55a0-ba20-a43d6e93652c",
+          "drug_key": "paclitaxel",
+          "source": "https://lincs-dcic.s3.amazonaws.com/LINCS-sigs-2021/cd/cp/L1000_LINCS_DCIC_REP.B009_MDAMB231_24H_H20_paclitaxel_0.74uM.tsv",
+          "response_score": 0.3651353112828324,
+          "emax_multiplier": 0.9325676556414162,
+          "emax_multiplier_applied": 0.9325676556414162,
+          "note": "真实 LINCS 签名调节探索性 Emax；非实测疗效"
+        }
+      },
+      {
+        "type": "first_local_signal",
+        "t": 5,
+        "after_arrival": true
+      }
+    ],
+    "errors": []
+  },
+  "runtime": {
+    "console_errors": [],
+    "page_errors": [],
+    "request_failures": [],
+    "http_errors": [],
+    "resource_count": 47,
+    "resource_transfer_bytes": 26908646
+  },
+  "missing_data": {
+    "notice": "无数据：HTTP 404：服务器未提供签名文件；不回退为虚构表达、均匀递送或默认疗效。",
+    "report": {
+      "loaded": false,
+      "error": "HTTP 404：服务器未提供签名文件",
+      "signature": null,
+      "drug": null,
+      "source": null,
+      "response": null,
+      "visibleGenes": 0,
+      "panelOpen": true,
+      "errors": []
+    },
+    "scale": null,
+    "virtual_cell": {
+      "status": "unavailable",
+      "signature_id": null,
+      "drug_key": "doxorubicin",
+      "source": null,
+      "response_score": null,
+      "emax_multiplier": null,
+      "emax_multiplier_applied": 1,
+      "note": "无签名，未使用虚拟细胞调节"
+    },
+    "controlsDisabled": true
+  },
+  "all_pass": true,
+  "log": [
+    "[2026-12-11 08:53:01] load complete model and all three real LINCS signatures",
+    "[2026-12-11 08:53:03] inspect doxorubicin table, source integrity and gene filtering",
+    "[2026-12-11 08:53:08] export the current real coefficient table",
+    "[2026-12-11 08:53:13] verify Emax linkage and counterfactual removal of each signature",
+    "[2026-12-11 08:53:13] run unchanged delivery, target-local response and reset regression",
+    "[2026-12-11 08:53:13] intercept a missing signature file and require explicit no-data behavior",
+    "[2026-12-11 08:53:22] temporary server stopped"
+  ]
+}

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MorphGen 数字人体图谱 · 肺部混合标本模型</title>
 <link rel="stylesheet" href="./atlas_spatial.css">
+<link rel="stylesheet" href="./virtual_cell.css">
 <style>
   body { margin: 0; background: #141419; color: #ddd; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; overflow: hidden; }
   #c3d { position: fixed; left: 0; top: 0; width: 62vw; height: 100vh; }
@@ -104,6 +105,7 @@
   <canvas id="umapCv" width="360" height="280" style="background:#111;margin-top:4px;cursor:crosshair"></canvas>
   <div id="cellInfo" style="font-size:11.5px;line-height:1.7;min-height:34px"></div>
   <canvas id="geneCv" width="360" height="230" style="background:#111;margin-top:4px"></canvas>
+  <button id="vcOpenBtn">虚拟细胞药效预测 · 真实表达签名</button>
   <details id="explorer">
     <summary>送药与药效面板（联动 · 非实测组织剂量或疗效）</summary>
     <div style="font-size:11.5px;line-height:1.65;color:#caa;margin-bottom:5px">抵达阈值触发药效时钟：先慢放早期响应，再按 1 秒 = 1 天推进。血管内示踪、组织暴露与慢响应相互区分；体积变化是文献参数探索，不输出真实剂量建议或临床疗效。</div>
@@ -741,13 +743,24 @@ function runSim() {
   const days = +document.getElementById('simDays').value;
   const drug = drugModel.drugs[dk];
   const pk = drug.pk, pd = drug.pd;
+  const vc = window.__virtualCellModel?.get(dk) || null;
+  const vcLinked = vc?.pkpd_linked === true && Number.isFinite(vc?.response?.emax_multiplier);
+  const vcScale = vcLinked ? vc.response.emax_multiplier : 1;
   const dt = 0.25, steps = Math.round(days * 24 / dt);
   const ka = pk.ka_per_h, k10 = Math.log(2) / pk.t_half_beta_h, kα = Math.log(2) / pk.t_half_alpha_h;
   const doseScale = dose / drug.dose_mgkg;
   const g = drugModel.growth.growth_rate_per_hour, K = drugModel.growth.carrying_capacity_rel;
   const sens = STATE_KEYS.map(s => (pd.state_sensitivity[s] != null ? pd.state_sensitivity[s] : (pd.state_sensitivity[moduleOf(s)] != null ? pd.state_sensitivity[moduleOf(s)] : 1.0)));
   const N = stFrac0.slice(), Nctl = stFrac0.slice();
-  const out = { t: [], cp: [], ct: [], vol: [], volCtl: [], stateFrac: [], delay: pd.apoptosis_delay_h };
+  const out = { t: [], cp: [], ct: [], vol: [], volCtl: [], stateFrac: [], delay: pd.apoptosis_delay_h,
+    virtual_cell: {
+      status: vcLinked ? 'linked' : (vc ? 'expression_only_not_linked' : 'unavailable'),
+      signature_id: vc?.id || null, drug_key: dk, source: vc?.source?.record_url || null,
+      response_score: vc?.response?.response_score ?? null,
+      emax_multiplier: vc?.response?.emax_multiplier ?? null,
+      emax_multiplier_applied: vcScale,
+      note: vcLinked ? '真实 LINCS 签名调节探索性 Emax；非实测疗效' : (vc ? '仅展示表达；该药物不允许联动体积' : '无签名，未使用虚拟细胞调节')
+    } };
   let gut = 1;
   for (let s = 0; s <= steps; s++) {
     const t = s * dt;
@@ -758,7 +771,7 @@ function runSim() {
     // 肿瘤浓度 ODE（显式欧拉，小 dt）
     const prevCt = out.ct.length ? out.ct[out.ct.length - 1] : 0;
     const ct = Math.max(0, prevCt + dt * (pk.tumor_uptake.k_in_per_h * cp - pk.tumor_uptake.k_out_per_h * prevCt));
-    const killF = t > pd.apoptosis_delay_h ? pd.emax_kill_per_h * Math.pow(ct, pd.hill) / (Math.pow(pd.ec50_um, pd.hill) + Math.pow(ct, pd.hill)) : 0;
+    const killF = t > pd.apoptosis_delay_h ? pd.emax_kill_per_h * vcScale * Math.pow(ct, pd.hill) / (Math.pow(pd.ec50_um, pd.hill) + Math.pow(ct, pd.hill)) : 0;
     let Nt = 0;
     for (let i = 0; i < N.length; i++) {
       N[i] = Math.max(0, N[i] + dt * (g * N[i] * (1 - 1 / K) - killF * sens[i] * N[i]) - dt * drugModel.myeloid_clearance.max_clearance_per_h * killF * N[i] * 10);
@@ -899,6 +912,7 @@ function applyDrugToScene() {
   }
   document.getElementById('simClock').textContent =
     `T = ${(simT / 24).toFixed(1)} 天 · 相对肿瘤负荷 ${(sim.vol[i] * 100).toFixed(0)}%（探索模型，非实测）` +
+    (sim.virtual_cell?.status === 'linked' ? ` · LINCS 签名调节 ×${sim.virtual_cell.emax_multiplier_applied.toFixed(3)}` : ' · 无签名联动') +
     (influx > 0.01 ? ` · 文献免疫外推 ${(influx * im.fold_change_plateau).toFixed(1)}×` : '');
 }
 document.getElementById('doseBtn').onclick = () => {
@@ -926,6 +940,7 @@ document.getElementById('doseBtn').onclick = () => {
   const dv = drugModel.delivery_v2;
   document.getElementById('drugNote').innerHTML =
     `参数来源：剂量 ${drug.dose_source}；IC50 ${drug.ic50_source}；PK ${drug.pk.pk_source}。<br>` +
+    `<span style="color:#9fd8d0">虚拟细胞：${sim.virtual_cell.note}；Emax 系数 ${sim.virtual_cell.emax_multiplier_applied.toFixed(6)}。</span><br>` +
     (dv ? `血管输送：${dv.kernel.slice(0, 80)}…（${dv.drugs[dk] ? dv.drugs[dk].note.split(';')[0] : ''}）<br>` : '') +
     (missing.length ? `<span style="color:#f0a0a0">无数据：${missing.join('、')} 缺暴露文件，这些网格不参与组织暴露显示。</span><br>` : '') +
     `<span style="color:#caa">⚠ ${drugModel.meta.honesty}</span><br>` +
@@ -1182,8 +1197,9 @@ function startLinkedResponse() {
   document.getElementById('drugNote').innerHTML =
     `<b>到达事件已联动药效时钟：</b>目标 ${demoData.target.id}，先慢放 0–${DEMO_EARLY_HOURS.toFixed(1)} h，再按 1 秒 = 1 天推进。<br>` +
     `参数来源：剂量 ${drug.dose_source}；IC50 ${drug.ic50_source}；PK ${drug.pk.pk_source}。<br>` +
+    `<span style="color:#9fd8d0">虚拟细胞：${sim.virtual_cell.note}；Emax 系数 ${sim.virtual_cell.emax_multiplier_applied.toFixed(6)}。</span><br>` +
     `<span style="color:#caa">仅目标病灶在自身局部坐标按 V/V₀ 的立方根均匀缩放；血管、非目标病灶和全肺不缩放。相对体积来自探索性 PK/PD，不是实测疗效或剂量建议。</span>`;
-  demoEvents.push({ type: 'linked_response_started', drug: dk, dose_mgkg: dose, t: demoT, response_days: simMaxHours() / 24 });
+  demoEvents.push({ type: 'linked_response_started', drug: dk, dose_mgkg: dose, t: demoT, response_days: simMaxHours() / 24, virtual_cell: sim.virtual_cell });
   drawSim();
   return true;
 }
@@ -1202,7 +1218,8 @@ function applyLinkedResponse(hours) {
     pos.array[j + 2] = c[2] + (base[j + 2] - c[2]) * linear;
   }
   pos.needsUpdate = true; demoVolumeRelative = relative;
-  document.getElementById('simClock').textContent = `药效 T = ${(simT / 24).toFixed(2)} 天 · 目标相对体积 ${(relative * 100).toFixed(1)}%（探索模型，非实测）`;
+  document.getElementById('simClock').textContent = `药效 T = ${(simT / 24).toFixed(2)} 天 · 目标相对体积 ${(relative * 100).toFixed(1)}%（探索模型，非实测）` +
+    (sim.virtual_cell?.status === 'linked' ? ` · LINCS 签名调节 ×${sim.virtual_cell.emax_multiplier_applied.toFixed(3)}` : ' · 无签名联动');
   drawSim();
 }
 function demoCamera(t, head) {
@@ -1465,10 +1482,13 @@ window.__simCtl = {
   getT() { return simT; },
   hasSim() { return !!sim; },
   volume() { return demoVolumeRelative; },
+  compute: runSim,
+  current() { return sim ? { virtual_cell: sim.virtual_cell, t: sim.t.slice(), vol: sim.vol.slice(), volCtl: sim.volCtl.slice() } : null; },
   pump(frames, dtMs) { let t = performance.now(); for (let f = 0; f < (frames || 60); f++) { t += (dtMs || 33); stepDrugFlow(t); } }   // 验证用：手动推进粒子动画
 };
 loop(performance.now());
 </script>
 <script type="module" src="./atlas_spatial.js"></script>
+<script type="module" src="./virtual_cell.js"></script>
 </body>
 </html>

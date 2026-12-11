@@ -50,6 +50,21 @@
 | L-R 簇间互作启发式 | CellTalkDB + scanpy | 多细胞通讯模块 | lr_interactions.json（top pair LGALS1→ITGB1） |
 | 模块化机制框架（10 模块·完成度可视化） | 参考"长生不老研究员"虚拟人体框架 | 机制总览面板：解剖/血流/通气/QSP/细胞命运/免疫/通讯/转运PK/给药验证/异质性 | mechanisms.json |
 
+## 虚拟细胞药效预测（真实 LINCS 扰动签名）
+
+查看器的“虚拟细胞药效预测”独立视窗使用 **SigCom LINCS L1000 Level 5** 的真实药物扰动共识差异签名；三种条件均为 MDA-MB-231、24 h、0.74 µM、REP.B 系列，每个完整签名 12,327 个基因，页面展示增殖／凋亡／应激模块的 33 个基因。
+
+| 药物 | 签名 ID | 是否接入体积模型 |
+|---|---|---|
+| 阿霉素 | `cce5472b-8de5-5653-ac04-ae6e41808b46` | 是，以签名响应分数调节探索性 Emax |
+| 紫杉醇 | `e5ef4b5d-4f63-55a0-ba20-a43d6e93652c` | 是，以签名响应分数调节探索性 Emax |
+| 吉西他滨 | `7fed96fb-6d0e-550c-997c-7abc14e720a4` | 否，缺少本项目 PK／组织暴露参数，仅展示表达 |
+
+- 数值为源文件 **CD-coefficient**，参考零点 0 只是“无差异”的显示约定；不是 log₂FC、绝对 UMI、配对前后表达或同板 DMSO 绝对表达。log₂FC、baseMean、padj、处理／对照细胞数未随签名提供，页面明确标“未提供”。
+- 响应分数是服务器脚本固定的启发式计算：归一化 CD 系数 → 增殖下降／凋亡／应激模块分数 → Emax 系数。它只借鉴 STATE 的“扰动 → 表达状态 → 表型响应”思想，**没有运行 STATE 或 Illumina CellularAI 权重**，也不是临床疗效或剂量预测。
+- 三个源文件大小与源记录一致，但源记录 SHA-256 与实下载 SHA-256 均不一致；页面同时保留两种摘要并标注“未通过哈希核验”。对照样本 ID 与重复数未随签名提供。
+- 构建：`scripts/build_virtual_cell_signatures.py`；数据：`docs/viewer/data/hybrid/dynamics/virtual_cell_signatures.json`；服务器浏览器验收：`scripts/validate_virtual_cell.py`。
+
 ## 定量质控摘要
 
 - 生成体判别验证：REAL 0.907 / XY 0.003 / XZ 0.060 / YZ 0.051（XY 各向同性良好，Z 方向仍弱）
