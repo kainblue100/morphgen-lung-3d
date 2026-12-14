@@ -78,6 +78,16 @@
 - **药物边界**：MRTX 不生成 PK、组织剂量或缩瘤；DOX／PTX 显示无匹配肺癌空间数据，不复用 MRTX 曲线。旧乳腺癌／黑色素瘤外推驱动已移除。
 - 构建：`scripts/viewer_pipeline/build_immune_response.py`；证据与三级审计表：`docs/viewer/data/hybrid/dynamics/`；原始空间图构建：`scripts/viewer_pipeline/build_lung_imc_methodology.py`；服务器验收：`scripts/viewer_pipeline/validate_immune_response.py`，报告位于服务器 `runs/drug_demo_preview/acceptance_immune_response/report.json`。
 
+## 肿瘤三维空间连接性（CODA 实测连续切片）
+
+查看器右侧面板最下方新增“肿瘤三维空间连接性”入口。功能参考 Storrs et al., *Cancer Discovery* 2026 图 3B 的分析思想——**二维上分离的区域，沿 Z 方向可属于同一三维连通结构**；仅借鉴概念和方法，没有复用论文图片像素、乳腺癌／前列腺几何或 DCIS／MI／IDC 分期。论文 DOI：`10.1158/2159-8290.CD-26-0012`。
+
+- **真实数据来源**：项目现有 CODA 小鼠肺 150 层连续切片分类体数据，class 4 = cancer，原始体素 `4 × 4 × 10 µm`。全肺共 141,801 个 cancer 分类体素，按三维 26 邻域得到 4,325 个分量；分类标签不等于病理确认的人原发肺腺癌。
+- **可交互示例**：选中分量 `#3886`，含 4,429 个实测分类体素，覆盖 z=59–71 的 13 个实测断面（Z 跨度 120 µm）；10 层含多个二维岛，z=66 最多有 4 个二维岛，最大岛质心距离 102.6 µm。跨层图含 30 个岛节点、34 条实际接触边，整体为 1 个连通分量。
+- **交互与产物**：旋转三维网格、切换／播放实测 Z 层、定位最多分离岛、点击二维岛读取体素数与物理质心、切换跨层质心连线、下载全部三维分量 CSV，并提供静态实测图回退。
+- **计算边界**：单层岛使用 8 邻域；跨层边只在相邻实测层的体素按 26 邻域接触时建立。不插补缺层、不做 MDA 变形、不跨标本配准。显示网格仅 XY 4 倍 max-pool 到 `16 × 16 × 10 µm`；统计仍用原始体素。网格和质心连线是派生示意，不称为导管、血管、细胞迁移路径或克隆来源。
+- **复现与验收**：服务器构建 `scripts/viewer_pipeline/build_tumor_connectivity.py`；浏览器验收 `scripts/viewer_pipeline/validate_tumor_connectivity.py`；数据位于 `docs/viewer/data/coda/connectivity/`；报告位于服务器 `runs/drug_demo_preview/acceptance_tumor_connectivity/report.json`。
+
 ## 定量质控摘要
 
 - 生成体判别验证：REAL 0.907 / XY 0.003 / XZ 0.060 / YZ 0.051（XY 各向同性良好，Z 方向仍弱）

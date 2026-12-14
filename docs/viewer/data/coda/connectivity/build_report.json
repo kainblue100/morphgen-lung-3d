@@ -1,0 +1,36 @@
+{
+  "source": "/home/bzhang/Kludt/coda3d_run/lung_data/volume.mat",
+  "outputs": "/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/data/coda/connectivity",
+  "summary": {
+    "source_cancer_voxels": 141801,
+    "components_26_connected": 4325,
+    "components_with_at_least_4_voxels": 3218,
+    "eligible_demonstration_components": 52,
+    "selected_component": {
+      "id": 3886,
+      "voxels": 4429,
+      "volume_mm3": 0.00070864,
+      "z_first_zero_based": 59,
+      "z_last_zero_based": 71,
+      "z_span_um": 120,
+      "multi_island_slices": 10,
+      "max_islands_in_one_slice": 4
+    },
+    "selected_nodes": 30,
+    "selected_edges": 34,
+    "selected_graph_connected_components": 1,
+    "mesh_vertices": 1044,
+    "mesh_faces": 2104,
+    "mesh_file": "coda_tumor_connectivity_mesh.bin.gz",
+    "poster_file": "tumor_connectivity_poster.png",
+    "components_csv": "tumor_connectivity_components.csv"
+  },
+  "verification": {
+    "source_voxel_count_matches_project_report": true,
+    "selected_has_multiple_2d_islands": true,
+    "selected_graph_is_one_component": true,
+    "edges_only_between_adjacent_measured_z": true,
+    "no_cross_specimen_transform": true,
+    "no_missing_section_infill": true
+  }
+}

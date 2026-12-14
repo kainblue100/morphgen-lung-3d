@@ -27,6 +27,18 @@ cd viewer && npx serve .        # 或 python -m http.server
 | 药物模拟 | 阿霉素/紫杉醇保留默认关闭的独立 PK/PD 探索区；MRTX1257 只提供 0–168 h 免疫证据显示，不套用其他药物的 PK、组织剂量或缩瘤参数 | DOX／PTX 参数为文献值（见 drug_model.json 逐项来源）；MRTX 的 PK／PD 与模拟天数控件禁用并明确无数据 |
 | 肺癌给药后空间免疫 | MRTX1257 到达后，CD8、CD4、Treg、cDC1、其他 DC、巨噬细胞、中性粒细胞、B 细胞按 3LL ΔNRAS 原位肺癌 IMC 终点变化；890 个固定路径符号与暂停、时间和重播联动；DOX／PTX 显示无匹配肺癌空间数据 | Cole et al. 2024；免疫完整小鼠、6 鼠／12 ROI／282,837 分割细胞；3 只 vehicle 与 3 只 MRTX 为独立动物；统计实测，MDA 路径为跨标本显示映射，默认关闭 |
 | 送药、药效与虚拟细胞统一面板 | 主面板唯一的药物选择器同时控制送药动画和当前药物的表达签名；阿霉素、紫杉醇、吉西他滨提供 MDA-MB-231／24 h／0.74 µM 签名，弹窗展示 33 个功能基因热图、CD 系数、Δ、筛选与 CSV 导出；前两种药的响应分数调节探索性 Emax | SigCom LINCS L1000 Level 5 真实扰动签名；吉西他滨无 PK／组织暴露参数，仅展示表达且不缩瘤；MRTX 无 LINCS 签名，仅保留肺癌 IMC 证据。CD 系数不是 log₂FC 或绝对表达；未运行 STATE／CellularAI；跨体外实验到组织与患者的迁移未验证 |
+| 肿瘤三维空间连接性 | 右侧面板最下方入口；三维旋转、实测 Z 层切换／播放、最多分离岛定位、岛体素数与物理质心回查、跨层质心连线开关、CSV 下载和静态图回退 | CODA 小鼠肺 150 层连续切片 class 4 cancer 分类体素；参考 Storrs et al. 2026 图 3B 的方法思想，不使用其乳腺癌几何 |
+
+## 肿瘤三维空间连接性
+
+该面板直接分析 CODA 原始物理坐标中的分类体素，不与 MDA_lung2 混称配准。原始体素为 `4 × 4 × 10 µm`，三维采用 26 邻域，单层岛采用 8 邻域；跨层边只连接相邻实测层中实际接触的体素岛。全肺 141,801 个 cancer 分类体素形成 4,325 个三维分量。当前示例 `#3886` 含 4,429 个体素，覆盖 z=59–71 共 13 层；z=66 有 4 个二维分离岛，但属于同一三维分量，最大岛质心距离 102.6 µm。
+
+显示网格为 `16 × 16 × 10 µm` 的 XY 降采样派生物，统计仍基于原始体素。质心连线只是派生连接示意，不是导管、血管或细胞迁移路径；cancer 分类标签不是病理确认的人原发 LUAD，也不表示 DCIS／MI／IDC 分期。没有插补缺层、MDA 变形或论文几何复用。
+
+- 前端：`tumor_connectivity.js`、`tumor_connectivity.css`
+- 数据：`data/coda/connectivity/`（manifest、网格、静态图、全部三维分量 CSV、构建报告）
+- 服务器构建：`scripts/viewer_pipeline/build_tumor_connectivity.py`
+- 服务器验收：`scripts/viewer_pipeline/validate_tumor_connectivity.py`；报告 `/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_tumor_connectivity/report.json`
 
 ## 机制模块（参考"模块化机制建模"框架）
 

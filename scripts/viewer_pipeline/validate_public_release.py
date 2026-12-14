@@ -20,6 +20,12 @@ FILES = {
     'viewer/drug_demo_preview.html': SERVER / 'drug_demo_preview/drug_demo_preview.html',
     'viewer/immune_response.js': SERVER / 'drug_demo_preview/immune_response.js',
     'viewer/virtual_cell.js': SERVER / 'drug_demo_preview/virtual_cell.js',
+    'viewer/tumor_connectivity.css': SERVER / 'drug_demo_preview/tumor_connectivity.css',
+    'viewer/tumor_connectivity.js': SERVER / 'drug_demo_preview/tumor_connectivity.js',
+    'viewer/data/coda/connectivity/tumor_connectivity.json': SERVER / 'drug_demo_preview/data/coda/connectivity/tumor_connectivity.json',
+    'viewer/data/coda/connectivity/coda_tumor_connectivity_mesh.bin.gz': SERVER / 'drug_demo_preview/data/coda/connectivity/coda_tumor_connectivity_mesh.bin.gz',
+    'viewer/data/coda/connectivity/tumor_connectivity_poster.png': SERVER / 'drug_demo_preview/data/coda/connectivity/tumor_connectivity_poster.png',
+    'viewer/data/coda/connectivity/tumor_connectivity_components.csv': SERVER / 'drug_demo_preview/data/coda/connectivity/tumor_connectivity_components.csv',
     'viewer/methodology.html': SERVER / 'drug_demo_preview/methodology.html',
     'viewer/methodology/credits.json': SERVER / 'drug_demo_preview/methodology/credits.json',
     'viewer/methodology/viewer_virtual_cell.png': SERVER / 'drug_demo_preview/methodology/viewer_virtual_cell.png',
@@ -80,6 +86,21 @@ async def main():
         lung = OUT / 'public_lung_model.png'
         await page.screenshot(path=str(lung), full_page=False)
         report['screenshots'].append(str(lung))
+
+        await page.wait_for_function("window.__connectivityCtl && !document.getElementById('tcOpenBtn').disabled", timeout=60000)
+        report['checks']['public_connectivity_last_panel'] = await page.evaluate("document.getElementById('panel').lastElementChild.id === 'connectivityPanel'")
+        await page.locator('#connectivityPanel').evaluate('(e) => e.open = true')
+        await page.locator('#connectivityPanel').scroll_into_view_if_needed()
+        await page.click('#tcOpenBtn')
+        await page.wait_for_function('__connectivityCtl.report().panelOpen && __connectivityCtl.validate().pass', timeout=60000)
+        await page.click('#tcMultiBtn')
+        report['public_connectivity_runtime'] = await page.evaluate('__connectivityCtl.report()')
+        report['checks']['public_connectivity_valid'] = await page.evaluate('__connectivityCtl.validate().pass')
+        report['checks']['public_connectivity_four_islands'] = report['public_connectivity_runtime']['currentZ'] == 66 and report['public_connectivity_runtime']['currentIslands'] == 4
+        connectivity = OUT / 'public_tumor_connectivity.png'
+        await page.screenshot(path=str(connectivity), full_page=False)
+        report['screenshots'].append(str(connectivity))
+        await page.keyboard.press('Escape')
 
         await page.goto(f'{BASE}/viewer/methodology.html?release={COMMIT}', wait_until='networkidle', timeout=90000)
         await page.wait_for_function("document.documentElement.dataset.methodologyReady === 'true'", timeout=30000)
