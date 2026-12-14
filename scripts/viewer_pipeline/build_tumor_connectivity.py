@@ -189,16 +189,20 @@ verts_xyz_um = np.stack([
 ], axis=1).astype(np.float32)
 faces = np.ascontiguousarray(faces.astype(np.uint32))
 mesh_name = 'coda_tumor_connectivity_mesh.bin.gz'
-with gzip.open(OUT / mesh_name, 'wb') as handle:
-    handle.write(np.array([len(verts_xyz_um), len(faces)], dtype=np.uint32).tobytes())
-    handle.write(np.ascontiguousarray(verts_xyz_um).tobytes())
-    handle.write(faces.tobytes())
+mesh_payload = b''.join([
+    np.array([len(verts_xyz_um), len(faces)], dtype=np.uint32).tobytes(),
+    np.ascontiguousarray(verts_xyz_um).tobytes(),
+    faces.tobytes(),
+])
+# A fixed gzip timestamp makes repeated server builds byte-for-byte reproducible.
+(OUT / mesh_name).write_bytes(gzip.compress(mesh_payload, mtime=0))
 
 # Full component audit table, including components below the display threshold.
 with (OUT / 'tumor_connectivity_components.csv').open('w', newline='', encoding='utf-8-sig') as handle:
     fields = ['id', 'voxels', 'volume_mm3', 'z_first_zero_based', 'z_last_zero_based',
               'z_span_um', 'multi_island_slices', 'max_islands_in_one_slice']
-    writer = csv.DictWriter(handle, fieldnames=fields)
+    # Stable LF output keeps the server artifact byte-identical to Git and Pages.
+    writer = csv.DictWriter(handle, fieldnames=fields, lineterminator='\n')
     writer.writeheader()
     for item in sorted(components.values(), key=lambda c: (-c['voxels'], c['id'])):
         writer.writerow(item)
