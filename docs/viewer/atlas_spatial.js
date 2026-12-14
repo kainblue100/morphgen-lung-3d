@@ -72,7 +72,7 @@ atlas.innerHTML = `
   <footer class="atlas-footer"><span>MorphGen / measured · segmented · inferred · synthetic</span><span>选择肺部进入当前三维工作区</span></footer>`;
 atlas.querySelector('.atlas-stage').innerHTML = `
   <div class="human-figure">
-    <img src="./assets/human_anatomy_glow.png" alt="蓝色半透明人体解剖图，显示血管与内脏，肺部可点击" draggable="false">
+    <img src="./assets/human_skeletal_scan.png" alt="原创青色全身骨骼扫描图，半透明洋红肌肉与清晰肋骨，肺部可点击" draggable="false">
     <div class="lung-pulse" aria-hidden="true"></div>
     <button id="atlasLungs" class="lung-hotspot" aria-label="进入肺部模型"><span class="sr-only">进入肺部模型</span></button>
   </div>

@@ -18,6 +18,10 @@ OUT.mkdir(parents=True, exist_ok=True)
 FILES = {
     'index.html': SERVER / 'site_preview/index.html',
     'viewer/drug_demo_preview.html': SERVER / 'drug_demo_preview/drug_demo_preview.html',
+    'viewer/atlas_spatial.js': SERVER / 'drug_demo_preview/atlas_spatial.js',
+    'viewer/atlas_spatial.css': SERVER / 'drug_demo_preview/atlas_spatial.css',
+    'viewer/assets/human_skeletal_scan.png': SERVER / 'drug_demo_preview/assets/human_skeletal_scan.png',
+    'viewer/assets/human_skeletal_scan.json': SERVER / 'drug_demo_preview/assets/human_skeletal_scan.json',
     'viewer/immune_response.js': SERVER / 'drug_demo_preview/immune_response.js',
     'viewer/virtual_cell.js': SERVER / 'drug_demo_preview/virtual_cell.js',
     'viewer/tumor_connectivity.css': SERVER / 'drug_demo_preview/tumor_connectivity.css',

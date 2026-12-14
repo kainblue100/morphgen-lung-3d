@@ -40,11 +40,30 @@ async def main():
             page.on('response', lambda res: report['http_errors'].append({'url': res.url, 'status': res.status}) if res.status >= 400 else None)
             await page.goto(f'http://127.0.0.1:{port}/', wait_until='domcontentloaded', timeout=90000)
             await page.wait_for_function('window.__atlasCtl && window.__demoCtl && window.__demoCtl.ready()', timeout=90000)
+            await page.wait_for_function("document.querySelector('.human-figure img')?.complete && document.querySelector('.human-figure img')?.naturalWidth === 1024", timeout=30000)
             report['checks']['root_redirects_to_current_viewer'] = page.url.endswith('/viewer/drug_demo_preview.html')
             report['checks']['human_atlas_first'] = await page.evaluate('__atlasCtl.visible()')
-            human = OUT / 'root_human_atlas.png'
-            await page.screenshot(path=str(human), full_page=False)
-            report['screenshots'].append(str(human))
+            report['checks']['original_skeletal_image_loaded'] = await page.evaluate("document.querySelector('.human-figure img').src.endsWith('/assets/human_skeletal_scan.png') && document.querySelector('.human-figure img').naturalHeight === 1460")
+            report['viewports'] = {}
+            for width, height in [(375, 812), (768, 900), (1024, 900), (1440, 1000)]:
+                await page.set_viewport_size({'width': width, 'height': height})
+                await page.wait_for_timeout(200)
+                report['viewports'][str(width)] = await page.evaluate('''() => {
+                  const r = document.querySelector('.human-figure').getBoundingClientRect();
+                  return {viewport: innerWidth, documentWidth: document.documentElement.scrollWidth,
+                    horizontalOverflow: document.documentElement.scrollWidth > innerWidth + 1,
+                    figureWithinViewport: r.left >= -1 && r.right <= innerWidth + 1};
+                }''')
+                if width in [375, 1440]:
+                    shot = OUT / ('root_human_atlas_mobile.png' if width == 375 else 'root_human_atlas.png')
+                    await page.screenshot(path=str(shot), full_page=False)
+                    report['screenshots'].append(str(shot))
+            await page.set_viewport_size({'width': 1440, 'height': 1000})
+            await page.click('#atlasLungs')
+            await page.wait_for_function('!__atlasCtl.visible()', timeout=30000)
+            report['checks']['lung_hotspot_enters_model'] = True
+            await page.evaluate('__atlasCtl.back()')
+            await page.wait_for_function('__atlasCtl.visible()', timeout=30000)
             await page.click('#enterLungBtn')
             await page.wait_for_function('!__atlasCtl.visible()', timeout=30000)
             report['checks']['lung_button_enters_model'] = True
@@ -64,6 +83,8 @@ async def main():
             server.kill()
     report['passed'] = bool(
         all(report['checks'].values())
+        and set(report.get('viewports', {})) == {'375', '768', '1024', '1440'}
+        and all(not v['horizontalOverflow'] and v['figureWithinViewport'] for v in report['viewports'].values())
         and not report['console_errors'] and not report['page_errors']
         and not report['request_failed'] and not report['http_errors']
     )

@@ -1,57 +1,42 @@
 # -*- coding: utf-8 -*-
-"""Crop the user-provided central anatomical figure on the authorized server."""
-from pathlib import Path
+"""Prepare the original skeletal navigation illustration on the authorized server."""
 import json
-from PIL import Image, ImageEnhance, ImageFilter
+from pathlib import Path
+import numpy as np
+from PIL import Image
 
-src = Path('/mnt/storage/bzhang/morphgen/references/human_beauty_reference.png')
-out = Path('/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/assets/human_anatomy_glow.png')
+src = Path('/mnt/storage/bzhang/morphgen/runs/atlas_assets/atlas_human_skeletal_source.png')
+out = Path('/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/assets/human_skeletal_scan.png')
 out.parent.mkdir(parents=True, exist_ok=True)
 im = Image.open(src).convert('RGB')
-assert im.size == (1080, 563), im.size
-crop_box = (350, 55, 700, 545)  # central human with clean surround for transparent feathering
+assert im.size == (1024, 1536), im.size
+# Remove only the generator mark below the feet; retain the complete original figure.
+crop_box = (0, 0, 1024, 1460)
 fig = im.crop(crop_box)
-# Cover the small lower-right source watermark with adjacent empty background.
-fig.paste(fig.crop((240, 420, 290, 490)), (300, 420))
-fig = fig.resize((fig.width * 2, fig.height * 2), Image.Resampling.LANCZOS)
-fig = ImageEnhance.Contrast(fig).enhance(1.06)
-fig = ImageEnhance.Color(fig).enhance(1.10)
-fig = fig.filter(ImageFilter.UnsharpMask(radius=1.2, percent=70, threshold=3))
-fig = fig.convert('RGBA')
-# Smooth alpha feathering removes the rectangular crop without clipping the anatomy.
-def smoothstep(value):
-    value = max(0.0, min(1.0, value))
-    return value * value * (3.0 - 2.0 * value)
-
-alpha = Image.new('L', fig.size)
-pixels = []
-for y in range(fig.height):
-    vertical = min(y / (fig.height * 0.03), (fig.height - 1 - y) / (fig.height * 0.01), 1.0)
-    for x in range(fig.width):
-        horizontal = min(x / (fig.width * 0.12), (fig.width - 1 - x) / (fig.width * 0.12), 1.0)
-        pixels.append(round(255 * smoothstep(horizontal) * smoothstep(vertical)))
-alpha.putdata(pixels)
-# A soft body-shaped envelope removes the remaining luminous rectangle while
-# retaining the complete head, hands, feet and a restrained natural blue glow.
-from PIL import ImageDraw
-organic = Image.new('L', fig.size, 0)
-draw = ImageDraw.Draw(organic)
-for shape in (
-    (300, 30, 455, 225),    # head and neck
-    (230, 165, 525, 650),   # torso and pelvis
-    (150, 180, 600, 655),   # shoulders, arms and hands
-    (240, 495, 515, 970),   # legs
-    (245, 845, 510, 985),   # feet
-):
-    draw.ellipse(shape, fill=255)
-organic = organic.filter(ImageFilter.GaussianBlur(28))
-alpha.putdata([round(a * b / 255) for a, b in zip(alpha.getdata(), organic.getdata())])
-fig.putalpha(alpha)
+# Estimate the plain background from the four corners and turn only that field
+# transparent. The skeletal and muscular pixels are not redrawn or recoloured.
+rgb = np.asarray(fig, dtype=np.float32)
+corner = 64
+border = np.concatenate([
+    rgb[:corner, :corner].reshape(-1, 3), rgb[:corner, -corner:].reshape(-1, 3),
+    rgb[-corner:, :corner].reshape(-1, 3), rgb[-corner:, -corner:].reshape(-1, 3),
+])
+background = np.median(border, axis=0)
+distance = np.sqrt(((rgb - background) ** 2).sum(axis=2))
+alpha = np.clip((distance - 3.0) / 24.0, 0.0, 1.0)
+rgba = np.dstack([rgb.astype(np.uint8), np.round(alpha * 255).astype(np.uint8)])
+fig = Image.fromarray(rgba, 'RGBA')
 fig.save(out, optimize=True)
-meta = {'source': 'user-provided human_beauty_reference.png', 'source_size': list(im.size),
-        'crop_box': list(crop_box), 'output_size': list(fig.size), 'mode': fig.mode,
-        'processing': '2x Lanczos, contrast 1.06, color 1.10, unsharp mask; edge feather plus soft anatomical alpha envelope; no generated anatomy',
-        'usage': 'navigation illustration only; not measured anatomy'}
-(out.with_suffix('.json')).write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding='utf-8')
+meta = {
+    'source': 'Original AI-generated anatomical illustration; user reference used for style only, not shipped as an asset',
+    'source_size': list(im.size),
+    'crop_box': list(crop_box),
+    'output_size': list(fig.size),
+    'mode': fig.mode,
+    'background_rgb_estimate': background.round(3).tolist(),
+    'processing': 'Bottom generator-mark crop; corner-estimated background alpha only; no anatomy redraw, recolouring or reference-image pixels',
+    'usage': 'Navigation illustration only; not measured human anatomy',
+}
+out.with_suffix('.json').write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding='utf-8')
 print(json.dumps(meta, ensure_ascii=False, indent=2))
 print('WROTE', out)

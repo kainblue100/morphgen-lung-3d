@@ -1,0 +1,25 @@
+{
+  "source": "Original AI-generated anatomical illustration; user reference used for style only, not shipped as an asset",
+  "source_size": [
+    1024,
+    1536
+  ],
+  "crop_box": [
+    0,
+    0,
+    1024,
+    1460
+  ],
+  "output_size": [
+    1024,
+    1460
+  ],
+  "mode": "RGBA",
+  "background_rgb_estimate": [
+    1.0,
+    4.0,
+    17.0
+  ],
+  "processing": "Bottom generator-mark crop; corner-estimated background alpha only; no anatomy redraw, recolouring or reference-image pixels",
+  "usage": "Navigation illustration only; not measured human anatomy"
+}
