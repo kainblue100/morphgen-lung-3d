@@ -36,7 +36,8 @@ try:
         page.wait_for_timeout(800)
         report['atlas'] = page.evaluate('window.__atlasCtl.report()')
         report['checks']['atlas_initially_visible'] = report['atlas']['atlasVisible']
-        report['checks']['future_organ_slots_disabled'] = report['atlas']['futureOrgansDisabled'] == 4
+        report['checks']['future_organ_slots_disabled'] = report['atlas']['futureOrgansDisabled'] == 6
+        report['checks']['planned_cancer_modules'] = report['atlas']['futureCancerModules'] == ['食管癌', '乳腺癌', '肝癌']
         page.screenshot(path=str(OUT/'atlas.png')); report['screenshots']['atlas'] = str(OUT/'atlas.png')
         page.locator('#enterLungBtn').click(); page.wait_for_timeout(500)
         report['checks']['lung_entry_works'] = not page.evaluate('window.__atlasCtl.visible()')
