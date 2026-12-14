@@ -111,8 +111,10 @@ async def main():
         images = page.locator('img')
         for i in range(await images.count()):
             await images.nth(i).scroll_into_view_if_needed(timeout=10000)
-            await page.wait_for_timeout(40)
-        await page.wait_for_timeout(1000)
+            await page.wait_for_timeout(120)
+        # Lazy images can still be decoding after the final scroll. Wait for the
+        # actual pixels instead of mistaking network latency for broken assets.
+        await page.wait_for_function("[...document.images].every(i => i.complete && i.naturalWidth > 0)", timeout=90000)
         image_check = await page.evaluate("""() => ({
           total: document.images.length,
           loaded: [...document.images].filter(i => i.complete && i.naturalWidth > 0).length,
