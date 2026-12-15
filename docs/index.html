@@ -211,8 +211,8 @@ try {
       rec.pos[k * 3]     = cbuf[ci * ST]     / 512 - 0.5;
       rec.pos[k * 3 + 1] = cbuf[ci * ST + 1] / 512 - 0.5;
       rec.pos[k * 3 + 2] = cbuf[ci * ST + 2] / 128 - 0.5;
-      rec.r[k] = Math.max(0.004, cbuf[ci * ST + 3] / 512 * 0.9);
-      rec.R[k] = Math.max(0.006, cbuf[ci * ST + 4] / 512 * 0.9);
+      rec.r[k] = Math.max(0.002, cbuf[ci * ST + 3] / 512 * 0.45);
+      rec.R[k] = Math.max(0.003, cbuf[ci * ST + 4] / 512 * 0.45);
       dummy.position.set(rec.pos[k * 3], rec.pos[k * 3 + 1], rec.pos[k * 3 + 2]);
       dummy.scale.setScalar(rec.r[k]); dummy.updateMatrix();
       nuc.setMatrixAt(k, dummy.matrix);
