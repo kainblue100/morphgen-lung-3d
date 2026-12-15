@@ -4,7 +4,9 @@
 
 ## 打开方式
 
-**在线打开**（GitHub Pages）：<https://kainblue100.github.io/morphgen-lung-3d/viewer/hybrid.html>
+**在线打开当前主模型**（GitHub Pages，含人体入口、送药、免疫和肿瘤三维连接性）：<https://kainblue100.github.io/morphgen-lung-3d/viewer/drug_demo_preview.html>
+
+**旧版直达页**（同样保留肿瘤三维连接性入口）：<https://kainblue100.github.io/morphgen-lung-3d/viewer/hybrid.html>
 
 **方法说明、原始数据示例、统计表与论文原图**：<https://kainblue100.github.io/morphgen-lung-3d/viewer/methodology.html>
 

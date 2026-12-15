@@ -2,6 +2,7 @@
 """Server-side browser acceptance for the CODA tumour 3D connectivity exhibit."""
 import asyncio
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -10,7 +11,10 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 
 ROOT = Path('/mnt/storage/bzhang/morphgen/runs/drug_demo_preview')
-OUT = ROOT / 'acceptance_tumor_connectivity'
+PAGE_PATH = os.environ.get('CONNECTIVITY_PAGE', 'drug_demo_preview.html')
+if PAGE_PATH not in {'drug_demo_preview.html', 'hybrid.html'}:
+    raise ValueError(f'Unsupported connectivity page: {PAGE_PATH}')
+OUT = ROOT / ('acceptance_tumor_connectivity' if PAGE_PATH == 'drug_demo_preview.html' else 'acceptance_hybrid_connectivity')
 OUT.mkdir(exist_ok=True)
 MANIFEST = ROOT / 'data/coda/connectivity/tumor_connectivity.json'
 
@@ -31,8 +35,8 @@ async def main():
     data = json.loads(MANIFEST.read_text(encoding='utf-8'))
     selected = data['summary']['selected_component']
     report = {
-        'host': 'bzhang@10.13.8.200', 'preview_root': str(ROOT),
-        'preview_url': base + '/drug_demo_preview.html', 'manifest': str(MANIFEST),
+        'host': 'bzhang@10.13.8.200', 'preview_root': str(ROOT), 'page': PAGE_PATH,
+        'preview_url': base + '/' + PAGE_PATH, 'manifest': str(MANIFEST),
         'build_report': str(MANIFEST.parent / 'build_report.json'),
         'selected_component': selected, 'checks': {}, 'viewports': {}, 'screenshots': [],
         'console_errors': [], 'page_errors': [], 'request_failed': [], 'http_errors': [],
@@ -43,21 +47,28 @@ async def main():
             browser = await p.chromium.launch(headless=True, args=['--no-sandbox'])
             page = await browser.new_page(viewport={'width': 1440, 'height': 1000}, device_scale_factor=1)
             page.on('console', lambda msg: report['console_errors'].append(msg.text) if msg.type == 'error' else None)
-            page.on('pageerror', lambda exc: report['page_errors'].append(str(exc)))
+            page.on('pageerror', lambda exc: report['page_errors'].append(exc.stack or str(exc)))
             page.on('requestfailed', lambda req: report['request_failed'].append({'url': req.url, 'failure': str(req.failure)}))
             page.on('response', lambda res: report['http_errors'].append({'url': res.url, 'status': res.status}) if res.status >= 400 else None)
-            await page.goto(base + '/drug_demo_preview.html', wait_until='domcontentloaded', timeout=90000)
+            await page.goto(base + '/' + PAGE_PATH, wait_until='domcontentloaded', timeout=90000)
             await page.wait_for_function(
-                'window.__connectivityCtl && window.__demoCtl && window.__demoCtl.ready() && window.__atlasCtl && !document.getElementById("tcOpenBtn").disabled',
+                'window.__connectivityCtl && window.__app && !document.getElementById("tcOpenBtn").disabled',
                 timeout=90000,
             )
-            report['checks']['human_atlas_first'] = await page.evaluate('__atlasCtl.visible()')
-            await page.click('#enterLungBtn')
-            await page.wait_for_function('!__atlasCtl.visible()', timeout=30000)
+            if PAGE_PATH == 'drug_demo_preview.html':
+                await page.wait_for_function('window.__demoCtl && window.__demoCtl.ready() && window.__atlasCtl', timeout=90000)
+                report['checks']['human_atlas_first'] = await page.evaluate('__atlasCtl.visible()')
+                await page.click('#enterLungBtn')
+                await page.wait_for_function('!__atlasCtl.visible()', timeout=30000)
+            else:
+                report['checks']['legacy_model_ready'] = await page.evaluate('!!window.__simCtl && document.getElementById("c3d").width > 0')
             report['checks']['panel_is_last'] = await page.evaluate("document.getElementById('panel').lastElementChild.id === 'connectivityPanel'")
             await page.locator('#connectivityPanel').evaluate('(e) => e.open = true')
             await page.locator('#connectivityPanel').scroll_into_view_if_needed()
             report['panel_summary'] = await page.locator('#tcSummary').inner_text()
+            panel_shot = OUT / 'connectivity_panel_entry.png'
+            await page.screenshot(path=str(panel_shot), full_page=False)
+            report['screenshots'].append(str(panel_shot))
             await page.click('#tcOpenBtn')
             await page.wait_for_function("__connectivityCtl.report().panelOpen && __connectivityCtl.validate().pass", timeout=60000)
             validation = await page.evaluate('__connectivityCtl.validate()')
@@ -133,7 +144,7 @@ async def main():
             # Deliberate 404 is isolated from positive-path error collectors.
             missing = await browser.new_page(viewport={'width': 1024, 'height': 800})
             await missing.route('**/data/coda/connectivity/tumor_connectivity.json', lambda route: route.fulfill(status=404, body='{"missing":true}', content_type='application/json'))
-            await missing.goto(base + '/drug_demo_preview.html', wait_until='domcontentloaded', timeout=90000)
+            await missing.goto(base + '/' + PAGE_PATH, wait_until='domcontentloaded', timeout=90000)
             await missing.wait_for_function("document.getElementById('tcSummary').textContent.includes('无数据')", timeout=90000)
             report['checks']['missing_manifest_disables_without_geometry'] = await missing.evaluate("document.getElementById('tcOpenBtn').disabled && !document.getElementById('tcDialog') && !__connectivityCtl.report().loaded")
             await missing.close()
@@ -141,7 +152,7 @@ async def main():
             await page.evaluate('__connectivityCtl.focusMultiIsland()')
             for width, height in [(375, 812), (768, 900), (1024, 900), (1440, 1000)]:
                 await page.set_viewport_size({'width': width, 'height': height})
-                await page.evaluate('__app.layout()')
+                await page.evaluate('if (window.__app.layout) __app.layout(); else dispatchEvent(new Event("resize"))')
                 await page.wait_for_timeout(250)
                 overflow = await page.evaluate('''() => {
                   const r = document.getElementById('tcDialog').getBoundingClientRect();

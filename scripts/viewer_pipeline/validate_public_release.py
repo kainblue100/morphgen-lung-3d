@@ -18,6 +18,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 FILES = {
     'index.html': SERVER / 'site_preview/index.html',
     'viewer/drug_demo_preview.html': SERVER / 'drug_demo_preview/drug_demo_preview.html',
+    'viewer/hybrid.html': SERVER / 'drug_demo_preview/hybrid.html',
     'viewer/atlas_spatial.js': SERVER / 'drug_demo_preview/atlas_spatial.js',
     'viewer/atlas_spatial.css': SERVER / 'drug_demo_preview/atlas_spatial.css',
     'viewer/assets/human_skeletal_scan.png': SERVER / 'drug_demo_preview/assets/human_skeletal_scan.png',
@@ -104,6 +105,22 @@ async def main():
         connectivity = OUT / 'public_tumor_connectivity.png'
         await page.screenshot(path=str(connectivity), full_page=False)
         report['screenshots'].append(str(connectivity))
+        await page.keyboard.press('Escape')
+
+        await page.goto(f'{BASE}/viewer/hybrid.html?release={COMMIT}', wait_until='domcontentloaded', timeout=90000)
+        await page.wait_for_function("window.__simCtl && window.__connectivityCtl && !document.getElementById('tcOpenBtn').disabled", timeout=90000)
+        report['checks']['public_legacy_connectivity_last_panel'] = await page.evaluate("document.getElementById('panel').lastElementChild.id === 'connectivityPanel'")
+        await page.locator('#connectivityPanel').evaluate('(e) => e.open = true')
+        await page.locator('#connectivityPanel').scroll_into_view_if_needed()
+        await page.click('#tcOpenBtn')
+        await page.wait_for_function('__connectivityCtl.report().panelOpen && __connectivityCtl.validate().pass', timeout=60000)
+        await page.click('#tcMultiBtn')
+        report['public_legacy_connectivity_runtime'] = await page.evaluate('__connectivityCtl.report()')
+        report['checks']['public_legacy_connectivity_valid'] = await page.evaluate('__connectivityCtl.validate().pass')
+        report['checks']['public_legacy_connectivity_four_islands'] = report['public_legacy_connectivity_runtime']['currentZ'] == 66 and report['public_legacy_connectivity_runtime']['currentIslands'] == 4
+        legacy = OUT / 'public_hybrid_tumor_connectivity.png'
+        await page.screenshot(path=str(legacy), full_page=False)
+        report['screenshots'].append(str(legacy))
         await page.keyboard.press('Escape')
 
         await page.goto(f'{BASE}/viewer/methodology.html?release={COMMIT}', wait_until='networkidle', timeout=90000)

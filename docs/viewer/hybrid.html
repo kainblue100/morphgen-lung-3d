@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>合成混合器官 · MDA_lung2 + CODA 架构（明确标注）</title>
+<link rel="stylesheet" href="./tumor_connectivity.css">
 <style>
   body { margin: 0; background: #141419; color: #ddd; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; overflow: hidden; }
   #c3d { position: fixed; left: 0; top: 0; width: 62vw; height: 100vh; }
@@ -93,6 +94,13 @@
   <canvas id="pkCv" width="360" height="150" style="background:#111;margin-top:4px"></canvas>
   <canvas id="volCv" width="360" height="180" style="background:#111;margin-top:4px"></canvas>
   <div id="drugNote" style="font-size:11.5px;line-height:1.7;color:#caa"></div>
+  <details id="connectivityPanel">
+    <summary>肿瘤三维空间连接性（CODA 实测连续切片）</summary>
+    <div class="tc-panel-note">同一层分离，跨层相连。直接计算 CODA cancer 分类体素的三维连通域，不与 MDA 标本混称配准。</div>
+    <div id="tcSummary" class="tc-panel-summary">正在读取服务器计算的连通域…</div>
+    <div class="tc-panel-badges"><span>实测分类体素</span><span>26 邻域计算</span><span>派生网格／质心示意</span></div>
+    <button id="tcOpenBtn" disabled>打开三维连接性示意图</button>
+  </details>
 </div>
 <script> window.__errs = []; addEventListener('error', e => __errs.push(String(e.message || e.error))); addEventListener('unhandledrejection', e => __errs.push('rej: '+String(e.reason))); </script>
 <script type="module">
@@ -858,5 +866,6 @@ window.__simCtl = {
 };
 loop(performance.now());
 </script>
+<script type="module" src="./tumor_connectivity.js"></script>
 </body>
 </html>
