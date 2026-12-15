@@ -12,6 +12,13 @@
   #ui a { color: #2563eb; text-decoration: none; }
   #hdr { position: fixed; top: 12px; right: 12px; background: rgba(255,255,255,.88); padding: 10px 14px; border-radius: 10px; font-size: 12.5px; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,.15); text-align: right; line-height: 1.7; }
   #info { position: fixed; bottom: 10px; left: 12px; font-size: 12px; color: #777; }
+  #side { position: fixed; top: 118px; right: 12px; width: 268px; max-height: calc(100vh - 136px); overflow: auto; background: rgba(255,255,255,.92); padding: 10px 12px 12px; border-radius: 10px; font-size: 12px; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,.15); line-height: 1.45; }
+  #side b { display: block; margin: 8px 0 2px; }
+  #side p { margin: 0 0 6px; color: #555; }
+  #side figure { margin: 8px 0; }
+  #side img { width: 100%; height: auto; display: block; background: #1c1917; border-radius: 4px; }
+  #side figcaption { color: #666; margin-top: 3px; }
+
   #loadvol { margin-top: 8px; padding: 6px 10px; border: 1px solid #2563eb; border-radius: 6px; background: #fff; color: #2563eb; cursor: pointer; font-size: 12.5px; width: 100%; }
   #loadvol:disabled { border-color: #aaa; color: #aaa; cursor: default; }
   #volprog { font-size: 11.5px; color: #666; margin-top: 4px; min-height: 14px; }
@@ -52,6 +59,20 @@
   <a href="route-a.html">混合实测肺叶</a> ·
   <a href="https://github.com/kainblue100/morphgen-lung-3d">GitHub 仓库</a>
 </div>
+<div id="side">
+  <b>组织模式</b>
+  <p>三维模型的种子是学习到的模式，不是某一张真实切片。</p>
+  <figure><img src="figures/val_xy.png" alt="XY 层内模式" loading="lazy"><figcaption>XY 层内模式</figcaption></figure>
+  <figure><img src="figures/val_xz.png" alt="XZ 层间模式" loading="lazy"><figcaption>XZ 层间切面</figcaption></figure>
+  <figure><img src="figures/val_yz.png" alt="YZ 层间模式" loading="lazy"><figcaption>YZ 层间切面</figcaption></figure>
+  <b>组成模型的切片</b>
+  <p>下面是叠成这个 128 层模型的基本切片。</p>
+  <figure><img src="figures/volume3d_cells_qc_z16.png" alt="z=16 切片" loading="lazy"><figcaption>z = 16</figcaption></figure>
+  <figure><img src="figures/volume3d_cells_qc_z64.png" alt="z=64 切片" loading="lazy"><figcaption>z = 64</figcaption></figure>
+  <figure><img src="figures/volume3d_cells_qc_z112.png" alt="z=112 切片" loading="lazy"><figcaption>z = 112</figcaption></figure>
+  <figure><img src="figures/zstack_xy.png" alt="全部 XY 切片" loading="lazy"><figcaption>全部 XY 切片</figcaption></figure>
+</div>
+
 <div id="info">拖动旋转 · 滚轮缩放 · 右键平移</div>
 <canvas id="c"></canvas>
 <script>

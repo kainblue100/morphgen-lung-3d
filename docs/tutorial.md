@@ -3,7 +3,7 @@
 > 本教程完整介绍 MorphGen 3D 管线的每一步：如何以**学习到的模式**（而非真实切片）为种子，
 > 生成一个 128 层、256×256 µm、含 27,895 个五类细胞、带血管与腺体结构的虚拟肺癌组织模块。
 >
-> [▶ 打开 3D 结果查看器](https://kainblue100.github.io/morphgen-lung-3d/index.html?v=vessel2) · [Annotile 组织模式](https://kainblue100.github.io/annotile/) · [Annotile 三维小块](https://kainblue100.github.io/annotile/volume.html)
+> [▶ 打开 3D 结果查看器](https://kainblue100.github.io/morphgen-lung-3d/index.html?v=side1) · [Annotile 组织模式](https://kainblue100.github.io/annotile/) · [Annotile 三维小块](https://kainblue100.github.io/annotile/volume.html)
 
 ---
 
@@ -109,7 +109,7 @@ PanNuke 真实切片 ──HoverNet──▶ 细胞类型条件（12,808 条）
 
 ## 6. 可视化
 
-查看器（[打开](https://kainblue100.github.io/morphgen-lung-3d/index.html?v=vessel2) · [Annotile 结果](https://kainblue100.github.io/annotile/)）基于 three.js：
+查看器（[打开](https://kainblue100.github.io/morphgen-lung-3d/index.html?v=side1) · [Annotile 结果](https://kainblue100.github.io/annotile/)）基于 three.js：
 
 - H&E 体数据：raymarch 体渲染（伊红→苏木精调色板 + 密度梯度光照），按需加载；
 - 细胞：双层 InstancedMesh（实心核 + 半透明胞质晕影），五型可开关；
