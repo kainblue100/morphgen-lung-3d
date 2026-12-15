@@ -30,6 +30,7 @@
     <div id="loading" class="loading"><span class="spinner"></span><span id="loadingText">正在读取统一坐标清单…</span></div>
     <div class="view-help">拖动旋转 · 滚轮缩放 · 右键平移 · 点击细胞或 spot 回查表达</div>
     <div id="geneLegend" class="gene-legend" hidden><div><span id="legendGene"></span><small id="legendUnit"></small></div><div class="legend-ramp"></div><div class="legend-values"><span>0</span><span id="legendMax">0</span></div></div>
+    <div id="demoOverlay" class="demo-overlay" hidden><span class="demo-pulse"></span><div><b id="demoOverlayTitle">MDA 同标本送药演示</b><span id="demoOverlayText">血管内示意示踪 · 尚未到达</span></div><button id="demoOverlayReset" aria-label="退出送药演示">退出</button></div>
   </main>
 
   <aside id="panel" class="control-panel" aria-label="器官整合控制面板">
@@ -68,7 +69,34 @@
       <div id="expressionBody" class="section-body"><label class="select-label">基因着色<select id="geneSelect"><option value="">细胞类型配色</option></select></label><div class="button-row"><button id="clearGene">恢复类型配色</button><button id="pickHint">点选说明</button></div><p id="expressionNote" class="field-note"></p></div>
     </section>
     <section class="control-section">
-      <button class="section-heading" data-collapse="transformBody" aria-expanded="false"><span>05 · 坐标变换与来源</span><span>+</span></button>
+      <button class="section-heading" data-collapse="networkBody" aria-expanded="false"><span>05 · 同层空间邻接</span><span>+</span></button>
+      <div id="networkBody" class="section-body collapsed">
+        <label class="select-label">HT206B1 切片邻域<select id="networkSlice" disabled><option value="3">切片 3 · Z = 30 µm</option><option value="2">切片 2 · Z = 20 µm</option><option value="1">切片 1 · Z = 10 µm</option><option value="0">切片 0 · Z = 0 µm</option></select></label>
+        <div class="button-row"><button id="networkToggle" class="wide-button" disabled>显示同层邻接</button><button id="networkFocus" disabled>聚焦 ROI</button></div>
+        <label class="check-row"><input id="networkHE" type="checkbox" checked disabled><span>叠加对应 H&amp;E 原片</span></label>
+        <div id="networkStats" class="mini-stats">仅使用 HT206B1 同病例细胞；不借用 Xenium 边。</div>
+        <div id="networkSelection" class="selection-readout">开启后可点选细胞查看同层几何邻居。</div>
+        <p class="field-note">6 近邻、35 µm 半径、切片标称 Z ±1 µm。连线是几何推断，不是实测膜连接、信号传递或血管。</p>
+      </div>
+    </section>
+    <section class="control-section drug-section">
+      <button class="section-heading" data-collapse="drugBody" aria-expanded="false"><span>06 · 送药与药效时间轴</span><span>+</span></button>
+      <div id="drugBody" class="section-body collapsed">
+        <div class="notice warning"><b>同标本 MDA 单病灶演示</b>只使用 MDA_lung2 的实测转移灶与血管掩膜路线；它是乳腺癌肺转移小鼠模型，不是 Duke 或 HT206 的供血。流向未验证，路线标为示意。</div>
+        <label class="select-label">扰动药物<select id="breastDrugSelect"><option value="doxorubicin">阿霉素 Doxorubicin</option><option value="paclitaxel">紫杉醇 Paclitaxel</option><option value="gemcitabine">吉西他滨 · 仅表达，无 PK</option></select></label>
+        <div class="drug-input-grid"><label>参考剂量<span><input id="breastDoseIn" type="number" min="0.01" step="0.1" value="2.5"><em id="breastDoseUnit">mg/kg</em></span></label><label>观察时长<span><select id="breastSimDays"><option value="7">7 天</option><option value="14" selected>14 天</option><option value="21">21 天</option></select></span></label></div>
+        <div class="button-row"><button id="breastDemoBtn" disabled>送药 + 时间响应</button><button id="breastDrugReset">返回并重置</button></div>
+        <div class="button-row"><button id="breastSimPlayBtn">播放</button><output id="breastSimTimeLabel" class="time-output">0.00 天</output></div>
+        <label class="range-label">统一药效时间<input id="breastSimTime" type="range" min="0" max="336" step="0.25" value="0"></label>
+        <div id="breastDrugMetrics" class="metric-list"><div><b>—</b><small>目标相对体积</small></div><div><b>—</b><small>签名响应分数</small></div><div><b>—</b><small>Emax 调节</small></div></div>
+        <div id="breastDrugStatus" class="mini-stats">正在核验同标本路径与暴露文件…</div>
+        <div class="curve-pair"><canvas id="breastPkCv" width="320" height="108" aria-label="血浆与组织暴露归一化曲线"></canvas><canvas id="breastVolCv" width="320" height="116" aria-label="探索模型目标体积曲线"></canvas></div>
+        <details class="signature-details"><summary>查看虚拟细胞表达签名</summary><div id="breastDrugGeneBars" class="gene-bars compact-bars"></div></details>
+        <p id="breastDrugNote" class="field-note">到达阈值后才启动药效时钟；只改变目标病灶，不改变 Duke、HT206 或其他结构。PK/PD 为文献参数探索，不是本标本实测疗效。</p>
+      </div>
+    </section>
+    <section class="control-section">
+      <button class="section-heading" data-collapse="transformBody" aria-expanded="false"><span>07 · 坐标变换与来源</span><span>+</span></button>
       <div id="transformBody" class="section-body collapsed"><div id="transformSummary" class="provenance-box"></div><a class="manifest-link" href="./data/breast/integrated/manifest.json">下载统一 manifest、矩阵、哈希与限制说明 →</a></div>
     </section>
     <footer class="panel-footer"><a href="./breast_methodology.html#organ-integration">查看可复用流程、原始 SEG 图和证据边界 →</a></footer>
@@ -81,5 +109,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script>window.__errs=[];addEventListener('error',e=>__errs.push(String((e.error&&e.error.stack)||e.message||e.error)));addEventListener('unhandledrejection',e=>__errs.push('rej: '+String((e.reason&&e.reason.stack)||e.reason)));</script>
   <script type="module" src="./breast_organ.js"></script>
+  <script type="module" src="./breast_organ_spatial.js"></script>
+  <script type="module" src="./breast_organ_drug.js"></script>
 </body>
 </html>
