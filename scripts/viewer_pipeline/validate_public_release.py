@@ -18,6 +18,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 FILES = {
     'index.html': SERVER / 'site_preview/index.html',
     'viewer/drug_demo_preview.html': SERVER / 'drug_demo_preview/drug_demo_preview.html',
+    'viewer/index.html': SERVER / 'drug_demo_preview/index.html',
     'viewer/hybrid.html': SERVER / 'drug_demo_preview/hybrid.html',
     'viewer/atlas_spatial.js': SERVER / 'drug_demo_preview/atlas_spatial.js',
     'viewer/atlas_spatial.css': SERVER / 'drug_demo_preview/atlas_spatial.css',
@@ -122,6 +123,11 @@ async def main():
         await page.screenshot(path=str(legacy), full_page=False)
         report['screenshots'].append(str(legacy))
         await page.keyboard.press('Escape')
+
+        await page.goto(f'{BASE}/viewer/index.html?release={COMMIT}', wait_until='domcontentloaded', timeout=90000)
+        await page.wait_for_function('window.__atlasCtl && window.__demoCtl && window.__demoCtl.ready()', timeout=90000)
+        report['checks']['public_viewer_index_redirects'] = page.url.startswith(f'{BASE}/viewer/drug_demo_preview.html')
+        report['checks']['public_viewer_index_shows_atlas'] = await page.evaluate('__atlasCtl.visible()')
 
         await page.goto(f'{BASE}/viewer/methodology.html?release={COMMIT}', wait_until='networkidle', timeout=90000)
         await page.wait_for_function("document.documentElement.dataset.methodologyReady === 'true'", timeout=30000)
