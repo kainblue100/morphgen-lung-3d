@@ -122,6 +122,51 @@ async def main():
                 check('ht397_measured_default', state['n'] == 2468182 and state['eligible'] == 588479, state)
                 check('ht397_microvessel_z_alignment', state['microvesselU31'] and state['microvesselU31']['corrected'] == 116984 and state['microvesselU31']['legacy'] == 0, state['microvesselU31'])
             await shot(page, f'{case}_1440')
+            if case == 'ht206':
+                organ = await page.evaluate('''() => ({
+                  mode:__app.renderMode, cellVisible:__app.cellGroup.visible,
+                  tissue:__app.meshRecs.find(r=>r.key==='tissue').mesh.material.opacity,
+                  vessels:__app.meshRecs.find(r=>r.key==='vessels').mesh.material.opacity,
+                  glands:__app.meshRecs.find(r=>r.key==='glands').mesh.material.opacity,
+                  nucleus:__app.typeRecs[0].nuc.material.opacity,
+                  cytoplasm:__app.typeRecs[0].cyt.material.opacity,
+                  he:__app.planeMats.map(m=>m.opacity),
+                  heDisabled:document.getElementById('heOpacity').disabled,
+                  cytoDisabled:document.getElementById('cytoOpacity').disabled,
+                  meshesVisible:__app.meshRecs.every(r=>r.mesh.visible),
+                  badge:document.getElementById('renderModeBadge').textContent})''')
+                check('ht206_organ_mode', organ['mode'] == 'organ' and organ['cellVisible'] and abs(organ['tissue'] - .10) < 1e-6 and abs(organ['vessels'] - .97) < 1e-6 and abs(organ['glands'] - .90) < 1e-6 and abs(organ['nucleus'] - .10) < 1e-6 and abs(organ['cytoplasm'] - .018) < 1e-6 and max(organ['he']) == 0 and organ['heDisabled'] and organ['cytoDisabled'] and organ['meshesVisible'] and '非新测量' in organ['badge'], organ)
+                await shot(page, 'ht206_organ')
+                await page.locator('#cutawayToggle').check()
+                cutaway = await page.evaluate('''() => {
+                  const materials=[...__app.meshRecs.map(r=>r.mesh.material),...__app.typeRecs.flatMap(r=>[r.nuc.material,r.cyt.material]),...__app.planeMats];
+                  return {enabled:__app.cutawayEnabled,checked:document.getElementById('cutawayToggle').checked,
+                    local:__app.renderer.localClippingEnabled,materials:materials.length,
+                    clipped:materials.filter(m=>m.clippingPlanes&&m.clippingPlanes.length===1).length,
+                    plane:__app.clipPlane.normal.toArray(),constant:__app.clipPlane.constant};
+                }''')
+                check('ht206_organ_cutaway', cutaway['enabled'] and cutaway['checked'] and cutaway['local'] and cutaway['materials'] > 0 and cutaway['clipped'] == cutaway['materials'] and cutaway['plane'] == [-1,0,0], cutaway)
+                await shot(page, 'ht206_organ_cutaway')
+                await page.locator('#cellLayerToggle').uncheck()
+                cells_off = await page.evaluate('!__app.cellGroup.visible && !__app.cellLayerVisible && __app.meshRecs.every(r=>r.mesh.visible)')
+                await page.locator('#cellLayerToggle').check()
+                cells_on = await page.evaluate('__app.cellGroup.visible && __app.cellLayerVisible')
+                check('ht206_organ_cell_layer', cells_off and cells_on, {'off': cells_off, 'on': cells_on})
+                await page.locator('#cutawayToggle').uncheck()
+                await page.locator('#evidenceMode').click()
+                evidence = await page.evaluate('''() => {
+                  const materials=[...__app.meshRecs.map(r=>r.mesh.material),...__app.typeRecs.flatMap(r=>[r.nuc.material,r.cyt.material]),...__app.planeMats];
+                  return {mode:__app.renderMode,cutaway:__app.cutawayEnabled,cellVisible:__app.cellGroup.visible,
+                    tissue:__app.meshRecs.find(r=>r.key==='tissue').mesh.material.opacity,
+                    vessels:__app.meshRecs.find(r=>r.key==='vessels').mesh.material.opacity,
+                    glands:__app.meshRecs.find(r=>r.key==='glands').mesh.material.opacity,
+                    nucleus:__app.typeRecs[0].nuc.material.opacity,cytoplasm:__app.typeRecs[0].cyt.material.opacity,
+                    he:__app.planeMats.map(m=>m.opacity),unclipped:materials.every(m=>!m.clippingPlanes||m.clippingPlanes.length===0),
+                    sliders:!document.getElementById('heOpacity').disabled&&!document.getElementById('cytoOpacity').disabled,
+                    meshesVisible:__app.meshRecs.every(r=>r.mesh.visible)};
+                }''')
+                check('ht206_evidence_restore', evidence['mode'] == 'evidence' and not evidence['cutaway'] and evidence['cellVisible'] and abs(evidence['tissue'] - .13) < 1e-6 and abs(evidence['vessels'] - .86) < 1e-6 and abs(evidence['glands'] - .55) < 1e-6 and evidence['nucleus'] == 1 and abs(evidence['cytoplasm'] - .22) < 1e-6 and max(evidence['he']) == 0 and evidence['unclipped'] and evidence['sliders'] and evidence['meshesVisible'], evidence)
+                await shot(page, 'ht206_evidence')
 
         await page.goto(f'{BASE}/breast.html?case=ht397&stride=8&synthetic=1', wait_until='domcontentloaded')
         await page.wait_for_function('window.__app', timeout=60000)

@@ -12,11 +12,11 @@ const CASE = ['xenium', 'ht397', 'ht206', 'p29'].includes(params.get('case')) ? 
 const STRIDE = [1, 2, 4, 8].includes(Number(params.get('stride'))) ? Number(params.get('stride')) : 1;
 const INCLUDE_SYNTH = CASE === 'ht397' && params.get('synthetic') === '1';
 const D = './data/breast/';
-const V = 'breast-atlas-3';
+const V = 'breast-atlas-4';
 const CFG = {
   xenium: { dir: '', meta: 'cells3d', z: 120, size: 3.5, title: 'Xenium 乳腺癌单细胞图谱', description: 'rep1 / rep2 共 286,532 个实测细胞。VALIS 对齐的两张相邻重复切片；原始细胞坐标、监督分型和 541 基因面板中的 30 个实测转录本。', badges: [['实测细胞', 'measured'], ['30 基因 UMI', 'measured'], ['Z 显示推断', 'inferred']] },
   ht397: { dir: 'ht397/', meta: 'cells3d_codex', z: 55, size: 4.5, title: 'HT397B1 连续切片工作台', description: '同标本 CODEX、H&E 与 Visium 连续切片。默认仅显示四个 CODEX 实测平面；H&E 为 U1 / U21 / U41 / U61，Z=0 / 100 / 200 / 300 µm。独立地标 TRE 尚未验证。', badges: [['CODEX 实测', 'measured'], ['H&E 分割', 'segmented'], ['微血管推断', 'inferred']] },
-  ht206: { dir: 'ht206/', meta: 'cells3d', z: 65, size: 4.5, title: 'HT206B1 连续体积重建', description: 'DeepSpatial 重建对象、H&E 组织分割、血管与腺体网格。Z=0 / 10 / 20 / 30 µm 为现有清单记录，间距尚未独立核验。', badges: [['DeepSpatial 重建', 'inferred'], ['H&E 分割', 'segmented'], ['Z 待独立核验', 'neutral']] },
+  ht206: { dir: 'ht206/', meta: 'cells3d', z: 95, size: 4.5, title: 'HT206B1 连续体积重建', description: 'DeepSpatial 重建对象、H&E 组织分割、血管与腺体网格。Z=0 / 10 / 20 / 30 µm 为现有清单记录，间距尚未独立核验。器官模式仅调整显示，不产生新的实测结构。', badges: [['DeepSpatial 重建', 'inferred'], ['H&E 分割', 'segmented'], ['Z 待独立核验', 'neutral']] },
   p29: { dir: 'p29/', meta: 'spots3d', z: 120, size: 3.5, title: 'P29 Visium 空间解卷积', description: '两个重复共 28,311 个实测 Visium spots，颜色表示主导解卷积细胞类型，不是单细胞分割。两层间距 10 µm 为假定值。', badges: [['实测 spots', 'measured'], ['解卷积标签', 'inferred'], ['假定层距', 'neutral']] },
 }[CASE];
 const IS_VOL = CASE === 'ht397' || CASE === 'ht206';
@@ -42,8 +42,13 @@ if (CASE === 'ht397') {
   $('syntheticToggle').checked = INCLUDE_SYNTH;
   if (INCLUDE_SYNTH) $('sceneBadges').insertAdjacentHTML('beforeend', '<span class="badge synthetic">含合成补全</span>');
 }
+if (IS_VOL) {
+  $('renderModeControls').hidden = false;
+  $('sceneBadges').insertAdjacentHTML('beforeend', '<span id="renderModeBadge" class="badge neutral">器官渲染预设</span>');
+}
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('c3d'), antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+renderer.localClippingEnabled = true;
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
 renderer.setSize(innerWidth, innerHeight - 68);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -123,6 +128,10 @@ let typeRecs = [], meshRecs = [], planeMats = [], nDisplayed = 0, nEligible = N;
 let expressionMeta = null, expressionCounts = null, sourceIndex = null, activeGene = '';
 let connectivity = null, networkGroup = null, networkVisible = false;
 let selected = null, signatures = null, drugPlaying = false, fluorescence = false, renderingPaused = false;
+let renderMode = CASE === 'ht206' ? 'organ' : 'evidence', appliedRenderMode = null;
+let cutawayEnabled = false, cellLayerVisible = true;
+const modeCellSizes = { evidence: CFG.size, organ: 1.8 };
+const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0.08);
 const sourceToInstance = new Map();
 const nucGeo = organicGeometry(7, 0.07, 1.3);
 const cytGeo = organicGeometry(8, 0.14, 4.1);
@@ -232,6 +241,122 @@ const MESH_STYLE = {
   microvessels: { label: '微血管网', detail: 'CD31-kNN 推断', color: '#d85a69', opacity: 0.48, rough: 0.5 },
   glands: { label: '腺体 / 导管', detail: 'H&E 分割', color: '#549e8e', opacity: 0.55, rough: 0.55 },
 };
+const ORGAN_MESH_STYLE = {
+  tissue: { color: '#9f7d86', opacity: 0.10, rough: 0.84, emissive: 0.025, depthWrite: false },
+  vessels: { color: '#a95760', opacity: 0.97, rough: 0.57, emissive: 0.055, depthWrite: true },
+  microvessels: { color: '#b8636b', opacity: 0.78, rough: 0.6, emissive: 0.05, depthWrite: true },
+  glands: { color: '#6d9b86', opacity: 0.90, rough: 0.68, emissive: 0.035, depthWrite: true },
+};
+function displayMaterials() {
+  return [
+    ...meshRecs.map(rec => rec.mesh.material),
+    ...typeRecs.flatMap(rec => [rec.nuc.material, rec.cyt.material]),
+    ...planeMats,
+  ];
+}
+function applyClipping() {
+  const planes = cutawayEnabled && IS_VOL ? [clipPlane] : null;
+  for (const material of displayMaterials()) {
+    material.clippingPlanes = planes;
+    material.clipShadows = false;
+    material.needsUpdate = true;
+  }
+}
+function applyCellVisibility() {
+  cellGroup.visible = !networkVisible && cellLayerVisible;
+}
+function applyDisplayState() {
+  const organ = IS_VOL && renderMode === 'organ';
+  scene.background.set(fluorescence ? 0x02050a : organ ? 0x0b1118 : 0x080d14);
+  renderer.toneMappingExposure = fluorescence ? 1.02 : organ ? 1.16 : 1.08;
+  keyLight.intensity = organ ? 1.75 : 2.0;
+  fillLight.intensity = organ ? 1.05 : 0.85;
+  rimLight.intensity = organ ? 0.58 : 0.9;
+  bloom.strength = fluorescence ? 0.8 : organ ? 0.12 : 0.45;
+  bloom.threshold = organ && !fluorescence ? 0.88 : 0.62;
+  bloom.radius = organ ? 0.18 : 0.28;
+  for (const rec of meshRecs) {
+    const m = rec.mesh.material, base = rec.style, preset = ORGAN_MESH_STYLE[rec.key] || base;
+    m.color.set(organ ? preset.color : base.color);
+    m.opacity = fluorescence && rec.key === 'tissue' ? 0.07 : organ ? preset.opacity : base.opacity;
+    m.roughness = organ ? preset.rough : base.rough;
+    m.metalness = organ ? 0.01 : 0.03;
+    m.envMapIntensity = organ ? 0.65 : 1;
+    m.transparent = true;
+    m.depthWrite = organ ? preset.depthWrite : base.opacity > 0.6;
+    if (fluorescence) {
+      m.emissive.set(rec.key === 'tissue' ? 0x1e465a : base.color);
+      m.emissiveIntensity = rec.key === 'tissue' ? 0.6 : 0.75;
+    } else if (organ) {
+      m.emissive.set(preset.color);
+      m.emissiveIntensity = preset.emissive;
+    } else {
+      m.emissive.set(rec.key === 'tissue' ? 0x000000 : base.color);
+      m.emissiveIntensity = rec.key === 'tissue' ? 0 : 0.12;
+    }
+    m.needsUpdate = true;
+  }
+  for (const rec of typeRecs) {
+    const nuc = rec.nuc.material, cyt = rec.cyt.material;
+    nuc.transparent = organ || fluorescence;
+    nuc.opacity = organ ? 0.10 : 1;
+    nuc.depthWrite = !(organ || fluorescence);
+    nuc.roughness = organ ? 0.6 : 0.46;
+    nuc.emissive.set(fluorescence ? 0x102e3a : 0x000000);
+    nuc.emissiveIntensity = fluorescence ? 0.55 : 0;
+    cyt.opacity = fluorescence ? 0.07 : organ ? 0.018 : Number($('cytoOpacity').value);
+    cyt.roughness = organ ? 0.52 : 0.28;
+    cyt.depthWrite = false;
+    nuc.needsUpdate = cyt.needsUpdate = true;
+  }
+  planeMats.forEach(m => {
+    m.opacity = fluorescence || organ ? 0 : Number($('heOpacity').value);
+    m.needsUpdate = true;
+  });
+  applyCellVisibility();
+  applyClipping();
+}
+function setRenderMode(mode, moveCamera = true) {
+  if (!IS_VOL || !['evidence', 'organ'].includes(mode)) return false;
+  if (appliedRenderMode !== mode) {
+    if (appliedRenderMode) modeCellSizes[appliedRenderMode] = cellScale;
+    cellScale = modeCellSizes[mode];
+    $('cellSize').value = cellScale;
+    $('cellSizeValue').textContent = cellScale;
+    if (meta && typeRecs.length) layoutCells();
+    appliedRenderMode = mode;
+  }
+  renderMode = mode;
+  if (mode === 'organ' && fluorescence) {
+    fluorescence = false;
+    $('fluorescence').checked = false;
+  }
+  const organ = mode === 'organ';
+  document.body.classList.toggle('organ-mode', organ);
+  $('evidenceMode').setAttribute('aria-pressed', String(!organ));
+  $('organMode').setAttribute('aria-pressed', String(organ));
+  $('renderModeNote').textContent = organ
+    ? '哑光组织、实体管道与低透明细胞；只改变材质、灯光和剖切，不新增实测结构。'
+    : '逐层核对原始切片、细胞符号和证据标签；恢复独立透明度控制。';
+  $('renderModeBadge').textContent = organ ? '器官渲染 · 非新测量' : '证据材质';
+  $('heOpacity').disabled = organ;
+  $('cytoOpacity').disabled = organ;
+  applyDisplayState();
+  if (moveCamera) resetView();
+  return renderMode;
+}
+function setCutaway(value) {
+  cutawayEnabled = IS_VOL && Boolean(value);
+  $('cutawayToggle').checked = cutawayEnabled;
+  applyClipping();
+  return cutawayEnabled;
+}
+function setCellLayerVisible(value) {
+  cellLayerVisible = Boolean(value);
+  $('cellLayerToggle').checked = cellLayerVisible;
+  applyCellVisibility();
+  return cellLayerVisible;
+}
 async function loadMesh(key, info) {
   const style = MESH_STYLE[key] || { label: key, detail: '重建', color: '#888888', opacity: 0.5 };
   const buffer = await gunz(`${DATA}${info.file}?v=${V}`);
@@ -334,7 +459,7 @@ function toggleNetwork(force) {
   networkGroup.visible = networkVisible;
   $('networkToggle').classList.toggle('active', networkVisible);
   $('networkToggle').textContent = networkVisible ? '隐藏 ROI 邻接图' : '显示肿瘤富集 ROI 邻接图';
-  cellGroup.visible = !networkVisible;
+  applyCellVisibility();
   return networkVisible;
 }
 
@@ -413,24 +538,15 @@ function playDrug() {
 function resetView() {
   root.rotation.set(0, 0, 0);
   controls.target.set(0, 0, 0);
-  camera.position.set(0.72, 0.48, 0.88);
+  if (IS_VOL && renderMode === 'organ') camera.position.set(0.72, 0.62, 1.28);
+  else camera.position.set(0.72, 0.48, 0.88);
   controls.update();
 }
 function setFluorescence(on) {
-  fluorescence = on;
-  scene.background.set(on ? 0x02050a : 0x080d14);
-  bloom.strength = on ? 0.8 : 0.45;
-  for (const rec of meshRecs) {
-    const m = rec.mesh.material;
-    if (rec.key === 'tissue') { m.opacity = on ? 0.07 : rec.style.opacity; m.emissive = new THREE.Color(on ? 0x1e465a : 0x000000); m.emissiveIntensity = on ? 0.6 : 0; }
-    else m.emissiveIntensity = on ? 0.75 : 0.12;
-  }
-  for (const rec of typeRecs) {
-    rec.cyt.material.opacity = on ? 0.07 : Number($('cytoOpacity').value);
-    rec.nuc.material.emissive = new THREE.Color(on ? 0x102e3a : 0x000000);
-    rec.nuc.material.emissiveIntensity = on ? 0.55 : 0;
-  }
-  planeMats.forEach(m => { m.opacity = on ? 0 : Number($('heOpacity').value); });
+  fluorescence = Boolean(on);
+  $('fluorescence').checked = fluorescence;
+  if (fluorescence && IS_VOL && renderMode === 'organ') setRenderMode('evidence', false);
+  applyDisplayState();
 }
 
 async function init() {
@@ -541,6 +657,8 @@ async function init() {
   }
   signatures = await fetchJSON(`${D}virtual_cell_signatures.json?v=${V}`);
   renderDrug();
+  if (IS_VOL) setRenderMode(renderMode);
+  else applyDisplayState();
   $('loading').hidden = true;
   window.__app.ready = true;
 }
@@ -549,14 +667,17 @@ $('geneSelect').addEventListener('change', event => setGene(event.target.value))
 $('clearGene').addEventListener('click', () => setGene(''));
 $('pickHint').addEventListener('click', () => toast('在三维视图中点击一个细胞核，右侧将显示该原始细胞的 30 基因 UMI。'));
 $('networkToggle').addEventListener('click', () => toggleNetwork());
+document.querySelectorAll('[data-render-mode]').forEach(button => button.addEventListener('click', () => setRenderMode(button.dataset.renderMode)));
+$('cutawayToggle').addEventListener('change', event => setCutaway(event.target.checked));
+$('cellLayerToggle').addEventListener('change', event => setCellLayerVisible(event.target.checked));
 $('zStretch').addEventListener('input', event => {
   zStretch = Number(event.target.value);
   $('zValue').textContent = event.target.value;
   layoutCells(); layoutMeshes();
   planeGroup.children.forEach(plane => { plane.position.z = zOf(plane.userData.zpos || 0) - zOf(ZMAX) / 2; });
 });
-$('heOpacity').addEventListener('input', event => { $('heValue').textContent = Number(event.target.value).toFixed(2); planeMats.forEach(m => { m.opacity = Number(event.target.value); }); });
-$('cytoOpacity').addEventListener('input', event => { $('cytoValue').textContent = Number(event.target.value).toFixed(2); typeRecs.forEach(r => { r.cyt.material.opacity = Number(event.target.value); }); });
+$('heOpacity').addEventListener('input', event => { $('heValue').textContent = Number(event.target.value).toFixed(2); applyDisplayState(); });
+$('cytoOpacity').addEventListener('input', event => { $('cytoValue').textContent = Number(event.target.value).toFixed(2); applyDisplayState(); });
 $('cellSize').addEventListener('input', event => { cellScale = Number(event.target.value); $('cellSizeValue').textContent = event.target.value; layoutCells(); });
 $('resetView').addEventListener('click', resetView);
 $('rotateView').addEventListener('click', event => { const on = event.target.getAttribute('aria-pressed') !== 'true'; event.target.setAttribute('aria-pressed', String(on)); });
@@ -604,7 +725,8 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 function renderOnce() {
-  if (fluorescence) composer.render(); else renderer.render(scene, camera);
+  if (fluorescence || (IS_VOL && renderMode === 'organ')) composer.render();
+  else renderer.render(scene, camera);
 }
 function animate() {
   requestAnimationFrame(animate);
@@ -622,7 +744,11 @@ window.__app = {
   get sourceIndex() { return sourceIndex; }, get connectivity() { return connectivity; },
   get selectedIndex() { return selected?.globalIndex ?? -1; }, get networkVisible() { return networkVisible; },
   get includeSynthetic() { return INCLUDE_SYNTH; }, get activeGene() { return activeGene; },
+  get renderMode() { return renderMode; }, get cutawayEnabled() { return cutawayEnabled; },
+  get cellLayerVisible() { return cellLayerVisible; }, get cellGroup() { return cellGroup; },
+  get planeMats() { return planeMats; }, get clipPlane() { return clipPlane; },
   setGene, clearGene: () => setGene(''), selectSourceIndex, toggleNetwork, resetView, setFluorescence,
+  setRenderMode, setCutaway, setCellLayerVisible,
   renderOnce, setRenderPaused: value => { renderingPaused = Boolean(value); },
   get drugTime() { return Number($('drugTime').value); },
   setDrugTime: value => { $('drugTime').value = value; renderDrug(); },

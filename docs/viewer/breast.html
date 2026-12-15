@@ -55,6 +55,16 @@
     <section class="control-section">
       <button class="section-heading" data-collapse="displayBody" aria-expanded="true"><span>01 · 三维显示</span><span>−</span></button>
       <div id="displayBody" class="section-body">
+        <div id="renderModeControls" class="render-mode-controls" hidden>
+          <span class="control-label">场景呈现</span>
+          <div class="segmented" role="group" aria-label="场景呈现模式">
+            <button id="evidenceMode" data-render-mode="evidence" aria-pressed="true">证据模式</button>
+            <button id="organMode" data-render-mode="organ" aria-pressed="false">器官模式</button>
+          </div>
+          <p id="renderModeNote" class="mode-note">逐层核对原始切片、细胞符号和证据标签。</p>
+          <label class="check-row"><input id="cellLayerToggle" type="checkbox" checked><span>显示细胞层（器官模式中低透明）</span></label>
+          <label class="check-row"><input id="cutawayToggle" type="checkbox"><span>剖切显示内部结构</span></label>
+        </div>
         <label class="range-label">Z 显示拉伸 <output id="zValue">120</output><input id="zStretch" type="range" min="5" max="400" step="5" value="120"></label>
         <p class="field-note">仅改变显示比例，不改写原始切片坐标。</p>
         <label class="range-label">H&amp;E 切片不透明度 <output id="heValue">0.00</output><input id="heOpacity" type="range" min="0" max="1" step="0.05" value="0"></label>
