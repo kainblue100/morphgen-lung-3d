@@ -24,7 +24,7 @@
 <section class="hero" aria-labelledby="page-title">
   <div class="hero-inner">
     <div>
-      <p class="eyebrow">Research archive · build 2026-12-11</p>
+      <p class="eyebrow">Research archive · build 2026-12-15</p>
       <h1 id="page-title">从原始信号到<br>可交互三维模型</h1>
       <p class="hero-lead">逐步说明每一步使用了什么数据、怎样处理、得到什么结果。论文原图、原始数据示例、本项目处理图和合成资产分开展示；所有统计由服务器上的真实文件或已有质控报告生成。</p>
       <div class="badges" aria-label="数据分级">
@@ -45,6 +45,7 @@
         <li>当前模型不是人原发肺腺癌数字孪生。形态底座是 NSG 小鼠内的人源 MDA‑MB‑231 乳腺癌肺转移模型。</li>
         <li>CODA、Visium、scRNA 与光片不是同一供体；空间叠加强制映射只用于显示。</li>
         <li>路线 A 的 H&amp;E、细胞和程序血管是合成资产；药物与虚拟细胞结果是探索性模拟，不是疗效或剂量建议。</li>
+        <li>三维连接性来自 CODA 分类体素的邻域计算；它是派生拓扑，不是克隆来源或生物管腔的证明。</li>
       </ul>
     </aside>
   </div>
@@ -59,7 +60,8 @@
       <li><a href="#scrna"><b>06</b>单细胞状态与基因面板</a></li>
       <li><a href="#dynamics"><b>07</b>血流、呼吸与送药</a></li>
       <li><a href="#virtual-cell"><b>08</b>虚拟细胞药效探索</a></li>
-      <li><a href="#qc"><b>09</b>质控、缺口与复现</a></li>
+      <li><a href="#connectivity"><b>09</b>肿瘤三维空间连接性</a></li>
+      <li><a href="#qc"><b>10</b>质控、缺口与复现</a></li>
     </ol>
   </div>
 </section>
@@ -76,8 +78,9 @@
       <a href="#scrna"><span>06</span><span>单细胞</span></a>
       <a href="#dynamics"><span>07</span><span>动态与送药</span></a>
       <a href="#virtual-cell"><span>08</span><span>虚拟细胞</span></a>
-      <a href="#qc"><span>09</span><span>质控与缺口</span></a>
-      <a href="#references"><span>10</span><span>论文与图片版权</span></a>
+      <a href="#connectivity"><span>09</span><span>三维连接性</span></a>
+      <a href="#qc"><span>10</span><span>质控与缺口</span></a>
+      <a href="#references"><span>11</span><span>论文与图片版权</span></a>
     </nav>
     <div class="sidebar-meta">
       <p><strong>计算位置</strong><br><span class="mono">bzhang@10.13.8.200</span></p>
@@ -332,9 +335,45 @@
       <div class="callout danger"><strong>完整限制：</strong>三个源文件的源记录 SHA‑256 与实下载 SHA‑256 均不一致，未通过哈希核验；对照样本 ID 与重复数未随记录提供。STATE／Illumina CellularAI 只借鉴“扰动→表达→表型”的思想，未运行权重。体外签名到肺转移组织及患者的迁移未验证。</div>
     </section>
 
+    <section class="step" id="connectivity" data-step>
+      <div class="step-heading"><span class="step-no">09</span><div><p class="step-kicker">SERIAL LABELS → 3D COMPONENTS → CROSS-SECTION GRAPH</p><h2>肿瘤三维空间连接性：同一层分离，跨层相连</h2></div></div>
+      <div class="callout warning"><strong>这是 CODA 小鼠肺的独立计算示范，不是 MDA_lung2 混合器官内的实测拓扑。</strong>分析借鉴 Storrs et al. Figure 3B 的问题定义，但不使用其乳腺癌／前列腺癌几何、原图像素或疾病进展标签。</div>
+      <h3>9.1 输入数据与坐标边界</h3>
+      <p>输入为服务器上的 <span class="mono">/home/bzhang/Kludt/coda3d_run/lung_data/volume.mat</span>，即 CODA 教程已配准的 <strong>150 层小鼠肺分类体</strong>。只读取 class 4（cancer）标签；原始体素为 <strong>4×4×10 µm（Y×X×Z）</strong>。全部连通计算保留 CODA 原始物理坐标，不做 MDA 变形、跨标本配准、缺片插值或虚构补层。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>项目</th><th>实际使用</th><th>证据等级</th></tr></thead>
+        <tbody>
+          <tr><td>几何来源</td><td>CODA 已配准 class-4 分类体素，共 141,801 个</td><td><span class="badge segmented">实测图像的分类标签</span></td></tr>
+          <tr><td>空间尺度</td><td>150 个已有断面；4×4 µm 面内采样，10 µm 层间距</td><td>不将分类标签称为病理学家金标准</td></tr>
+          <tr><td>概念参考</td><td>Storrs et al., <cite>Spatial Mapping of the Precancer-to-Cancer Transition in Breast and Prostate</cite>, Fig. 3B</td><td>只借鉴“二维分离区域可在三维相连”的思想</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>9.2 二维岛、三维连通体与跨层边</h3>
+      <ol>
+        <li><strong>逐层找二维岛：</strong>在每个实测断面的 class-4 标签上独立运行 8 邻域连通域；同层上下左右及对角接触属于同一岛。</li>
+        <li><strong>全体积找三维分量：</strong>在未降采样的完整 class-4 体上运行 26 邻域连通域；允许同层 8 邻域接触及相邻 Z 层间的面、边、角接触。</li>
+        <li><strong>建立跨层岛图：</strong>每个二维岛是一个节点，节点保留体素数和质心。只有相邻实测 Z 层的两个岛确实存在 26 邻域体素接触时才连边；等价于检查前一岛经面内 3×3 膨胀后与后一岛是否相交。</li>
+      </ol>
+      <div class="formula">C<sub>3D</sub> = connected_components(class 4, 26-neighbour)<br>I<sub>2D,z</sub> = connected_components(class 4<sub>z</sub>, 8-neighbour)<br>edge(i<sub>z</sub>, j<sub>z+1</sub>) = 1&nbsp; iff &nbsp;dilate<sub>3×3</sub>(i<sub>z</sub>) ∩ j<sub>z+1</sub> ≠ ∅</div>
+      <p>质心连线只是上述实测接触关系的可视化。它不是细胞轨迹、血管、导管、淋巴管或迁移路径；三维分量也不证明克隆同源性、生物管腔或侵袭方向。</p>
+
+      <h3>9.3 示例选择、显示网格与服务器统计</h3>
+      <p>候选分量必须至少有 20 个原始体素、Z 跨度至少 20 µm，并至少有一层包含两个或以上二维岛。固定排序依次最大化多岛层数、Z 跨度和体素数，最后按分量 ID 升序打破并列。下表直接读取服务器生成的清单，不在浏览器重新估算。</p>
+      <div class="table-wrap"><table id="connectivityStats"><thead><tr><th>统计项</th><th>服务器结果</th><th>解释</th></tr></thead><tbody><tr><td colspan="3" class="loading">正在读取 CODA 三维连接性统计…</td></tr></tbody></table></div>
+      <figure class="figure-card"><a href="./data/coda/connectivity/tumor_connectivity_poster.png" target="_blank"><img src="./data/coda/connectivity/tumor_connectivity_poster.png" alt="CODA肿瘤三维连通分量及同层分离二维岛" loading="lazy"></a><figcaption><span class="figure-tag">本项目处理图</span><strong>左：分量 #3886 的三维标签；右：同一分量的单层二维分离岛</strong>散点和轮廓来自实测分类体素，颜色仅表示不同 Z 或二维岛。质心虚线用于比较同层岛间距离，不是生物管道。</figcaption></figure>
+      <p>显示网格只在 XY 做 4×4 max-pooling，再以 marching cubes 生成 <strong>16×16×10 µm</strong> 显示网格；连接性和所有数值统计仍在原始 4×4×10 µm 体素上计算。当前网格为 1,044 顶点、2,104 面。交互面板支持旋转、缩放、逐层切换、Z 播放、定位最多分离岛及点击二维岛查看体素数与质心。</p>
+      <p><a class="button primary" href="./drug_demo_preview.html">打开模型并展开右栏最底部“肿瘤三维空间连接性”</a></p>
+
+      <h3>9.4 自动验收、产物与不能推出的结论</h3>
+      <div class="table-wrap"><table id="connectivityQc"><thead><tr><th>服务器验收项</th><th>结果</th></tr></thead><tbody><tr><td colspan="2" class="loading">正在读取连接性质控…</td></tr></tbody></table></div>
+      <p class="small">可下载：<a href="./data/coda/connectivity/tumor_connectivity.json" target="_blank">完整坐标、节点、边与验收 JSON</a> · <a href="./data/coda/connectivity/tumor_connectivity_components.csv" download>全部三维分量统计 CSV</a> · <a href="https://github.com/kainblue100/morphgen-lung-3d/blob/main/scripts/viewer_pipeline/build_tumor_connectivity.py" target="_blank" rel="noopener">服务器构建脚本</a>。构建产物位于 <span class="mono">/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/data/coda/connectivity/</span>。</p>
+      <div class="callout danger"><strong>解释边界：</strong>26 邻域结果依赖配准、分类、体素尺寸和邻域约定。class 4 不是人肺腺癌病理金标准，也不提供 DCIS／MI／IDC 进展轴。显示网格和质心图是派生视觉辅助；该示例不与 MDA_lung2 混合器官混称同一标本。</div>
+    </section>
+
     <section class="step" id="qc" data-step>
-      <div class="step-heading"><span class="step-no">09</span><div><p class="step-kicker">VALIDATION, GAPS &amp; REPRODUCIBILITY</p><h2>质控、失败边界与待采数据</h2></div></div>
-      <h3>9.1 留出切片：能补多少，不能补多少</h3>
+      <div class="step-heading"><span class="step-no">10</span><div><p class="step-kicker">VALIDATION, GAPS &amp; REPRODUCIBILITY</p><h2>质控、失败边界与待采数据</h2></div></div>
+      <h3>10.1 留出切片：能补多少，不能补多少</h3>
       <p>从 CODA 已配准分类体完全隐藏 z=40／80／120，再以邻层 signed-distance 标签插值恢复。下图是三个留出位置的 Dice 均值和标准差；间距增大时血管和癌灶迅速恶化。</p>
       <figure class="figure-card"><a href="./methodology/coda_holdout_dice.png" target="_blank"><img src="./methodology/coda_holdout_dice.png" alt="CODA留出切片在不同间距下的Dice验证" loading="lazy"></a><figcaption><span class="figure-tag">质控图</span><strong>插值的失败边界</strong>10 µm 时血管 Dice 在不同位置为 0.4826／0.1359／0.2416，癌灶在后两个位置为 0；不能把插值层称为实测层。</figcaption></figure>
       <div class="table-wrap"><table>
@@ -351,7 +390,7 @@
           <tr><td>MRTX PK／缩瘤</td><td class="mono">无匹配数据；控件禁用，目标体积恒为 1</td><td>不回退均匀递送，不套用 DOX／PTX 参数</td></tr>
         </tbody>
       </table></div>
-      <h3>9.2 仍需采集的真实数据</h3>
+      <h3>10.2 仍需采集的真实数据</h3>
       <ol>
         <li>同一肺标本的连续病理、血管／气道染色和空间组学，带切片 ID、体素尺寸、真实 Z 和版本化变换。</li>
         <li>未参与配准的跨通道共视地标，报告独立 TRE、轮廓／表面误差、拓扑断点与分叉误差。</li>
@@ -363,7 +402,7 @@
         <li>DOX 与 PTX 各自匹配的肺癌、免疫完整模型、单药空间免疫时间序列；不得借用 MRTX 或其他癌种曲线。</li>
         <li>肿瘤区域活体微血管流速、压力和局部组织顺应性，替换文献常数。</li>
       </ol>
-      <h3>9.3 服务器产物与复现入口</h3>
+      <h3>10.3 服务器产物与复现入口</h3>
       <div class="table-wrap"><table>
         <thead><tr><th>内容</th><th>服务器路径</th></tr></thead>
         <tbody>
@@ -372,6 +411,7 @@
           <tr><td>肺癌 IMC 原始数据</td><td class="mono">/mnt/storage/bzhang/morphgen/data/lung_imc_cole2024/raw/</td></tr>
           <tr><td>肺癌空间图与论文原图</td><td class="mono">scripts/build_lung_imc_methodology.py；日志 logs/lung_imc_methodology.log；产物 methodology/lung_imc_raw_spatial.* 与 cole2024_fig*.jpg</td></tr>
           <tr><td>免疫证据、路径与验收</td><td class="mono">/mnt/storage/bzhang/morphgen/runs/drug_demo_preview/acceptance_immune_response/；日志 logs/immune_response_build.log 与 immune_response_acceptance.log</td></tr>
+          <tr><td>三维连接性构建与清单</td><td class="mono">scripts/viewer_pipeline/build_tumor_connectivity.py；runs/drug_demo_preview/data/coda/connectivity/</td></tr>
           <tr><td>光片原始体</td><td class="mono">/mnt/storage/bzhang/morphgen/data/lego/</td></tr>
           <tr><td>Visium / scRNA 源文件</td><td class="mono">/home/bzhang/Kludt/spatial_dyn/</td></tr>
           <tr><td>CODA 连续切片与分类体</td><td class="mono">/home/bzhang/Kludt/coda3d_run/</td></tr>
@@ -382,10 +422,11 @@
     </section>
 
     <section class="step" id="references" data-step>
-      <div class="step-heading"><span class="step-no">10</span><div><p class="step-kicker">REFERENCES &amp; IMAGE CREDITS</p><h2>引用论文与图片版权</h2></div></div>
+      <div class="step-heading"><span class="step-no">11</span><div><p class="step-kicker">REFERENCES &amp; IMAGE CREDITS</p><h2>引用论文与图片版权</h2></div></div>
       <ol class="reference-list">
         <li><cite>Lewis et al. LeGO‑3D: 3D imaging of lung metastases and vascularisation using light sheet fluorescence microscopy.</cite> 2025. DOI <a href="https://doi.org/10.1038/s44303-025-00111-0" target="_blank" rel="noopener">10.1038/s44303-025-00111-0</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12595114/" target="_blank" rel="noopener">PMC 全文</a>；数据 S‑BIAD2145。CC BY 4.0。</li>
         <li><cite>Kiemen et al. CODA: quantitative 3D reconstruction of large tissues at cellular resolution.</cite> Nature Methods, 2022. DOI <a href="https://doi.org/10.1038/s41592-022-01650-9" target="_blank" rel="noopener">10.1038/s41592-022-01650-9</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10500590/" target="_blank" rel="noopener">PMC 作者手稿</a>。原图权利归作者／出版方，未按 CC0 处理。</li>
+        <li><cite>Storrs et al. Spatial Mapping of the Precancer-to-Cancer Transition in Breast and Prostate.</cite> Cancer Discovery, 2026. DOI <a href="https://doi.org/10.1158/2159-8290.CD-26-0012" target="_blank" rel="noopener">10.1158/2159-8290.CD-26-0012</a>；<a href="https://pubmed.ncbi.nlm.nih.gov/41997105/" target="_blank" rel="noopener">PubMed 记录</a>。本项目只引用 Figure 3B 的连接性概念，未复制论文原图或几何。</li>
         <li><cite>Venkat et al. AAnet Resolves a Continuum of Spatially Localized Cell States to Unveil Intratumoral Heterogeneity.</cite> Cancer Discovery, 2025. DOI <a href="https://doi.org/10.1158/2159-8290.CD-24-0684" target="_blank" rel="noopener">10.1158/2159-8290.CD-24-0684</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12498099/" target="_blank" rel="noopener">PMC 全文</a>。CC BY‑NC‑ND 4.0，原图未修改。</li>
         <li><cite>Evangelista et al. SigCom LINCS: data and metadata search engine for a million gene expression signatures.</cite> Nucleic Acids Research, 2022. DOI <a href="https://doi.org/10.1093/nar/gkac328" target="_blank" rel="noopener">10.1093/nar/gkac328</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9252724/" target="_blank" rel="noopener">PMC 全文</a>。CC BY‑NC 4.0。</li>
         <li><cite>van Maldegem et al.</cite> Nature Communications, 2021：肺癌 IMC 实验模型、细胞分型与空间分析基础。DOI <a href="https://doi.org/10.1038/s41467-021-26214-x" target="_blank" rel="noopener">10.1038/s41467-021-26214-x</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8501076/" target="_blank" rel="noopener">PMC 全文</a>。</li>

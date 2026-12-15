@@ -29,10 +29,14 @@ async def main():
             page.on('response', lambda res: report['http_errors'].append({'url': res.url, 'status': res.status}) if res.status >= 400 else None)
             await page.goto(base + '/methodology.html', wait_until='networkidle', timeout=90000)
             await page.wait_for_function("document.documentElement.dataset.methodologyReady === 'true'", timeout=30000)
+            await page.wait_for_function("document.documentElement.dataset.connectivityReady === 'true'", timeout=30000)
             report['checks']['dynamic_tables'] = await page.evaluate("""() => ({
               matrixRows: document.querySelectorAll('#scMatrix tbody tr').length,
               lincsRows: document.querySelectorAll('#lincsRaw tbody tr').length,
               signatureRows: document.querySelectorAll('#signatureStats tbody tr').length,
+              connectivityRows: document.querySelectorAll('#connectivityStats tbody tr').length,
+              connectivityQcRows: document.querySelectorAll('#connectivityQc tbody tr').length,
+              connectivityPassed: Object.values(window.__methodologyConnectivity?.verification || {}).every(Boolean),
               credits: document.querySelectorAll('.credit-item').length,
               sections: document.querySelectorAll('[data-step]').length,
               figures: document.images.length
@@ -54,10 +58,12 @@ async def main():
                 (1440, 1000, '#page-title', 'desktop_1440_top.png'),
                 (1440, 1000, '#visium', 'desktop_1440_visium.png'),
                 (1440, 1000, '#virtual-cell', 'desktop_1440_virtual_cell.png'),
+                (1440, 1000, '#connectivity', 'desktop_1440_connectivity.png'),
                 (1024, 900, '#dynamics', 'laptop_1024_dynamics.png'),
                 (768, 900, '#sources', 'tablet_768_sources.png'),
                 (375, 812, '#page-title', 'mobile_375_top.png'),
                 (375, 812, '#route-a', 'mobile_375_routeA.png'),
+                (375, 812, '#connectivity', 'mobile_375_connectivity.png'),
             ]
             for width, height, selector, filename in captures:
                 await page.set_viewport_size({'width': width, 'height': height})
@@ -95,8 +101,11 @@ async def main():
         d.get('dynamic_tables', {}).get('matrixRows') == 6 and
         d.get('dynamic_tables', {}).get('lincsRows') == 8 and
         d.get('dynamic_tables', {}).get('signatureRows') == 3 and
+        d.get('dynamic_tables', {}).get('connectivityRows') == 9 and
+        d.get('dynamic_tables', {}).get('connectivityQcRows') == 6 and
+        d.get('dynamic_tables', {}).get('connectivityPassed') and
         d.get('dynamic_tables', {}).get('credits') == 10 and
-        d.get('dynamic_tables', {}).get('sections') == 10 and
+        d.get('dynamic_tables', {}).get('sections') == 11 and
         d.get('images', {}).get('total', 0) >= 30 and
         d.get('images', {}).get('loaded') == d.get('images', {}).get('total') and
         not d.get('images', {}).get('broken') and

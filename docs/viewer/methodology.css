@@ -164,3 +164,21 @@ details > *:not(summary) { margin-top: 10px; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Ten-step flow and legible connectivity statistics on narrow screens. */
+@media (min-width: 1181px) {
+  .flow { grid-template-columns: repeat(10, minmax(100px, 1fr)); }
+}
+@media (max-width: 600px) {
+  #connectivityStats thead { display: none; }
+  #connectivityStats,
+  #connectivityStats tbody,
+  #connectivityStats tr,
+  #connectivityStats td { display: block; width: 100%; }
+  #connectivityStats tr { padding: 12px; border-bottom: 1px solid var(--line); }
+  #connectivityStats tbody tr:last-child { border-bottom: 0; }
+  #connectivityStats td { padding: 2px 0; border: 0; white-space: normal; text-align: left; }
+  #connectivityStats td:first-child { color: var(--ink); font-weight: 700; }
+  #connectivityStats td:nth-child(2) { margin: 2px 0 5px; color: var(--teal); font-weight: 650; }
+  #connectivityStats td:nth-child(3)::before { content: "说明："; color: var(--muted); }
+}
