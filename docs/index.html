@@ -231,6 +231,44 @@ try {
 } catch (e) { window.__errs.push('cells: ' + String(e)); }
 
 // ── 管道结构层（血管 / 腺体·气道）──
+
+function thinTubes(pos, factor) {
+  const n = pos.length / 3;
+  const cell = 0.025, reach2 = 0.04 * 0.04;
+  const bins = new Map();
+  for (let i = 0; i < n; i++) {
+    const k = (Math.floor(pos[i * 3] / cell) + 64) + ',' + (Math.floor(pos[i * 3 + 1] / cell) + 64) + ',' + (Math.floor(pos[i * 3 + 2] / cell) + 64);
+    let b = bins.get(k);
+    if (!b) bins.set(k, b = []);
+    b.push(i);
+  }
+  const out = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+    const ix = Math.floor(x / cell), iy = Math.floor(y / cell), iz = Math.floor(z / cell);
+    let sx = 0, sy = 0, sz = 0, c = 0;
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dz = -1; dz <= 1; dz++) {
+          const b = bins.get((ix + dx + 64) + ',' + (iy + dy + 64) + ',' + (iz + dz + 64));
+          if (!b) continue;
+          for (let t = 0; t < b.length; t++) {
+            const j = b[t];
+            const dxv = pos[j * 3] - x, dyv = pos[j * 3 + 1] - y, dzv = pos[j * 3 + 2] - z;
+            if (dxv * dxv + dyv * dyv + dzv * dzv > reach2) continue;
+            sx += pos[j * 3]; sy += pos[j * 3 + 1]; sz += pos[j * 3 + 2]; c++;
+          }
+        }
+      }
+    }
+    const cx = sx / c, cy = sy / c, cz = sz / c;
+    out[i * 3] = cx + (x - cx) * factor;
+    out[i * 3 + 1] = cy + (y - cy) * factor;
+    out[i * 3 + 2] = cz + (z - cz) * factor;
+  }
+  pos.set(out);
+}
+
 async function loadMeshLayer(name, labelText, opacity) {
   const r = await fetch(`./data/${name}3d.json`);
   if (!r.ok) return;
@@ -247,9 +285,11 @@ async function loadMeshLayer(name, labelText, opacity) {
     pos[i * 3 + 1] = verts[i * 3 + 1] / 512 - 0.5;
     pos[i * 3 + 2] = verts[i * 3 + 2] / 128 - 0.5;
   }
+  if (name === 'mesh_vessels') thinTubes(pos, 0.5);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute('normal', new THREE.BufferAttribute(norms, 3));
+  if (name === 'mesh_vessels') geo.computeVertexNormals();
+  else geo.setAttribute('normal', new THREE.BufferAttribute(norms, 3));
   geo.setIndex(new THREE.BufferAttribute(faces, 1));
   const mesh = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(...mj.color), transparent: opacity < 1, opacity,

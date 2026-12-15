@@ -23,12 +23,12 @@
 </style>
 </head>
 <body>
-<div class="topnav"><a href="https://kainblue100.github.io/morphgen-lung-3d/index.html?v=small1">▶ 3D 查看器</a> · <a href="https://kainblue100.github.io/annotile/">Annotile 组织模式</a> · <a href="https://kainblue100.github.io/annotile/volume.html">Annotile 三维小块</a> · <a href="https://github.com/kainblue100/morphgen-lung-3d">GitHub 仓库</a></div>
+<div class="topnav"><a href="https://kainblue100.github.io/morphgen-lung-3d/index.html?v=vessel1">▶ 3D 查看器</a> · <a href="https://kainblue100.github.io/annotile/">Annotile 组织模式</a> · <a href="https://kainblue100.github.io/annotile/volume.html">Annotile 三维小块</a> · <a href="https://github.com/kainblue100/morphgen-lung-3d">GitHub 仓库</a></div>
 <h1>MorphGen 3D：从学习到的模式到细胞级虚拟肺癌组织</h1>
 <blockquote>
 <p>本教程完整介绍 MorphGen 3D 管线的每一步：如何以<strong>学习到的模式</strong>（而非真实切片）为种子，
 生成一个 128 层、256×256 µm、含 27,895 个五类细胞、带血管与腺体结构的虚拟肺癌组织模块。</p>
-<p><a href="https://kainblue100.github.io/morphgen-lung-3d/index.html?v=small1">▶ 打开 3D 结果查看器</a> · <a href="https://kainblue100.github.io/annotile/">打开 Annotile 结果</a></p>
+<p><a href="https://kainblue100.github.io/morphgen-lung-3d/index.html?v=vessel1">▶ 打开 3D 结果查看器</a> · <a href="https://kainblue100.github.io/annotile/">打开 Annotile 结果</a></p>
 </blockquote>
 <hr />
 <h2>0. 总体思路</h2>
@@ -186,7 +186,7 @@ MorphGen 的问题是：<strong>能否用生成模型&quot;凭空&quot;造出一
 </tbody>
 </table>
 <h2>6. 可视化</h2>
-<p>查看器（<a href="https://kainblue100.github.io/morphgen-lung-3d/index.html?v=small1">打开</a> · <a href="https://kainblue100.github.io/annotile/">Annotile 结果</a>）基于 three.js：</p>
+<p>查看器（<a href="https://kainblue100.github.io/morphgen-lung-3d/index.html?v=vessel1">打开</a> · <a href="https://kainblue100.github.io/annotile/">Annotile 结果</a>）基于 three.js：</p>
 <ul>
 <li>H&amp;E 体数据：raymarch 体渲染（伊红→苏木精调色板 + 密度梯度光照），按需加载；</li>
 <li>细胞：双层 InstancedMesh（实心核 + 半透明胞质晕影），五型可开关；</li>
