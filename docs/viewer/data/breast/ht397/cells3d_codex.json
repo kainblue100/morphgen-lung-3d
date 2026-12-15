@@ -1,0 +1,201 @@
+{
+ "coord_unit": "um",
+ "n_cells": 2468182,
+ "types": [
+  "Epithelial",
+  "Immune",
+  "Endothelial",
+  "Fibroblast",
+  "Unlabeled"
+ ],
+ "title": "HT397B1 连续体积 · CODEX 真实细胞 + 层间补全 (4 真实平面 + 21 合成层)",
+ "bbox": {
+  "min": [
+   1017.4891357421875,
+   1418.373779296875,
+   0.0010631930781528354
+  ],
+  "max": [
+   6932.9345703125,
+   6786.3056640625,
+   299.9995422363281
+  ]
+ },
+ "slices": [
+  {
+   "tex": "sec_0.jpg",
+   "z_um": 0.0,
+   "slice_id": "U1",
+   "provenance": "measured"
+  },
+  {
+   "tex": "sec_1.jpg",
+   "z_um": 100.0,
+   "slice_id": "U21",
+   "provenance": "measured"
+  },
+  {
+   "tex": "sec_2.jpg",
+   "z_um": 200.0,
+   "slice_id": "U41",
+   "provenance": "measured"
+  },
+  {
+   "tex": "sec_3.jpg",
+   "z_um": 300.0,
+   "slice_id": "U61",
+   "provenance": "measured"
+  }
+ ],
+ "meshes": {
+  "tissue": {
+   "file": "mesh_tissue3d.bin.gz",
+   "verts": 510434,
+   "faces": 1013682
+  },
+  "vessels": {
+   "file": "mesh_vessels3d.bin.gz",
+   "verts": 519,
+   "faces": 966
+  },
+  "microvessels": {
+   "file": "mesh_microvessels.bin.gz",
+   "verts": 1052604,
+   "faces": 1804464,
+   "source": "codex_cd31_endothelial_knn"
+  }
+ },
+ "slide_um": [
+  7803.314452895429,
+  8523.294619512644
+ ],
+ "mesh_source": "he_lumen_segmentation",
+ "n_real": 588479,
+ "colors": {
+  "Epithelial": "#a855f7",
+  "Immune": "#22c55e",
+  "Endothelial": "#ef4444",
+  "Fibroblast": "#eab308",
+  "Unlabeled": "#9ca3af"
+ },
+ "bin": "cells3d_codex.bin.gz",
+ "slice_map": {
+  "version": "slice_map_v2_2026-12-15",
+  "z_rule": "z_um = (section_index - 1) * 5.0",
+  "z_rule_source": "Storrs et al. Cancer Discov 2026 (CD-26-0012) author pipeline section_to_z, estorrs/3d-analysis; FFPE 5um sections",
+  "sections": {
+   "U1": {
+    "z_um": 0,
+    "modality": "Visium+H&E",
+    "file": "HT397B1-S1H3A1U1Bp1"
+   },
+   "U2": {
+    "z_um": 5,
+    "modality": "CODEX",
+    "file": "HT397B1-S1H3A1-U2_20230315",
+    "scan": "20230315"
+   },
+   "U12": {
+    "z_um": 55,
+    "modality": "CODEX",
+    "file": "HT397B1-S1H3A1-U12_20230316",
+    "scan": "20230316"
+   },
+   "U21": {
+    "z_um": 100,
+    "modality": "Visium+H&E",
+    "file": "HT397B1-S1H3A1U21Bp1"
+   },
+   "U22": {
+    "z_um": 105,
+    "modality": "CODEX",
+    "file": "HT397B1-S1H3A1-U22_20230413",
+    "scan": "20230413",
+    "note": "two scans exist (20230316/20230413); segmentation tif shape (15840,17280) matches 20230413 run"
+   },
+   "U31": {
+    "z_um": 150,
+    "modality": "CODEX",
+    "file": "HT397B1-S1H3A1-U31_20230407",
+    "scan": "20230407"
+   },
+   "U41": {
+    "z_um": 200,
+    "modality": "Visium+H&E",
+    "file": "HT397B1-S1H3A1U41Bp1"
+   },
+   "U61": {
+    "z_um": 300,
+    "modality": "Visium+H&E",
+    "file": "HT397B1-S1H3A1U61Bp1"
+   }
+  },
+  "he_to_codex_frame_borrowing": {
+   "U2": "U1  (dz=5um)",
+   "U12": "U21 (dz=45um)",
+   "U22": "U21 (dz=45um)",
+   "U31": "U41 (dz=50um)"
+  },
+  "physical_transform_v2": {
+   "id": "ht397_u31_z_v2_2026-12-15",
+   "reason": "Legacy codex_fill placed U31 at 310 um before the global divide-by-two correction; U31 is 150 um under the recorded 5 um section rule.",
+   "targets": [
+    "cells3d_codex.bin.gz",
+    "mesh_microvessels.bin.gz"
+   ],
+   "he_segmented_meshes_transformed": false,
+   "selection": "z_um > 107.5 (empty guard band above measured U22)",
+   "source_interval_um": [
+    105.0,
+    155.0
+   ],
+   "target_interval_um": [
+    105.0,
+    150.0
+   ],
+   "formula": "z_corrected_um = 105 + (z_source_um - 105) * 0.9",
+   "xy_type_radius_row_order_faces_changed": false,
+   "independent_landmark_tre_status": "unverified"
+  }
+ },
+ "provenance": {
+  "cells": "measured (CODEX cell tables) + synthetic (inter-plane fill, 21 layers, marked in audit)",
+  "n_real_note": "588479 measured CODEX cells after mask+density QC: U2=193193, U12=171851, U22=135890, U31=87545; v2 corrects U31 display Z from 155 to 150 um.",
+  "slices": "measured (H&E of Visium sections U1/U21/U41/U61)",
+  "meshes.tissue": "segmented (H&E lumen segmentation, he_lumen_segmentation)",
+  "meshes.vessels": "segmented (H&E vessel lumen segmentation)",
+  "meshes.microvessels": "inferred (CODEX CD31 endothelial kNN, inter-plane connectivity not measured)",
+  "cell_rendering": "display symbols: nucleus=0.55*cyto radius (arbitrary), sphere/ellipsoid glyphs",
+  "z_correction_receipt": "ht397_z_correction_v2.json"
+ },
+ "codex_planes": [
+  {
+   "slice_id": "U2",
+   "z_um": 5.0,
+   "n_cells": 193193,
+   "display_tolerance_um": 1.5001,
+   "note": "Per-cell Z jitter is a display device, not measured axial position."
+  },
+  {
+   "slice_id": "U12",
+   "z_um": 55.0,
+   "n_cells": 171851,
+   "display_tolerance_um": 1.5001,
+   "note": "Per-cell Z jitter is a display device, not measured axial position."
+  },
+  {
+   "slice_id": "U22",
+   "z_um": 105.0,
+   "n_cells": 135890,
+   "display_tolerance_um": 1.5001,
+   "note": "Per-cell Z jitter is a display device, not measured axial position."
+  },
+  {
+   "slice_id": "U31",
+   "z_um": 150.0,
+   "n_cells": 87545,
+   "display_tolerance_um": 1.5001,
+   "note": "Per-cell Z jitter is a display device, not measured axial position."
+  }
+ ]
+}

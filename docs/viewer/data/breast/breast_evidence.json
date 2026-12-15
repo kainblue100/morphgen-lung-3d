@@ -1,0 +1,396 @@
+{
+  "schema_version": "morphgen-breast-evidence-1.0",
+  "datasets": [
+    {
+      "id": "xenium",
+      "title": "10x Xenium breast cancer rep1/rep2",
+      "n_objects": 286532,
+      "object": "measured cells",
+      "n_types": 20,
+      "n_genes": 30,
+      "status": "measured coordinates/types/transcripts; display Z inferred"
+    },
+    {
+      "id": "ht397",
+      "title": "HT397B1 CODEX + H&E",
+      "n_objects": 2468182,
+      "n_measured": 588479,
+      "n_synthetic": 1879703,
+      "object": "CODEX cells + inter-plane synthetic fill",
+      "n_types": 5,
+      "status": "mixed measured/synthetic; independent landmark TRE unverified"
+    },
+    {
+      "id": "ht206",
+      "title": "HT206B1 DeepSpatial",
+      "n_objects": 125545,
+      "object": "reconstructed objects",
+      "n_types": 12,
+      "status": "DeepSpatial reconstruction; Z spacing not independently verified"
+    },
+    {
+      "id": "p29",
+      "title": "P29 Visium rep1/rep2",
+      "n_objects": 28311,
+      "object": "measured spots with dominant deconvolved type",
+      "n_types": 29,
+      "status": "measured spots; deconvolved labels; assumed 10 um spacing"
+    }
+  ],
+  "xenium_type_counts": {
+    "Unlabeled": 12031,
+    "Invasive_Tumor": 50133,
+    "Prolif_Invasive_Tumor": 5626,
+    "DCIS_1": 18854,
+    "DCIS_2": 22947,
+    "Myoepi_ACTA2+": 13140,
+    "Myoepi_KRT15+": 5507,
+    "Endothelial": 15630,
+    "Perivascular-Like": 1396,
+    "Stromal": 80066,
+    "Stromal_&_T_Cell_Hybrid": 1151,
+    "Macrophages_1": 19226,
+    "Macrophages_2": 3202,
+    "CD4+_T_Cells": 14393,
+    "CD8+_T_Cells": 11888,
+    "B_Cells": 8779,
+    "T_Cell_&_Tumor_Hybrid": 837,
+    "IRF7+_DCs": 894,
+    "LAMP3+_DCs": 504,
+    "Mast_Cells": 328
+  },
+  "xenium_gene_stats": {
+    "EPCAM": {
+      "min_umi": 0,
+      "max_umi": 70,
+      "mean_umi": 3.994094900395069,
+      "nonzero_cells": 159358,
+      "nonzero_fraction": 0.5561612664554046,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 3.1354942159291497
+    },
+    "KRT8": {
+      "min_umi": 0,
+      "max_umi": 75,
+      "mean_umi": 2.9041293817095473,
+      "nonzero_cells": 153640,
+      "nonzero_fraction": 0.5362053802018623,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 2.833213344056216
+    },
+    "KRT7": {
+      "min_umi": 0,
+      "max_umi": 106,
+      "mean_umi": 5.9172448452528865,
+      "nonzero_cells": 179781,
+      "nonzero_fraction": 0.6274377730934066,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 3.4339872044851463
+    },
+    "KRT14": {
+      "min_umi": 0,
+      "max_umi": 35,
+      "mean_umi": 0.44031731185347533,
+      "nonzero_cells": 42273,
+      "nonzero_fraction": 0.14753325981042256,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 1.9459101490553132
+    },
+    "KRT5": {
+      "min_umi": 0,
+      "max_umi": 28,
+      "mean_umi": 0.25516870716010775,
+      "nonzero_cells": 30398,
+      "nonzero_fraction": 0.10608937221671576,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 1.6094379124341003
+    },
+    "KRT15": {
+      "min_umi": 0,
+      "max_umi": 47,
+      "mean_umi": 0.43235310541231,
+      "nonzero_cells": 46398,
+      "nonzero_fraction": 0.16192955760613126,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 1.791759469228055
+    },
+    "CDH1": {
+      "min_umi": 0,
+      "max_umi": 43,
+      "mean_umi": 1.6415548699621683,
+      "nonzero_cells": 131996,
+      "nonzero_fraction": 0.46066756941633047,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 2.3978952727983707
+    },
+    "FOXA1": {
+      "min_umi": 0,
+      "max_umi": 97,
+      "mean_umi": 3.8664023564558234,
+      "nonzero_cells": 163206,
+      "nonzero_fraction": 0.569590831041559,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 3.091042453358316
+    },
+    "GATA3": {
+      "min_umi": 0,
+      "max_umi": 106,
+      "mean_umi": 4.339944578616001,
+      "nonzero_cells": 179425,
+      "nonzero_fraction": 0.6261953289684922,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 3.258096538021482
+    },
+    "ACTA2": {
+      "min_umi": 0,
+      "max_umi": 79,
+      "mean_umi": 1.935766336744238,
+      "nonzero_cells": 164110,
+      "nonzero_fraction": 0.572745801516061,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 2.639057329615259
+    },
+    "ESR1": {
+      "min_umi": 0,
+      "max_umi": 19,
+      "mean_umi": 0.2833749808049363,
+      "nonzero_cells": 45498,
+      "nonzero_fraction": 0.15878854717797664,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 1.3862943611198906
+    },
+    "PGR": {
+      "min_umi": 0,
+      "max_umi": 15,
+      "mean_umi": 0.043328493850599586,
+      "nonzero_cells": 9404,
+      "nonzero_fraction": 0.03282006896262896,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 0.6931471805599453
+    },
+    "ERBB2": {
+      "min_umi": 0,
+      "max_umi": 157,
+      "mean_umi": 10.901679393575586,
+      "nonzero_cells": 245712,
+      "nonzero_fraction": 0.8575377270252538,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 3.8918202981106265
+    },
+    "MKI67": {
+      "min_umi": 0,
+      "max_umi": 16,
+      "mean_umi": 0.20449722893080005,
+      "nonzero_cells": 38639,
+      "nonzero_fraction": 0.13485055770385157,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 1.0986122886681096
+    },
+    "TOP2A": {
+      "min_umi": 0,
+      "max_umi": 35,
+      "mean_umi": 0.49269889576033393,
+      "nonzero_cells": 56686,
+      "nonzero_fraction": 0.1978347968115254,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 1.791759469228055
+    },
+    "PECAM1": {
+      "min_umi": 0,
+      "max_umi": 39,
+      "mean_umi": 0.7410202001870646,
+      "nonzero_cells": 77033,
+      "nonzero_fraction": 0.26884606256892774,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 2.0794415416798357
+    },
+    "VWF": {
+      "min_umi": 0,
+      "max_umi": 59,
+      "mean_umi": 0.5128223025700446,
+      "nonzero_cells": 47746,
+      "nonzero_fraction": 0.16663409322518952,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 2.0794415416798357
+    },
+    "KDR": {
+      "min_umi": 0,
+      "max_umi": 22,
+      "mean_umi": 0.1851695447628886,
+      "nonzero_cells": 24915,
+      "nonzero_fraction": 0.08695363868608044,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 1.3862943611198906
+    },
+    "CLDN5": {
+      "min_umi": 0,
+      "max_umi": 8,
+      "mean_umi": 0.021355380899864586,
+      "nonzero_cells": 4566,
+      "nonzero_fraction": 0.015935392905504445,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 0.0
+    },
+    "PDGFRB": {
+      "min_umi": 0,
+      "max_umi": 41,
+      "mean_umi": 0.9434932223974983,
+      "nonzero_cells": 86993,
+      "nonzero_fraction": 0.3036065779738389,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 2.1972245773362196
+    },
+    "LUM": {
+      "min_umi": 0,
+      "max_umi": 151,
+      "mean_umi": 6.258079376823531,
+      "nonzero_cells": 184724,
+      "nonzero_fraction": 0.6446889003671492,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 3.713572066704308
+    },
+    "POSTN": {
+      "min_umi": 0,
+      "max_umi": 166,
+      "mean_umi": 5.207917440285902,
+      "nonzero_cells": 165545,
+      "nonzero_fraction": 0.5777539681431743,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 3.6635616461296463
+    },
+    "CD68": {
+      "min_umi": 0,
+      "max_umi": 104,
+      "mean_umi": 0.8631740957379979,
+      "nonzero_cells": 94263,
+      "nonzero_fraction": 0.32897896221015455,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 2.0794415416798357
+    },
+    "CD163": {
+      "min_umi": 0,
+      "max_umi": 44,
+      "mean_umi": 0.47767090586740746,
+      "nonzero_cells": 57058,
+      "nonzero_fraction": 0.19913308112182931,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 1.791759469228055
+    },
+    "PTPRC": {
+      "min_umi": 0,
+      "max_umi": 21,
+      "mean_umi": 1.0108434660003072,
+      "nonzero_cells": 104808,
+      "nonzero_fraction": 0.3657811343933662,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 1.9459101490553132
+    },
+    "CD3D": {
+      "min_umi": 0,
+      "max_umi": 9,
+      "mean_umi": 0.16719947510225733,
+      "nonzero_cells": 33562,
+      "nonzero_fraction": 0.11713176887747268,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 1.0986122886681096
+    },
+    "CD8A": {
+      "min_umi": 0,
+      "max_umi": 23,
+      "mean_umi": 0.4223786522971256,
+      "nonzero_cells": 46093,
+      "nonzero_fraction": 0.16086510407214552,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 1.9459101490553132
+    },
+    "CD4": {
+      "min_umi": 0,
+      "max_umi": 44,
+      "mean_umi": 0.8634044365027292,
+      "nonzero_cells": 101637,
+      "nonzero_fraction": 0.3547143076515014,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 1.9459101490553132
+    },
+    "MS4A1": {
+      "min_umi": 0,
+      "max_umi": 16,
+      "mean_umi": 0.12612901874834223,
+      "nonzero_cells": 14459,
+      "nonzero_fraction": 0.05046207753409741,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 1.0986122886681096
+    },
+    "CD1C": {
+      "min_umi": 0,
+      "max_umi": 21,
+      "mean_umi": 0.09178032471067804,
+      "nonzero_cells": 14278,
+      "nonzero_fraction": 0.04983038543687965,
+      "p02_log1p_umi": 0.0,
+      "p98_log1p_umi": 0.6931471805599453
+    }
+  },
+  "xenium_genes_missing_from_panel": [
+    "KRT19",
+    "RGS5",
+    "COL1A1",
+    "DCN",
+    "LAMP3",
+    "IRF7"
+  ],
+  "drug_signatures": [
+    {
+      "drug_key": "doxorubicin",
+      "drug_name": "阿霉素 Doxorubicin",
+      "cell_line": "MDA-MB-231",
+      "treatment_hours": 24.0,
+      "concentration": 0.74,
+      "concentration_unit": "uM",
+      "response_score": 0.3107466384621544,
+      "emax_multiplier": 0.9053733192310772,
+      "hash_match": false,
+      "n_genes": 33
+    },
+    {
+      "drug_key": "paclitaxel",
+      "drug_name": "紫杉醇 Paclitaxel",
+      "cell_line": "MDA-MB-231",
+      "treatment_hours": 24.0,
+      "concentration": 0.74,
+      "concentration_unit": "uM",
+      "response_score": 0.3651353112828324,
+      "emax_multiplier": 0.9325676556414162,
+      "hash_match": false,
+      "n_genes": 33
+    },
+    {
+      "drug_key": "gemcitabine",
+      "drug_name": "吉西他滨 Gemcitabine",
+      "cell_line": "MDA-MB-231",
+      "treatment_hours": 24.0,
+      "concentration": 0.74,
+      "concentration_unit": "uM",
+      "response_score": 0.29772501292886544,
+      "emax_multiplier": 0.8988625064644327,
+      "hash_match": false,
+      "n_genes": 33
+    }
+  ],
+  "drug_caution": "体外细胞系差异签名到小鼠肺转移组织及患者的迁移未验证；分数只调节探索性 Emax，不是训练出的疗效预测。缺少 PK/PD 的药物禁止联动体积。",
+  "drug_method": "signature-driven heuristic; NOT STATE or Illumina CellularAI inference",
+  "figure_files": [
+    "breast_virtual_cell_signature_scores.png",
+    "xenium_cell_type_counts.png",
+    "xenium_cells_and_mki67.png",
+    "xenium_inferred_roi_adjacency.png",
+    "xenium_raw_registered_he.png"
+  ],
+  "artifact_hashes": {
+    "breast_virtual_cell_signature_scores.png": "f19660f2f6c00d52a34c1cb2ee7d72f6168a5acc6539aaab8d761efb17859c61",
+    "xenium_cell_type_counts.png": "64ac2ef57bab2c866d107187faf43146211dd8dbf2b0d1e7ae8f9ffed1e773b6",
+    "xenium_cells_and_mki67.png": "a52aad604d2d7357a975a2d2963e57a86b081dbbbb7659e98a68e567f36f488c",
+    "xenium_inferred_roi_adjacency.png": "ccb48b0247b681071902ba6c141ffdb026784de7d0f9821886f59f0f30d5f0a9",
+    "xenium_raw_registered_he.png": "2a9de460bef7c63a2f8c1c7276d3c26c86659314e4838c426d8dad73c7247aca"
+  }
+}

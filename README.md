@@ -12,6 +12,8 @@
 - **[直接打开混合器官 3D 查看器](https://kainblue100.github.io/morphgen-lung-3d/viewer/drug_demo_preview.html)**
 - **[路线 A：3D 生成组织](https://kainblue100.github.io/morphgen-lung-3d/route-a.html)** — 学习模式种子、128 层扩散体与合成细胞
 - **[方法说明 · 数据与论文](https://kainblue100.github.io/morphgen-lung-3d/viewer/methodology.html)** — 原始数据示例、处理前后图、统计表、论文原图与质控
+- **[乳腺癌细胞级空间组学工作台](https://kainblue100.github.io/morphgen-lung-3d/viewer/breast.html)** — Xenium / CODEX / Visium、30 基因实测表达、单细胞回查与空间邻接
+- **[乳腺癌方法、统计与证据边界](https://kainblue100.github.io/morphgen-lung-3d/viewer/breast_methodology.html)** — 四个独立病例视图，不跨标本冒充配准或疗效
 - [方法教程（路线 A 旧版）](https://kainblue100.github.io/morphgen-lung-3d/tutorial.html)
 - [混合器官查看器源码与说明](docs/viewer/README.md)
 - 姊妹项目：[breast3d-digital-twin](https://github.com/kainblue100/breast3d-digital-twin)（人乳腺癌 CODEX 58.8 万细胞查看器）

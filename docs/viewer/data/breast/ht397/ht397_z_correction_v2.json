@@ -1,0 +1,63 @@
+{
+  "schema_version": "morphgen-ht397-z-correction-1.0",
+  "transform": {
+    "id": "ht397_u31_z_v2_2026-12-15",
+    "reason": "Legacy codex_fill placed U31 at 310 um before the global divide-by-two correction; U31 is 150 um under the recorded 5 um section rule.",
+    "targets": [
+      "cells3d_codex.bin.gz",
+      "mesh_microvessels.bin.gz"
+    ],
+    "he_segmented_meshes_transformed": false,
+    "selection": "z_um > 107.5 (empty guard band above measured U22)",
+    "source_interval_um": [
+      105.0,
+      155.0
+    ],
+    "target_interval_um": [
+      105.0,
+      150.0
+    ],
+    "formula": "z_corrected_um = 105 + (z_source_um - 105) * 0.9",
+    "xy_type_radius_row_order_faces_changed": false,
+    "independent_landmark_tre_status": "unverified"
+  },
+  "before_plane_counts": {
+    "U2": 193193,
+    "U12": 171851,
+    "U22": 135890,
+    "U31": 87545
+  },
+  "after_plane_counts": {
+    "U2": 193193,
+    "U12": 171851,
+    "U22": 135890,
+    "U31": 87545
+  },
+  "n_cells": 2468182,
+  "n_measured": 588479,
+  "n_synthetic": 1879703,
+  "z_min_after_um": 3.500039577484131,
+  "z_max_after_um": 151.35000610351562,
+  "source_bin_sha256": "e67e74e0c401772781e676a53b4aac070ae238f9379843d771b207b710ad4e58",
+  "corrected_bin_sha256": "9ea44b7ea5359ec91bb415b5e0731dcd4c407485d733ef4a36d7ff03d50ac8ce",
+  "microvessels": {
+    "vertices": 1052604,
+    "faces": 1804464,
+    "transformed_vertices": 116984,
+    "u31_vertices_before": 116984,
+    "u31_vertices_after": 116984,
+    "z_range_before_um": [
+      3.5,
+      156.5
+    ],
+    "z_range_after_um": [
+      3.5,
+      151.35000610351562
+    ],
+    "source_sha256": "f6f6165a7f686e6ec7422a089d856e26a60c0d8a301f4e79e4b6ad60551726e3",
+    "corrected_sha256": "9aeb9272080e979bc32a51e5dfaed8a57a783156fe461cb90f2e0ab406ac6c9b"
+  },
+  "source_manifest_sha256": "0b400786224d022efa8702758fb112125a2ee9c8785efa3f3ed46e4ff44a7aba",
+  "corrected_manifest_sha256": "1fc88e66bb00c4fc1826ebd7be4d61d42245b29e9bafddb9fb79f3bf6d8cc8a3",
+  "backup_directory": "/mnt/storage/bzhang/morphgen/runs/breast_integration/ht397_before_u31_z_v2"
+}

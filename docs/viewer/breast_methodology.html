@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MorphGen 乳腺癌空间组学工作台的方法、原始图、统计表、坐标变换、证据边界与论文来源。">
+  <title>乳腺癌方法说明 · MorphGen</title>
+  <link rel="stylesheet" href="./methodology.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="topbar">
+  <a class="brand" href="./index.html"><span class="brand-mark">MG</span><span>MorphGen<small>BREAST METHOD ARCHIVE</small></span></a>
+  <div class="top-actions"><a class="button" href="./breast.html">返回三维工作台</a><a class="button primary" href="#sources">数据与论文 ↗</a></div>
+</header>
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="eyebrow">MEASURED · SEGMENTED · INFERRED · SYNTHETIC</p>
+      <h1>乳腺癌空间组学<br>方法与证据档案</h1>
+      <p class="hero-lead">从原始 H&amp;E、单细胞转录本和 CODEX 细胞表出发，记录每一次配准、坐标变换、三维显示和探索性分析。页面中的统计直接读取本次发布资产，不用手工填写的展示数字替代。</p>
+      <div class="badges"><span class="badge measured">286,532 个 Xenium 实测细胞</span><span class="badge measured">30 个真实 UMI 基因</span><span class="badge inferred">几何邻接 ≠ 生物连接</span><span class="badge synthetic">合成补全默认关闭</span></div>
+      <div class="hero-actions"><a class="button primary" href="./breast.html">打开细胞级三维模型</a><a class="button" href="./data/breast/breast_evidence.json">下载证据清单 JSON</a></div>
+    </div>
+    <aside class="hero-note"><h2>先读证据边界</h2><ul><li>Xenium 两个重复不是实测连续 Z 堆栈，Z 拉伸只是显示变换。</li><li>HT397B1 的 CD31-kNN 微血管是推断网格，不是实测管腔或已验证供血路径。</li><li>HT206B1 是 DeepSpatial 重建；P29 是 spots 的主导解卷积标签。</li><li>药物签名来自 MDA-MB-231 体外实验，非同标本给药，也不提供剂量或疗效建议。</li></ul></aside>
+  </div>
+  <div class="flow-wrap"><p class="flow-title">九个可回查步骤 / WORKFLOW</p><ol class="flow">
+    <li><a href="#inventory"><b>01</b>数据盘点与分级</a></li><li><a href="#registration"><b>02</b>原始切片与配准</a></li><li><a href="#expression"><b>03</b>单细胞表达导出</a></li><li><a href="#coordinates"><b>04</b>物理坐标与 Z</a></li><li><a href="#reconstruction"><b>05</b>三维几何与解剖层</a></li><li><a href="#overlay"><b>06</b>基因叠加与回查</a></li><li><a href="#connectivity"><b>07</b>ROI 空间邻接</a></li><li><a href="#virtual-cell"><b>08</b>虚拟细胞探索</a></li><li><a href="#validation"><b>09</b>质控与复现</a></li>
+  </ol></div>
+</section>
+<div class="layout">
+  <aside class="sidebar"><p class="sidebar-title">本页目录</p><nav>
+    <a href="#inventory"><span>01</span>数据盘点</a><a href="#registration"><span>02</span>原始切片</a><a href="#expression"><span>03</span>表达导出</a><a href="#coordinates"><span>04</span>坐标与 Z</a><a href="#reconstruction"><span>05</span>三维重建</a><a href="#overlay"><span>06</span>表达回查</a><a href="#connectivity"><span>07</span>空间邻接</a><a href="#virtual-cell"><span>08</span>药物探索</a><a href="#validation"><span>09</span>质控复现</a><a href="#sources"><span>↗</span>论文与来源</a>
+  </nav><div class="sidebar-meta">计算环境：授权分析服务器<br>数值产物：JSON、uint16 二进制、PNG<br>网页几何：Three.js 实例化显示<br><span id="methodStatus" class="loading">正在读取本次发布统计…</span></div></aside>
+  <main id="main" class="content">
+    <section id="inventory" class="step"><div class="step-heading"><span class="step-no">01</span><div><p class="step-kicker">DATA INVENTORY</p><h2>先确定每个对象是什么</h2></div></div>
+      <p>工作台整合四个乳腺癌数据视图，但不把它们拼成同一个病人或同一个坐标系。每次切换病例都会重新读取该病例自己的清单、坐标范围和类型表。</p>
+      <div class="callout"><strong>跨标本关系：</strong>Xenium、HT397B1、HT206B1、P29 是独立数据视图。页面提供并列探索，不声称它们彼此配准，也不把 Xenium 的表达赋给 CODEX 细胞。</div>
+      <div class="table-wrap"><table id="datasetTable"><thead><tr><th>数据集</th><th>对象与数量</th><th>类型</th><th>证据状态</th></tr></thead><tbody><tr><td colspan="4">读取中…</td></tr></tbody></table></div>
+      <h3>本发布包含的可审资产</h3><ul><li>版本化几何清单与 gzip 二进制；</li><li>30 基因原始 UMI 矩阵及逐细胞来源索引；</li><li>原始 H&amp;E、细胞类型统计、表达统计和 ROI 邻接清单；</li><li>MDA-MB-231 L1000 探索签名及源／下载哈希不一致记录。</li></ul>
+    </section>
+
+    <section id="registration" class="step"><div class="step-heading"><span class="step-no">02</span><div><p class="step-kicker">RAW PLANES & REGISTRATION</p><h2>保留原始切片的样子，再讨论三维</h2></div></div>
+      <p>Xenium rep1 与 rep2 的 H&amp;E 经 VALIS 对齐到共同参考帧。细胞表提供每个细胞的原始坐标与半径；网页只将它们放到同一显示参考系。两个重复是相邻实验平面，不因图像对齐就变成实测连续体积。</p>
+      <figure class="figure-card"><a href="./data/breast/figures/xenium_raw_registered_he.png"><img src="./data/breast/figures/xenium_raw_registered_he.png" alt="Xenium rep1 和 rep2 的配准 H&E 原始图" loading="lazy"></a><figcaption><span class="figure-tag raw">原始数据布局</span><strong>两个 Xenium 重复的注册 H&amp;E</strong>仅将原始图像并排排版，没有用生成图像替代。原图可点击放大。</figcaption></figure>
+      <div class="formula">Xenium 几何记录：float32 [x, y, z, r_nucleus, r_cell, type_id]<br>坐标校验：rep1 原始行 0…167779 → 全局行 0…167779；rep2 → 全局行 167780…286531</div>
+      <p class="small muted">显示时围绕细胞质心中心化，便于旋转；原始坐标仍在表达回查面板中展示。中心化不是新的物理配准。</p>
+    </section>
+
+    <section id="expression" class="step"><div class="step-heading"><span class="step-no">03</span><div><p class="step-kicker">MEASURED TRANSCRIPTS</p><h2>从 10x H5 导出真实 UMI，而不是按类型编表达</h2></div></div>
+      <p>服务器逐一读取 rep1／rep2 的 <span class="mono">cells.parquet</span> 与 <span class="mono">cell_feature_matrix.h5</span>。先验证 H5 barcodes 与 parquet cell_id 的行序完全一致，再从 CSC 稀疏矩阵中按基因名提取计数，转为 <span class="mono">uint16 N×G</span>，不插补、不平滑。</p>
+      <div class="formula">导出形状：286,532 × 30，row-major，原始 UMI<br>颜色：c = colormap(log1p(UMI) / p98[log1p(UMI)])；点选数值：原始整数 UMI</div>
+      <figure class="figure-card"><a href="./data/breast/figures/xenium_cells_and_mki67.png"><img src="./data/breast/figures/xenium_cells_and_mki67.png" alt="Xenium rep1 实测细胞类型位置和 MKI67 原始 UMI 空间分布" loading="lazy"></a><figcaption><span class="figure-tag">同一原始行</span><strong>细胞位置与 MKI67 来自同一细胞表</strong>左图仅为绘图降采样；统计和网页默认数据均保留全部细胞。右图只对颜色做 log1p 变换。</figcaption></figure>
+      <h3>30 基因完整统计</h3><div class="table-wrap"><table id="geneTable"><thead><tr><th>基因</th><th>非零细胞</th><th>非零比例</th><th>平均 UMI</th><th>最大 UMI</th><th>p98 log1p</th></tr></thead><tbody><tr><td colspan="6">读取中…</td></tr></tbody></table></div>
+      <details><summary>哪些候选基因不在 541 基因面板中？</summary><p id="missingGenes" class="small"></p><p class="small muted">这些基因留空并记录缺失，绝不以 0 或类型均值补齐。细胞类型名称中的 LAMP3+、IRF7+ 是来源监督分型标签，不表示本发布矩阵含有对应基因。</p></details>
+      <p><a href="./data/breast/xenium_expression.json">表达清单与源文件 SHA-256</a> · <a href="./data/breast/xenium_expression_umi_uint16.bin.gz">原始 UMI 二进制</a> · <a href="./data/breast/xenium_cell_source_index.json.gz">逐细胞来源索引</a></p>
+    </section>
+
+    <section id="coordinates" class="step"><div class="step-heading"><span class="step-no">04</span><div><p class="step-kicker">PHYSICAL COORDINATES</p><h2>切片编号、物理 Z 和显示 Z 分开记录</h2></div></div>
+      <p>HT397B1 使用版本化 <span class="mono">slice_map_v2_2026-12-15</span>。CODEX 为 U2／U12／U22／U31，H&amp;E 为 U1／U21／U41／U61；二者不能宣称严格共面。发布前审计发现旧资产把 U31 显示坐标放在 155 µm；现以 U22＝105 µm 为锚点，将最后一段按 <span class="mono">z′=105+(z−105)×0.9</span> 校正到 U31＝150 µm。四层实测计数合计仍为 588,479，XY、类型、半径和行序不变；同一变换同步应用于 CODEX 来源的 CD31-kNN 微血管网格，H&amp;E 分割网格不做这项变换。</p>
+      <p><a href="./data/breast/ht397/ht397_z_correction_v2.json">U31 物理 Z 校正回执、逐层计数与 SHA-256</a> · <a href="./data/breast/ht397/cells3d_codex.json">版本化坐标清单</a></p>
+      <div class="table-wrap"><table><thead><tr><th>模态</th><th>切片 ID</th><th>物理 Z（µm）</th><th>当前限制</th></tr></thead><tbody><tr><td>H&amp;E / Visium</td><td>U1 / U21 / U41 / U61</td><td>0 / 100 / 200 / 300</td><td>实测切片；配准独立地标 TRE 未验证</td></tr><tr><td>CODEX</td><td>U2 / U12 / U22 / U31</td><td>5 / 55 / 105 / 150</td><td>细胞实测；层内 Z 小抖动只是显示</td></tr><tr><td>HT206B1</td><td>4 个显示平面</td><td>0 / 10 / 20 / 30</td><td>清单记录，层距未独立核验</td></tr><tr><td>P29</td><td>Rep1 / Rep2</td><td>假定层距 10</td><td>技术重复，不是连续 Z 实测</td></tr></tbody></table></div>
+      <div class="callout warning"><strong>跨切片借帧：</strong>HT397B1 的 U12／U22 使用 U21 H&amp;E 参考帧，U31 使用 U41；这些记录保留在清单中。共享标称坐标不等于独立几何验收，不能把通道相关零偏移写成 0 µm TRE。</div>
+      <div class="table-wrap"><table id="provenanceTable"><thead><tr><th>HT397B1 对象</th><th>数量</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td>CODEX 实测细胞</td><td class="num">588,479</td><td>显示</td><td>四个实测平面，经掩膜与密度 QC</td></tr><tr><td>层间合成对象</td><td class="num">1,879,703</td><td>关闭</td><td>21 层插值补全，必须手动开启</td></tr><tr><td>微血管网格</td><td>CD31-kNN</td><td>可切换</td><td>推断，不用于宣称真实供血</td></tr></tbody></table></div>
+    </section>
+
+    <section id="reconstruction" class="step"><div class="step-heading"><span class="step-no">05</span><div><p class="step-kicker">3D GEOMETRY</p><h2>几何实例与解剖网格分层呈现</h2></div></div>
+      <p>每个细胞或 spot 使用不规则椭球显示符号，胞质与胞核分别实例化。成纤维、内皮等类型采用不同纵横比；这些是显示符号，不是从边界网格重建的真实三维膜形。</p>
+      <div class="formula">显示位置 = 原始坐标 / 参考宽度 − 显示质心<br>Z 显示 = 原始物理 Z × 用户显示拉伸；不回写源文件</div>
+      <ul><li><strong>组织、血管、腺体：</strong>来自 H&amp;E 分割的网格可独立显隐；</li><li><strong>微血管：</strong>CODEX CD31 内皮近邻推断，层间连通未测；</li><li><strong>细胞类型：</strong>每种类型独立显隐，计数为当前实际显示对象数；</li><li><strong>性能：</strong>默认保留全部对象，用户可选择 1/2、1/4、1/8 显示采样；统计清单不因采样改变。</li></ul>
+      <div class="callout danger"><strong>不要把显示符号当测量：</strong>胞核半径、胞质透明度和有机扰动用于辨识层级；它们不支持细胞体积、膜接触或管腔直径的定量结论。</div>
+    </section>
+
+    <section id="overlay" class="step"><div class="step-heading"><span class="step-no">06</span><div><p class="step-kicker">EXPRESSION & CLICK-BACK</p><h2>基因叠加与单细胞回查共用同一索引</h2></div></div>
+      <p>三维实例保留 <span class="mono">sourceIndices[instanceId]</span>。即使选择降采样，点击实例仍能回到原始全局行，再由全局行取得 replicate、source_row 和 cell_id。两个重复的 cell_id 都从 1 开始，因此裸 cell_id 不足以唯一回查。</p>
+      <div class="formula">instanceId → sourceIndices → 全局行 →（replicate + source_row + cell_id）<br>表达值 = uint16_counts[全局行, 基因列]</div>
+      <figure class="figure-card"><a href="./data/breast/figures/xenium_cell_type_counts.png"><img src="./data/breast/figures/xenium_cell_type_counts.png" alt="Xenium 全部细胞二十类细胞类型计数条形图" loading="lazy"></a><figcaption><span class="figure-tag">完整总体</span><strong>20 类来源监督分型的细胞计数</strong>条形图使用全部 286,532 个细胞，不是网页降采样后的数量。</figcaption></figure>
+      <div class="table-wrap"><table id="typeTable"><thead><tr><th>来源细胞类型</th><th>细胞数</th><th>占全部细胞</th></tr></thead><tbody><tr><td colspan="3">读取中…</td></tr></tbody></table></div>
+    </section>
+
+    <section id="connectivity" class="step"><div class="step-heading"><span class="step-no">07</span><div><p class="step-kicker">SPATIAL ADJACENCY</p><h2>肿瘤富集 ROI 的邻接假设</h2></div></div>
+      <p>在每个重复内部，以候选肿瘤中心在 450 µm 半径内拥有最多肿瘤细胞为标准选择 ROI；对 ROI 内实测细胞计算 6 近邻。两个重复之间不连线，完整 ROI 用于统计，固定种子最多显示 1,800 个节点。</p>
+      <div class="callout warning"><strong>连线的含义仅限几何：</strong>kNN 边不是膜连接、克隆关系、信号传递、血管或导管。肿瘤—免疫边用青色、肿瘤—肿瘤边用紫色只是帮助阅读类型间位置关系。</div>
+      <figure class="figure-card"><a href="./data/breast/figures/xenium_inferred_roi_adjacency.png"><img src="./data/breast/figures/xenium_inferred_roi_adjacency.png" alt="两个 Xenium 重复肿瘤富集 ROI 的几何近邻推断图" loading="lazy"></a><figcaption><span class="figure-tag synthetic">推断层</span><strong>真实细胞位置上的几何邻接显示</strong>完整 ROI 统计与浏览器显示采样分开报告。</figcaption></figure>
+      <div class="table-wrap"><table id="roiTable"><thead><tr><th>重复</th><th>ROI 细胞</th><th>肿瘤细胞</th><th>免疫细胞</th><th>显示点 / 边</th><th>25 µm 内平均度</th></tr></thead><tbody><tr><td colspan="6">读取中…</td></tr></tbody></table></div>
+      <p><a href="./data/breast/xenium_connectivity.json">下载 ROI 节点、边、来源行和限制说明</a></p>
+    </section>
+
+    <section id="virtual-cell" class="step"><div class="step-heading"><span class="step-no">08</span><div><p class="step-kicker">EXPLORATORY PERTURBATION</p><h2>虚拟细胞只展示体外签名，不伪装成数字疗效</h2></div></div>
+      <p>阿霉素、紫杉醇和吉西他滨签名来自 MDA-MB-231 细胞系 24 h L1000 扰动记录。界面把 0 到单一终点的 CD-coefficient 做线性显示插值，便于查看签名方向；没有实测中间时间点，也没有将签名转换为 Xenium UMI。</p>
+      <figure class="figure-card"><a href="./data/breast/figures/breast_virtual_cell_signature_scores.png"><img src="./data/breast/figures/breast_virtual_cell_signature_scores.png" alt="三种 MDA-MB-231 体外药物签名的启发式响应分数" loading="lazy"></a><figcaption><span class="figure-tag synthetic">体外启发式</span><strong>签名响应分数不是疗效</strong>未运行 STATE 或 Illumina CellularAI 权重；未做新的药效标定。</figcaption></figure>
+      <div class="table-wrap"><table id="drugTable"><thead><tr><th>药物</th><th>细胞系 / 时间</th><th>响应分数</th><th>Emax 系数</th><th>哈希校验</th></tr></thead><tbody><tr><td colspan="5">读取中…</td></tr></tbody></table></div>
+      <div class="callout danger"><strong>禁用的推断：</strong>无可验收连续血管时不生成送药到达信号；没有组织暴露数据时显示无数据，不回退均匀递送；不输出真实剂量、肿瘤缩小率、免疫杀伤率或临床建议。</div>
+      <p id="drugMethod" class="small muted"></p>
+    </section>
+
+    <section id="validation" class="step"><div class="step-heading"><span class="step-no">09</span><div><p class="step-kicker">QUALITY CONTROL</p><h2>验收什么，以及仍缺什么</h2></div></div>
+      <h3>已执行的数据校验</h3><ul><li>rep1／rep2 parquet cell_id 与 H5 barcodes 逐行完全一致；</li><li>表达矩阵 286,532×30 与几何对象数、rep 顺序及偏移一致；</li><li>UMI 非负、有限且不超过 uint16；源文件与产物 SHA-256 写入清单；</li><li>ROI 仅在同一重复内计算，显示采样与全量统计分开；</li><li>HT397B1 默认实测层筛选数必须与 588,479 清单记录一致，否则页面报错而不静默显示。</li></ul>
+      <h3>独立几何验收仍待完成</h3><ul><li>HT397B1 跨 H&amp;E／CODEX 的独立共视地标 TRE；</li><li>HT206B1 标称 Z 间距的原始记录复核；</li><li>跨切片分叉、断点和遮挡区域的逐层叠加检查；</li><li>同标本、同时间点的给药前后空间免疫与分子数据。</li></ul>
+      <div id="buildReceipt" class="callout">服务器数值构建日志与哈希清单已随资产保留；浏览器功能与多尺寸验收结果将在发布前写入验收目录。</div>
+      <p><a href="./data/breast/breast_evidence.json">证据总表</a> · <a href="./data/breast/xenium_expression.json">表达溯源</a> · <a href="./data/breast/xenium_connectivity.json">邻接溯源</a></p>
+    </section>
+
+    <section id="sources" class="step"><div class="step-heading"><span class="step-no">↗</span><div><p class="step-kicker">PRIMARY SOURCES</p><h2>数据、论文与方法来源</h2></div></div>
+      <ol class="reference-list">
+        <li><cite>Janesick A, et al. High resolution mapping of the tumor microenvironment using integrated single-cell, spatial and in situ analysis.</cite> Nature Communications 14, 8353 (2023). Xenium rep1／rep2 的原始研究与细胞分型背景。<br><a href="https://www.nature.com/articles/s41467-023-43458-x" target="_blank" rel="noopener">论文 DOI 页面</a> · <a href="https://www.10xgenomics.com/products/xenium-in-situ/preview-dataset-human-breast" target="_blank" rel="noopener">10x 原始数据入口</a> · <a href="https://github.com/10XGenomics/janesick_nature_comms_2023_companion" target="_blank" rel="noopener">作者配套代码</a></li>
+        <li><cite>Mo CK, et al. Tumour evolution and microenvironment interactions in 2D and 3D space.</cite> Nature 634, 1178–1186 (2024). HT206B1、HT397B1 连续切片、三维肿瘤体积及微区研究背景。<br><a href="https://www.nature.com/articles/s41586-024-08087-4" target="_blank" rel="noopener">论文与原始图</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/39478210/" target="_blank" rel="noopener">PubMed</a></li>
+        <li><cite>Spatial Mapping of the Precancer-to-Cancer Transition in Breast Cancer.</cite> Cancer Discovery（2026）。HT397B1 等病例的 Xenium、CODEX、H&amp;E 三维区域连通性研究背景；本项目中的 kNN 图不是论文实测连接。<br><a href="https://aacrjournals.org/cancerdiscovery/article/16/9/1819/787684/Spatial-Mapping-of-the-Precancer-to-Cancer" target="_blank" rel="noopener">期刊页面</a></li>
+        <li><cite>Spatial Transcriptomics Data for Breast Cancer TLS and HEV Analysis.</cite> P29_Vis_Rep1／Rep2 为同一 P29 的技术重复；本发布仅使用 spots、H&amp;E 与主导解卷积标签。<br><a href="https://datasetcatalog.nlm.nih.gov/dataset?q=0001968057" target="_blank" rel="noopener">NLM 数据集目录与文件说明</a></li>
+        <li><cite>Reconstructing 3D Spatial Omics at Single-Cell Resolution / DEEPSPATIAL.</cite> 用于理解连续概率密度演变与虚拟切片重建；本页把 DeepSpatial 输出明确标为重建而非实测。<br><a href="https://www.biorxiv.org/content/10.64898/2026.04.28.721395v1" target="_blank" rel="noopener">预印本</a></li>
+        <li><cite>SigCom LINCS · L1000 Level 5 chemical perturbation signatures.</cite> MDA-MB-231 体外扰动签名来源；源记录与下载摘要不一致的状态在界面和方法页同时保留。<br><a href="https://maayanlab.cloud/sigcom-lincs/" target="_blank" rel="noopener">SigCom LINCS</a> · <a href="https://lincsproject.org/LINCS/data/release-policy" target="_blank" rel="noopener">数据发布政策</a></li>
+      </ol>
+      <div class="callout"><strong>引用与复用：</strong>原始数据、论文图和签名各自遵循来源条款。MorphGen 新生成的统计图使用原始资产重绘，不将论文图冒充本次计算结果。使用这些数据时请同时引用原始研究与数据条目。</div>
+    </section>
+  </main>
+</div>
+<footer class="footer">MorphGen Breast Spatial Atlas · 原始测量、分割、推断和合成对象分层展示 · <a href="./breast.html">返回工作台</a></footer>
+<script>window.__errs=[];addEventListener('error',e=>__errs.push(String(e.message||e.error)));addEventListener('unhandledrejection',e=>__errs.push('rej: '+String(e.reason)));</script>
+<script type="module" src="./breast_methodology.js"></script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MorphGen 乳腺癌细胞级三维空间组学工作台：Xenium、CODEX、Visium 与连续切片重建。">
+  <title>MorphGen · 乳腺癌空间组学工作台</title>
+  <link rel="stylesheet" href="./breast.css">
+  <script type="importmap">
+    {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html" aria-label="返回 MorphGen 人体图谱">
+      <span class="brand-mark">M</span><span><b>MorphGen</b><small>BREAST SPATIAL ATLAS</small></span>
+    </a>
+    <nav class="case-tabs" aria-label="乳腺癌数据集">
+      <a data-case="xenium" href="?case=xenium">Xenium <small>单细胞转录组</small></a>
+      <a data-case="ht397" href="?case=ht397">HT397B1 <small>CODEX + H&amp;E</small></a>
+      <a data-case="ht206" href="?case=ht206">HT206B1 <small>连续体积</small></a>
+      <a data-case="p29" href="?case=p29">P29 <small>Visium</small></a>
+    </nav>
+    <div class="top-actions">
+      <a class="method-link" href="./breast_methodology.html">方法 · 数据 · 论文 <span>↗</span></a>
+      <a class="atlas-link" href="./index.html">人体图谱</a>
+      <button id="panelToggle" class="icon-button" aria-label="显示或隐藏控制面板" aria-pressed="true">面板</button>
+    </div>
+  </header>
+
+  <main id="stage" aria-label="乳腺癌三维模型">
+    <canvas id="c3d"></canvas>
+    <div class="scene-heading">
+      <div class="eyebrow">CELL-RESOLVED SPATIAL WORKBENCH</div>
+      <h1 id="sceneTitle">乳腺癌空间组学</h1>
+      <div id="sceneBadges" class="badges"></div>
+    </div>
+    <div id="loading" class="loading"><span class="spinner"></span><span id="loadingText">正在读取真实数据…</span></div>
+    <div class="view-help">拖动旋转 · 滚轮缩放 · 右键平移 · 点击细胞查看表达</div>
+    <div id="geneLegend" class="gene-legend" hidden>
+      <div><span id="legendGene">MKI67</span><small>log1p（实测 UMI）</small></div>
+      <div class="legend-ramp"></div>
+      <div class="legend-values"><span>0</span><span id="legendMax">0</span></div>
+    </div>
+  </main>
+
+  <aside id="panel" class="control-panel" aria-label="模型控制面板">
+    <section class="dataset-card">
+      <div class="section-kicker">CURRENT SPECIMEN</div>
+      <h2 id="datasetTitle">载入中</h2>
+      <p id="datasetDescription"></p>
+      <div id="datasetStats" class="stat-grid"></div>
+    </section>
+
+    <section class="control-section">
+      <button class="section-heading" data-collapse="displayBody" aria-expanded="true"><span>01 · 三维显示</span><span>−</span></button>
+      <div id="displayBody" class="section-body">
+        <label class="range-label">Z 显示拉伸 <output id="zValue">120</output><input id="zStretch" type="range" min="5" max="400" step="5" value="120"></label>
+        <p class="field-note">仅改变显示比例，不改写原始切片坐标。</p>
+        <label class="range-label">H&amp;E 切片不透明度 <output id="heValue">0.00</output><input id="heOpacity" type="range" min="0" max="1" step="0.05" value="0"></label>
+        <label class="range-label">胞质不透明度 <output id="cytoValue">0.22</output><input id="cytoOpacity" type="range" min="0" max="0.8" step="0.02" value="0.22"></label>
+        <label class="range-label">细胞显示尺寸 ×<output id="cellSizeValue">3.5</output><input id="cellSize" type="range" min="1" max="10" step="0.5" value="3.5"></label>
+        <div class="button-row"><button id="resetView">重置视角</button><button id="rotateView" aria-pressed="false">自动旋转</button></div>
+        <label class="check-row"><input id="fluorescence" type="checkbox"><span>荧光渲染模式</span></label>
+        <label id="syntheticRow" class="check-row" hidden><input id="syntheticToggle" type="checkbox"><span>加入 21 层合成补全（默认关闭）</span></label>
+        <label class="select-label">显示采样<select id="strideSelect"><option value="1">全部对象</option><option value="2">每 2 个显示 1 个</option><option value="4">每 4 个显示 1 个</option><option value="8">每 8 个显示 1 个</option></select></label>
+      </div>
+    </section>
+
+    <section class="control-section">
+      <button class="section-heading" data-collapse="typeBody" aria-expanded="true"><span>02 · 细胞类型与解剖层</span><span>−</span></button>
+      <div id="typeBody" class="section-body">
+        <div class="button-row compact"><button id="allTypes">全选</button><button id="noTypes">全不选</button></div>
+        <div id="typeList" class="type-list"></div>
+        <div id="meshList" class="mesh-list"></div>
+      </div>
+    </section>
+
+    <section class="control-section expression-section">
+      <button class="section-heading" data-collapse="expressionBody" aria-expanded="true"><span>03 · 实测空间表达</span><span>−</span></button>
+      <div id="expressionBody" class="section-body">
+        <div id="expressionControls">
+          <label class="select-label">基因着色<select id="geneSelect"><option value="">细胞类型配色</option></select></label>
+          <div class="button-row"><button id="clearGene">恢复类型配色</button><button id="pickHint">点选说明</button></div>
+          <p class="field-note">颜色表示 log1p（原始 UMI）；点选后展示该细胞全部 30 个基因的原始计数。无插补、无按类型伪造。</p>
+        </div>
+        <div id="expressionUnavailable" class="notice" hidden>此数据集尚未导出同细胞 RNA 矩阵，不能用 Xenium 表达冒充。可查看几何、蛋白／解卷积标签及原始切片。</div>
+      </div>
+    </section>
+
+    <section class="control-section">
+      <button class="section-heading" data-collapse="networkBody" aria-expanded="true"><span>04 · 三维空间邻接</span><span>−</span></button>
+      <div id="networkBody" class="section-body">
+        <button id="networkToggle" class="wide-button" disabled>显示肿瘤富集 ROI 邻接图</button>
+        <div id="networkStats" class="mini-stats">仅 Xenium 可用</div>
+        <p class="field-note">6 近邻几何推断，不是实测细胞连接、克隆、血管或导管；不跨重复连线。统计使用完整 ROI，图形为固定种子降采样。</p>
+      </div>
+    </section>
+
+    <section class="control-section">
+      <button class="section-heading" data-collapse="drugBody" aria-expanded="true"><span>05 · 动态与虚拟细胞探索</span><span>−</span></button>
+      <div id="drugBody" class="section-body">
+        <div class="notice warning"><b>体外探索，不是本标本给药。</b>MDA-MB-231 的 24 h L1000 签名仅用于表达响应演示；源记录与下载 SHA-256 不一致。没有可验收的连续供血路径，因此不生成血管送达或组织剂量信号。</div>
+        <label class="select-label">扰动<select id="drugSelect"><option value="doxorubicin">阿霉素 Doxorubicin</option><option value="paclitaxel">紫杉醇 Paclitaxel</option><option value="gemcitabine">吉西他滨 Gemcitabine</option></select></label>
+        <div class="button-row"><button id="drugPlay">播放 0–24 h</button><button id="drugReset">重置</button></div>
+        <label class="range-label">探索时间 <output id="drugTimeLabel">0 h</output><input id="drugTime" type="range" min="0" max="24" step="0.25" value="0"></label>
+        <div id="drugMetrics" class="metric-list"></div>
+        <div id="drugGeneBars" class="gene-bars compact-bars"></div>
+        <p class="field-note">曲线是 0 到单一 24 h 终点的线性显示插值，不是实测时间序列；CD-coefficient 不是 UMI、log2FC、剂量或疗效。三维实测细胞不随此演示改变。</p>
+      </div>
+    </section>
+
+    <footer class="panel-footer"><a href="./breast_methodology.html">查看原始图、统计表、坐标变换与证据边界 →</a></footer>
+  </aside>
+
+  <aside id="cellDrawer" class="cell-drawer" aria-label="单细胞表达详情" hidden>
+    <div class="drawer-header"><div><div class="section-kicker">MEASURED CELL</div><h2>单细胞表达图谱</h2></div><button id="closeDrawer" aria-label="关闭细胞详情">×</button></div>
+    <div id="cellMeta" class="cell-meta"></div>
+    <div class="drawer-tools"><button id="focusCell">聚焦此细胞</button><span>原始 UMI · 未平滑</span></div>
+    <div id="cellGeneBars" class="gene-bars"></div>
+    <p class="field-note">来源由“重复编号 + 原始行号 + cell_id”共同确定，避免两个重复中相同 cell_id 的混淆。</p>
+  </aside>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+    window.__errs=[];
+    addEventListener('error',e=>__errs.push(String((e.error&&e.error.stack)||e.message||e.error)));
+    addEventListener('unhandledrejection',e=>__errs.push('rej: '+String((e.reason&&e.reason.stack)||e.reason)));
+  </script>
+  <script type="module" src="./breast.js"></script>
+</body>
+</html>

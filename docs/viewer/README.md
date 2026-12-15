@@ -8,6 +8,16 @@
 
 **方法说明、原始数据示例、统计表与论文原图**：<https://kainblue100.github.io/morphgen-lung-3d/viewer/methodology.html>
 
+## 乳腺癌空间组学工作台
+
+- **细胞级三维与真实表达**：<https://kainblue100.github.io/morphgen-lung-3d/viewer/breast.html>
+- **乳腺癌方法、原始图、统计表与论文来源**：<https://kainblue100.github.io/morphgen-lung-3d/viewer/breast_methodology.html>
+- Xenium rep1／rep2：286,532 个实测细胞、20 类来源监督分型、30 基因原始 UMI；支持基因叠加、类型显隐、单细胞点选回查和肿瘤富集 ROI 几何邻接。
+- HT397B1：默认只显示 588,479 个 CODEX 实测细胞；1,879,703 个层间合成对象需手动开启。H&E、组织／血管分割与 CD31-kNN 推断微血管分层标注。
+- HT206B1：125,545 个 DeepSpatial 重建对象及组织、血管、腺体网格；P29：28,311 个 Visium spots 的主导解卷积标签。
+- 四个数据集是独立视图，不跨标本赋予表达或解剖关系。虚拟细胞面板仅展示 MDA-MB-231 体外 L1000 签名，不生成无实测路径的送药、组织剂量或疗效。
+- 数值构建与验收脚本：`scripts/viewer_pipeline/export_breast_xenium_expression.py`、`build_breast_derived.py`、`validate_breast_atlas.py`；产物目录：`docs/viewer/data/breast/`。
+
 或本地：任意静态服务器指向本目录后打开 `hybrid.html`，例如：
 
 ```bash

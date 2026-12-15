@@ -7,7 +7,7 @@ atlas.setAttribute('aria-label', 'MorphGen 人体器官导航');
 atlas.innerHTML = `
   <header class="atlas-header">
     <div class="atlas-brand">MorphGen 数字人体图谱<small>MULTI-ORGAN MODELING WORKSPACE</small></div>
-    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><a id="atlasMethodologyLink" href="./methodology.html" style="color:#b7f2f5;border:1px solid #39627a;border-radius:5px;padding:7px 11px;text-decoration:none;font-size:12px">方法说明 · 数据与论文 ↗</a><div class="atlas-header-status">当前开放肺部 · 3 个癌症模块规划中</div></div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><a id="atlasMethodologyLink" href="./methodology.html" style="color:#b7f2f5;border:1px solid #39627a;border-radius:5px;padding:7px 11px;text-decoration:none;font-size:12px">肺部方法 ↗</a><a id="atlasBreastMethodologyLink" href="./breast_methodology.html" style="color:#f0c4d5;border:1px solid #735165;border-radius:5px;padding:7px 11px;text-decoration:none;font-size:12px">乳腺方法 ↗</a><div class="atlas-header-status">当前开放肺部与乳腺 · 2 个癌症模块规划中</div></div>
   </header>
   <div class="atlas-main">
     <aside class="atlas-nav" aria-label="器官列表">
@@ -16,14 +16,14 @@ atlas.innerHTML = `
         <button class="atlas-organ" disabled><span>○</span><span>脑 / Brain</span><small>待接入</small></button>
         <button class="atlas-organ" disabled><span>◇</span><span>心脏 / Heart</span><small>待接入</small></button>
         <button class="atlas-organ active" id="atlasLungNav"><span>◖◗</span><span>肺 / Lung</span><small>可进入</small></button>
-        <button class="atlas-organ" disabled><span>◉</span><span>乳腺 / Breast</span><small>数据建设中</small></button>
+        <button class="atlas-organ" id="atlasBreastNav"><span>◉</span><span>乳腺 / Breast</span><small>可进入</small></button>
         <button class="atlas-organ" disabled><span>╱</span><span>食管 / Esophagus</span><small>数据建设中</small></button>
         <button class="atlas-organ" disabled><span>▱</span><span>肝脏 / Liver</span><small>数据建设中</small></button>
         <button class="atlas-organ" disabled><span>◌</span><span>肾脏 / Kidney</span><small>待接入</small></button>
       </div>
     </aside>
     <main class="atlas-stage">
-      <svg id="humanSvg" viewBox="0 0 360 700" role="img" aria-label="人体器官导航示意图，肺部可点击">
+      <svg id="humanSvg" viewBox="0 0 360 700" role="img" aria-label="人体器官导航示意图，肺部和乳腺可进入">
         <defs>
           <radialGradient id="bodyFill" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#1a3b52"/><stop offset="1" stop-color="#0b1b2c"/></radialGradient>
           <linearGradient id="lungFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2b0bc"/><stop offset="1" stop-color="#b45e78"/></linearGradient>
@@ -71,27 +71,27 @@ atlas.innerHTML = `
       <div class="atlas-warning">人体轮廓仅作器官导航。当前肺部内容为 NSG 小鼠实测数据与跨标本合成结构，不是人体实测解剖。空间表达来自另一批 MDA-MB-231 原发移植瘤切片，进入模型后明确标注强制映射。</div>
     </aside>
   </div>
-  <footer class="atlas-footer"><span>MorphGen / measured · segmented · inferred · synthetic</span><span>肺部可进入 · 乳腺癌 / 食管癌 / 肝癌模块数据建设中</span></footer>`;
+  <footer class="atlas-footer"><span>MorphGen / measured · segmented · inferred · synthetic</span><span>肺部 / 乳腺癌可进入 · 食管癌 / 肝癌模块数据建设中</span></footer>`;
 atlas.querySelector('.atlas-stage').innerHTML = `
   <div class="human-figure">
-    <img src="./assets/human_skeletal_scan.png" alt="原创青色全身骨骼扫描图，半透明洋红肌肉与清晰肋骨；肺部可点击，乳腺癌、食管癌和肝癌模块标注为数据建设中" draggable="false">
+    <img src="./assets/human_skeletal_scan.png" alt="原创青色全身骨骼扫描图，半透明洋红肌肉与清晰肋骨；肺部和乳腺癌可进入，食管癌和肝癌模块标注为数据建设中" draggable="false">
     <div class="lung-pulse" aria-hidden="true"></div>
     <button id="atlasLungs" class="lung-hotspot" aria-label="进入肺部模型"><span class="sr-only">进入肺部模型</span></button>
     <div class="atlas-marker atlas-marker-left atlas-marker-esophagus" data-module="esophagus" aria-hidden="true">
       <span class="atlas-marker-dot"></span><span class="atlas-marker-line"></span>
       <span class="atlas-marker-copy"><b>食管癌</b><small>数据建设中</small></span>
     </div>
-    <div class="atlas-marker atlas-marker-left atlas-marker-breast" data-module="breast" aria-hidden="true">
+    <a href="./breast.html" class="atlas-marker atlas-marker-left atlas-marker-breast atlas-marker-available" data-module="breast" aria-label="进入乳腺癌空间组学工作台">
       <span class="atlas-marker-dot"></span><span class="atlas-marker-line"></span>
-      <span class="atlas-marker-copy"><b>乳腺癌</b><small>数据建设中</small></span>
-    </div>
+      <span class="atlas-marker-copy"><b>乳腺癌</b><small>细胞级模型 · 可进入</small></span>
+    </a>
     <div class="atlas-marker atlas-marker-left atlas-marker-liver" data-module="liver" aria-hidden="true">
       <span class="atlas-marker-dot"></span><span class="atlas-marker-line"></span>
       <span class="atlas-marker-copy"><b>肝癌</b><small>数据建设中</small></span>
     </div>
   </div>
   <div class="atlas-lung-label">肺部模型 · 点击进入</div>
-  <div class="atlas-mobile-modules" aria-label="规划中的癌症模块"><span>乳腺癌 · 数据建设中</span><span>食管癌 · 数据建设中</span><span>肝癌 · 数据建设中</span></div>`;
+  <div class="atlas-mobile-modules" aria-label="癌症模块"><span><a href="./breast.html">乳腺癌 · 可进入</a></span><span>食管癌 · 数据建设中</span><span>肝癌 · 数据建设中</span></div>`;
 document.body.appendChild(atlas);
 
 function enterLung() {
@@ -105,6 +105,7 @@ function returnAtlas() {
 }
 $('enterLungBtn').onclick = enterLung;
 $('atlasLungNav').onclick = enterLung;
+$('atlasBreastNav').onclick = () => { location.href = './breast.html'; };
 $('atlasLungs').addEventListener('click', enterLung);
 $('atlasLungs').addEventListener('keydown', (event) => {
   if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); enterLung(); }
