@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MorphGen 可复用多模态器官整合：Duke MRI、HT206B1 连续切片与空间组学、MDA 光片血管架构。">
+  <title>MorphGen · 多模态乳腺器官整合</title>
+  <link rel="stylesheet" href="./breast.css">
+  <link rel="stylesheet" href="./breast_organ.css">
+  <script type="importmap">
+    {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html" aria-label="返回 MorphGen 人体图谱"><span class="brand-mark">M</span><span><b>MorphGen</b><small>MULTIMODAL ORGAN INTEGRATION</small></span></a>
+    <nav class="case-tabs" aria-label="乳腺癌数据集">
+      <a class="active" aria-current="page" href="./breast_organ.html">器官整合 <small>MRI + 病理 + 空间组学</small></a>
+      <a href="./breast.html?case=xenium">Xenium <small>单细胞转录组</small></a>
+      <a href="./breast.html?case=ht397">HT397B1 <small>CODEX + H&amp;E</small></a>
+      <a href="./breast.html?case=ht206">HT206B1 <small>原始连续体积</small></a>
+    </nav>
+    <div class="top-actions"><a class="method-link" href="./breast_methodology.html#organ-integration">方法 · 数据 · 论文 <span>↗</span></a><a class="atlas-link" href="./index.html">人体图谱</a><button id="panelToggle" class="icon-button" aria-label="显示或隐藏控制面板" aria-pressed="true">面板</button></div>
+  </header>
+
+  <main id="stage" aria-label="多模态乳腺器官三维模型">
+    <canvas id="c3d"></canvas>
+    <div class="scene-heading"><div class="eyebrow">ONE COORDINATE LEDGER · THREE EVIDENCE LEVELS</div><h1 id="sceneTitle">多模态乳腺器官整合</h1><div id="sceneBadges" class="badges"></div></div>
+    <div class="cross-warning"><b>跨标本整合</b><span>MRI 全乳、HT206B1 病理和 MDA_lung2 光片血管不来自同一供体；放置矩阵不是配准。</span></div>
+    <div id="loading" class="loading"><span class="spinner"></span><span id="loadingText">正在读取统一坐标清单…</span></div>
+    <div class="view-help">拖动旋转 · 滚轮缩放 · 右键平移 · 点击细胞或 spot 回查表达</div>
+    <div id="geneLegend" class="gene-legend" hidden><div><span id="legendGene"></span><small id="legendUnit"></small></div><div class="legend-ramp"></div><div class="legend-values"><span>0</span><span id="legendMax">0</span></div></div>
+  </main>
+
+  <aside id="panel" class="control-panel" aria-label="器官整合控制面板">
+    <section class="dataset-card"><div class="section-kicker">INTEGRATED SPECIMEN LEDGER</div><h2 id="datasetTitle">载入中</h2><p id="datasetDescription"></p><div id="datasetStats" class="stat-grid"></div></section>
+    <section class="control-section view-section">
+      <button class="section-heading" data-collapse="viewBody" aria-expanded="true"><span>01 · 证据层级</span><span>−</span></button>
+      <div id="viewBody" class="section-body">
+        <div class="view-switch" role="group" aria-label="三维证据层级">
+          <button data-view="organ" aria-pressed="true"><b>全乳总览</b><small>MRI 分割 + 跨标本架构</small></button>
+          <button data-view="local" aria-pressed="false"><b>局部病理</b><small>HT206B1 细胞与重建</small></button>
+          <button data-view="visium" aria-pressed="false"><b>实测 Visium</b><small>四层 spots · 原始 UMI</small></button>
+        </div>
+        <p id="viewNote" class="mode-note"></p>
+      </div>
+    </section>
+    <section class="control-section">
+      <button class="section-heading" data-collapse="layerBody" aria-expanded="true"><span>02 · 解剖与证据层</span><span>−</span></button>
+      <div id="layerBody" class="section-body"><div id="meshList" class="mesh-list integrated-layer-list"></div><div class="button-row compact"><button id="allLayers">全部显示</button><button id="resetLayers">恢复默认</button></div><div id="typeList" class="type-list"></div></div>
+    </section>
+    <section class="control-section">
+      <button class="section-heading" data-collapse="displayBody" aria-expanded="true"><span>03 · 三维显示</span><span>−</span></button>
+      <div id="displayBody" class="section-body">
+        <label class="check-row"><input id="cutawayToggle" type="checkbox"><span>剖切显示内部结构</span></label>
+        <label class="check-row"><input id="cellLayerToggle" type="checkbox" checked><span>显示 DeepSpatial 细胞层</span></label>
+        <label class="range-label">局部 Z 显示拉伸 <output id="zValue">80</output><input id="zStretch" type="range" min="5" max="160" step="5" value="80"></label>
+        <p class="field-note">只用于局部病理与 Visium 视图，不回写物理 Z，也不应用到全乳器官。</p>
+        <label class="range-label">H&amp;E 原片不透明度 <output id="heValue">0.00</output><input id="heOpacity" type="range" min="0" max="1" step="0.05" value="0"></label>
+        <label class="range-label">胞质不透明度 <output id="cytoValue">0.20</output><input id="cytoOpacity" type="range" min="0" max="0.8" step="0.02" value="0.20"></label>
+        <label class="range-label">细胞显示尺寸 ×<output id="cellSizeValue">2.2</output><input id="cellSize" type="range" min="0.5" max="6" step="0.1" value="2.2"></label>
+        <label class="select-label">细胞显示采样<select id="strideSelect"><option value="1">全部细胞</option><option value="2">每 2 个显示 1 个</option><option value="4" selected>每 4 个显示 1 个</option><option value="8">每 8 个显示 1 个</option></select></label>
+        <div class="button-row"><button id="resetView">重置视角</button><button id="rotateView" aria-pressed="false">自动旋转</button></div>
+      </div>
+    </section>
+    <section class="control-section expression-section">
+      <button class="section-heading" data-collapse="expressionBody" aria-expanded="true"><span>04 · 空间表达与回查</span><span>−</span></button>
+      <div id="expressionBody" class="section-body"><label class="select-label">基因着色<select id="geneSelect"><option value="">细胞类型配色</option></select></label><div class="button-row"><button id="clearGene">恢复类型配色</button><button id="pickHint">点选说明</button></div><p id="expressionNote" class="field-note"></p></div>
+    </section>
+    <section class="control-section">
+      <button class="section-heading" data-collapse="transformBody" aria-expanded="false"><span>05 · 坐标变换与来源</span><span>+</span></button>
+      <div id="transformBody" class="section-body collapsed"><div id="transformSummary" class="provenance-box"></div><a class="manifest-link" href="./data/breast/integrated/manifest.json">下载统一 manifest、矩阵、哈希与限制说明 →</a></div>
+    </section>
+    <footer class="panel-footer"><a href="./breast_methodology.html#organ-integration">查看可复用流程、原始 SEG 图和证据边界 →</a></footer>
+  </aside>
+
+  <aside id="cellDrawer" class="cell-drawer" aria-label="空间对象表达详情" hidden>
+    <div class="drawer-header"><div><div id="drawerKicker" class="section-kicker">SPATIAL OBJECT</div><h2 id="drawerTitle">表达图谱</h2></div><button id="closeDrawer" aria-label="关闭表达详情">×</button></div>
+    <div id="cellMeta" class="cell-meta"></div><div class="drawer-tools"><button id="focusCell">聚焦对象</button><button id="showSourceSlice">定位原始切片</button></div><div id="cellGeneBars" class="gene-bars"></div><p id="drawerNote" class="field-note"></p>
+  </aside>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>window.__errs=[];addEventListener('error',e=>__errs.push(String((e.error&&e.error.stack)||e.message||e.error)));addEventListener('unhandledrejection',e=>__errs.push('rej: '+String((e.reason&&e.reason.stack)||e.reason)));</script>
+  <script type="module" src="./breast_organ.js"></script>
+</body>
+</html>

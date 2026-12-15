@@ -11,28 +11,40 @@
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="topbar">
   <a class="brand" href="./index.html"><span class="brand-mark">MG</span><span>MorphGen<small>BREAST METHOD ARCHIVE</small></span></a>
-  <div class="top-actions"><a class="button" href="./breast.html">返回三维工作台</a><a class="button primary" href="#sources">数据与论文 ↗</a></div>
+  <div class="top-actions"><a class="button" href="./breast_organ.html">返回器官整合模型</a><a class="button primary" href="#sources">数据与论文 ↗</a></div>
 </header>
 <section class="hero">
   <div class="hero-inner">
     <div>
       <p class="eyebrow">MEASURED · SEGMENTED · INFERRED · SYNTHETIC</p>
       <h1>乳腺癌空间组学<br>方法与证据档案</h1>
-      <p class="hero-lead">从原始 H&amp;E、单细胞转录本和 CODEX 细胞表出发，记录每一次配准、坐标变换、三维显示和探索性分析。页面中的统计直接读取本次发布资产，不用手工填写的展示数字替代。</p>
-      <div class="badges"><span class="badge measured">286,532 个 Xenium 实测细胞</span><span class="badge measured">30 个真实 UMI 基因</span><span class="badge inferred">几何邻接 ≠ 生物连接</span><span class="badge synthetic">合成补全默认关闭</span></div>
-      <div class="hero-actions"><a class="button primary" href="./breast.html">打开细胞级三维模型</a><a class="button" href="./data/breast/breast_evidence.json">下载证据清单 JSON</a></div>
+      <p class="hero-lead">从 DICOM SEG、原始 H&amp;E、单细胞转录本和 CODEX 细胞表出发，记录每一次配准、坐标变换、三维显示和探索性分析。新的器官整合管线把全乳、局部病理和实测空间组学放在同一坐标账本中，同时保留跨标本边界。</p>
+      <div class="badges"><span class="badge measured">16,666 个 HT206B1 实测 spots</span><span class="badge measured">12 个原始 UMI 基因</span><span class="badge inferred">DeepSpatial = 重建预测</span><span class="badge synthetic">跨标本放置 ≠ 配准</span></div>
+      <div class="hero-actions"><a class="button primary" href="./breast_organ.html">打开多模态器官整合模型</a><a class="button" href="./data/breast/integrated/manifest.json">下载统一坐标清单</a></div>
     </div>
-    <aside class="hero-note"><h2>先读证据边界</h2><ul><li>Xenium 两个重复不是实测连续 Z 堆栈，Z 拉伸只是显示变换。</li><li>HT397B1 的 CD31-kNN 微血管是推断网格，不是实测管腔或已验证供血路径。</li><li>HT206B1 是 DeepSpatial 重建；P29 是 spots 的主导解卷积标签。</li><li>药物签名来自 MDA-MB-231 体外实验，非同标本给药，也不提供剂量或疗效建议。</li></ul></aside>
+    <aside class="hero-note"><h2>先读证据边界</h2><ul><li>Duke MRI、HT206B1 与 MDA_lung2 不是同一供体，放置矩阵是发明变换。</li><li>光片血管来自乳腺癌肺转移小鼠模型，只复用三维架构，不是真实乳腺血管。</li><li>DeepSpatial 表达是重建预测；Visium spots 才展示原始 UMI。</li><li>Xenium 继续作为独立局部视图，不把表达赋给其他病例。</li></ul></aside>
   </div>
-  <div class="flow-wrap"><p class="flow-title">九个可回查步骤 / WORKFLOW</p><ol class="flow">
-    <li><a href="#inventory"><b>01</b>数据盘点与分级</a></li><li><a href="#registration"><b>02</b>原始切片与配准</a></li><li><a href="#expression"><b>03</b>单细胞表达导出</a></li><li><a href="#coordinates"><b>04</b>物理坐标与 Z</a></li><li><a href="#reconstruction"><b>05</b>三维几何与解剖层</a></li><li><a href="#overlay"><b>06</b>基因叠加与回查</a></li><li><a href="#connectivity"><b>07</b>ROI 空间邻接</a></li><li><a href="#virtual-cell"><b>08</b>虚拟细胞探索</a></li><li><a href="#validation"><b>09</b>质控与复现</a></li>
+  <div class="flow-wrap"><p class="flow-title">十个可回查步骤 / WORKFLOW</p><ol class="flow">
+    <li><a href="#organ-integration"><b>00</b>多模态器官整合</a></li><li><a href="#inventory"><b>01</b>数据盘点与分级</a></li><li><a href="#registration"><b>02</b>原始切片与配准</a></li><li><a href="#expression"><b>03</b>单细胞表达导出</a></li><li><a href="#coordinates"><b>04</b>物理坐标与 Z</a></li><li><a href="#reconstruction"><b>05</b>三维几何与解剖层</a></li><li><a href="#overlay"><b>06</b>基因叠加与回查</a></li><li><a href="#connectivity"><b>07</b>ROI 空间邻接</a></li><li><a href="#virtual-cell"><b>08</b>虚拟细胞探索</a></li><li><a href="#validation"><b>09</b>质控与复现</a></li>
   </ol></div>
 </section>
 <div class="layout">
   <aside class="sidebar"><p class="sidebar-title">本页目录</p><nav>
-    <a href="#inventory"><span>01</span>数据盘点</a><a href="#registration"><span>02</span>原始切片</a><a href="#expression"><span>03</span>表达导出</a><a href="#coordinates"><span>04</span>坐标与 Z</a><a href="#reconstruction"><span>05</span>三维重建</a><a href="#overlay"><span>06</span>表达回查</a><a href="#connectivity"><span>07</span>空间邻接</a><a href="#virtual-cell"><span>08</span>药物探索</a><a href="#validation"><span>09</span>质控复现</a><a href="#sources"><span>↗</span>论文与来源</a>
-  </nav><div class="sidebar-meta">计算环境：授权分析服务器<br>数值产物：JSON、uint16 二进制、PNG<br>网页几何：Three.js 实例化显示<br><span id="methodStatus" class="loading">正在读取本次发布统计…</span></div></aside>
+    <a href="#organ-integration"><span>00</span>器官整合</a><a href="#inventory"><span>01</span>数据盘点</a><a href="#registration"><span>02</span>原始切片</a><a href="#expression"><span>03</span>表达导出</a><a href="#coordinates"><span>04</span>坐标与 Z</a><a href="#reconstruction"><span>05</span>三维重建</a><a href="#overlay"><span>06</span>表达回查</a><a href="#connectivity"><span>07</span>空间邻接</a><a href="#virtual-cell"><span>08</span>药物探索</a><a href="#validation"><span>09</span>质控复现</a><a href="#sources"><span>↗</span>论文与来源</a>
+  </nav><div class="sidebar-meta">计算环境：授权分析服务器<br>数值产物：JSON、float32／uint16、PNG<br>网页几何：Three.js 实例化显示<br><span id="methodStatus" class="loading">正在读取本次发布统计…</span></div></aside>
   <main id="main" class="content">
+    <section id="organ-integration" class="step"><div class="step-heading"><span class="step-no">00</span><div><p class="step-kicker">REUSABLE ORGAN INTEGRATION</p><h2>一套管线整合连续切片、光片与空间组学</h2></div></div>
+      <p>构建器 <span class="mono">build_organ_integration.py</span> 由配置驱动，分别读取 DICOM SEG、DeepSpatial H5AD、Visium H5AD 和光片网格。每种模态保留标本 ID、源路径、SHA-256、物理单位、切片 ID、正逆变换与证据级别；网页只消费统一 manifest，不在浏览器里另造坐标。</p>
+      <div class="table-wrap"><table id="organModalityTable"><thead><tr><th>模态 / 标本</th><th>原始输入</th><th>三维产物</th><th>证据与限制</th></tr></thead><tbody><tr><td colspan="4">读取中…</td></tr></tbody></table></div>
+      <figure class="figure-card"><a href="./data/breast/integrated/duke001_seg_frames.png"><img src="./data/breast/integrated/duke001_seg_frames.png" alt="Duke Breast MRI 001 三个 SEG 标签的原始峰值面积帧" loading="lazy"></a><figcaption><span class="figure-tag raw">原始 DICOM SEG</span><strong>按 ReferencedSegmentNumber 分组，而不是把 273 帧三等分</strong>Breast、Fibroglandular Tissue 和 Mass 分别为 160、92、21 帧；每帧使用自己的 IPP，方向使用 IOP，像素间距 0.8035714 mm，层厚 1.1 mm。</figcaption></figure>
+      <h3>从体素到患者坐标</h3><div class="formula">P<sub>patient</sub> = IPP(frame) + row_mm × IOP[3:] + column_mm × IOP[:3]<br>三维显示仅做全分辨率原始网格 → 显示体素合并 → 非收缩 Taubin 平滑；原始网格与显示误差分别保存。</div>
+      <p id="organGeometryReceipt" class="small muted">正在读取显示面数与体素级别…</p>
+      <h3>跨标本放置与局部回查是两条路径</h3><p>HT206B1 局部块只经过均匀缩放、旋转和平移放入 MRI Mass，30 µm 标称厚度不被拉成整个肿块。MDA_lung2 血管铸型通过矩匹配仿射放入纤维腺体区域，仅作为架构示意。两者都没有独立共视地标，TRE 记录为“未验证”，不是 0 µm。</p>
+      <div id="organTransformReceipt" class="formula">正在读取正逆变换…</div>
+      <div class="callout warning"><strong>默认显示边界：</strong>全乳总览用于器官层次，局部病理回到 HT206B1 原始注册坐标，实测 Visium 回到四层 H5AD 的 spots 和原始 UMI。局部 Z 拉伸只改变显示；跨标本合成警示始终可见。</div>
+      <p><a href="./breast_organ.html">打开三级器官场景</a> · <a href="./data/breast/integrated/manifest.json">统一 manifest、矩阵和哈希</a> · <a href="./data/breast/integrated/ht206_visium_umi_uint16.bin.gz">四层 Visium 原始 UMI</a></p>
+    </section>
+
     <section id="inventory" class="step"><div class="step-heading"><span class="step-no">01</span><div><p class="step-kicker">DATA INVENTORY</p><h2>先确定每个对象是什么</h2></div></div>
       <p>工作台整合四个乳腺癌数据视图，但不把它们拼成同一个病人或同一个坐标系。每次切换病例都会重新读取该病例自己的清单、坐标范围和类型表。</p>
       <div class="callout"><strong>跨标本关系：</strong>Xenium、HT397B1、HT206B1、P29 是独立数据视图。页面提供并列探索，不声称它们彼此配准，也不把 Xenium 的表达赋给 CODEX 细胞。</div>
@@ -107,6 +119,8 @@
 
     <section id="sources" class="step"><div class="step-heading"><span class="step-no">↗</span><div><p class="step-kicker">PRIMARY SOURCES</p><h2>数据、论文与方法来源</h2></div></div>
       <ol class="reference-list">
+        <li><cite>Duke Breast Cancer MRI.</cite> The Cancer Imaging Archive。Breast_MRI_001 的 DICOM SEG 提供本整合场景的 Breast、Fibroglandular Tissue 与 Mass 分割；原始像素间距、IPP／IOP 和帧标签在 manifest 中逐项保留。<br><a href="https://www.cancerimagingarchive.net/collection/duke-breast-cancer-mri/" target="_blank" rel="noopener">TCIA 数据集入口</a></li>
+        <li><cite>Lewis et al. LeGO-3D: 3D imaging of lung metastases and vascularisation using light sheet fluorescence microscopy.</cite> 2025。S-BIAD2145 / MDA_lung2 血管铸型仅作为跨标本三维架构；该标本是 NSG 小鼠乳腺癌肺转移模型。<br><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12595114/" target="_blank" rel="noopener">论文全文</a> · <a href="https://doi.org/10.1038/s44303-025-00111-0" target="_blank" rel="noopener">DOI</a></li>
         <li><cite>Janesick A, et al. High resolution mapping of the tumor microenvironment using integrated single-cell, spatial and in situ analysis.</cite> Nature Communications 14, 8353 (2023). Xenium rep1／rep2 的原始研究与细胞分型背景。<br><a href="https://www.nature.com/articles/s41467-023-43458-x" target="_blank" rel="noopener">论文 DOI 页面</a> · <a href="https://www.10xgenomics.com/products/xenium-in-situ/preview-dataset-human-breast" target="_blank" rel="noopener">10x 原始数据入口</a> · <a href="https://github.com/10XGenomics/janesick_nature_comms_2023_companion" target="_blank" rel="noopener">作者配套代码</a></li>
         <li><cite>Mo CK, et al. Tumour evolution and microenvironment interactions in 2D and 3D space.</cite> Nature 634, 1178–1186 (2024). HT206B1、HT397B1 连续切片、三维肿瘤体积及微区研究背景。<br><a href="https://www.nature.com/articles/s41586-024-08087-4" target="_blank" rel="noopener">论文与原始图</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/39478210/" target="_blank" rel="noopener">PubMed</a></li>
         <li><cite>Spatial Mapping of the Precancer-to-Cancer Transition in Breast Cancer.</cite> Cancer Discovery（2026）。HT397B1 等病例的 Xenium、CODEX、H&amp;E 三维区域连通性研究背景；本项目中的 kNN 图不是论文实测连接。<br><a href="https://aacrjournals.org/cancerdiscovery/article/16/9/1819/787684/Spatial-Mapping-of-the-Precancer-to-Cancer" target="_blank" rel="noopener">期刊页面</a></li>

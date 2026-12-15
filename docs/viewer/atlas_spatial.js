@@ -81,9 +81,9 @@ atlas.querySelector('.atlas-stage').innerHTML = `
       <span class="atlas-marker-dot"></span><span class="atlas-marker-line"></span>
       <span class="atlas-marker-copy"><b>食管癌</b><small>数据建设中</small></span>
     </div>
-    <a href="./breast.html" class="atlas-marker atlas-marker-left atlas-marker-breast atlas-marker-available" data-module="breast" aria-label="进入乳腺癌空间组学工作台">
+    <a href="./breast_organ.html" class="atlas-marker atlas-marker-left atlas-marker-breast atlas-marker-available" data-module="breast" aria-label="进入乳腺癌多模态器官整合模型">
       <span class="atlas-marker-dot"></span><span class="atlas-marker-line"></span>
-      <span class="atlas-marker-copy"><b>乳腺癌</b><small>细胞级模型 · 可进入</small></span>
+      <span class="atlas-marker-copy"><b>乳腺癌</b><small>器官整合模型 · 可进入</small></span>
     </a>
     <div class="atlas-marker atlas-marker-left atlas-marker-liver" data-module="liver" aria-hidden="true">
       <span class="atlas-marker-dot"></span><span class="atlas-marker-line"></span>
@@ -91,7 +91,7 @@ atlas.querySelector('.atlas-stage').innerHTML = `
     </div>
   </div>
   <div class="atlas-lung-label">肺部模型 · 点击进入</div>
-  <div class="atlas-mobile-modules" aria-label="癌症模块"><span><a href="./breast.html">乳腺癌 · 可进入</a></span><span>食管癌 · 数据建设中</span><span>肝癌 · 数据建设中</span></div>`;
+  <div class="atlas-mobile-modules" aria-label="癌症模块"><span><a href="./breast_organ.html">乳腺癌 · 可进入</a></span><span>食管癌 · 数据建设中</span><span>肝癌 · 数据建设中</span></div>`;
 document.body.appendChild(atlas);
 
 function enterLung() {
@@ -105,7 +105,7 @@ function returnAtlas() {
 }
 $('enterLungBtn').onclick = enterLung;
 $('atlasLungNav').onclick = enterLung;
-$('atlasBreastNav').onclick = () => { location.href = './breast.html'; };
+$('atlasBreastNav').onclick = () => { location.href = './breast_organ.html'; };
 $('atlasLungs').addEventListener('click', enterLung);
 $('atlasLungs').addEventListener('keydown', (event) => {
   if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); enterLung(); }

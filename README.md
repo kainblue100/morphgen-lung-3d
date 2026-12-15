@@ -12,11 +12,32 @@
 - **[直接打开混合器官 3D 查看器](https://kainblue100.github.io/morphgen-lung-3d/viewer/drug_demo_preview.html)**
 - **[路线 A：3D 生成组织](https://kainblue100.github.io/morphgen-lung-3d/route-a.html)** — 学习模式种子、128 层扩散体与合成细胞
 - **[方法说明 · 数据与论文](https://kainblue100.github.io/morphgen-lung-3d/viewer/methodology.html)** — 原始数据示例、处理前后图、统计表、论文原图与质控
+- **[乳腺癌多模态器官整合模型](https://kainblue100.github.io/morphgen-lung-3d/viewer/breast_organ.html)** — Duke MRI 全乳 + HT206B1 局部病理与 Visium + MDA 光片血管架构，三级场景与逐对象回查
 - **[乳腺癌细胞级空间组学工作台](https://kainblue100.github.io/morphgen-lung-3d/viewer/breast.html)** — Xenium / CODEX / Visium、30 基因实测表达、单细胞回查与空间邻接
-- **[乳腺癌方法、统计与证据边界](https://kainblue100.github.io/morphgen-lung-3d/viewer/breast_methodology.html)** — 四个独立病例视图，不跨标本冒充配准或疗效
+- **[乳腺癌方法、统计与证据边界](https://kainblue100.github.io/morphgen-lung-3d/viewer/breast_methodology.html#organ-integration)** — 四模态适配器、原始 SEG、坐标变换与跨标本限制
 - [方法教程（路线 A 旧版）](https://kainblue100.github.io/morphgen-lung-3d/tutorial.html)
 - [混合器官查看器源码与说明](docs/viewer/README.md)
 - 姊妹项目：[breast3d-digital-twin](https://github.com/kainblue100/breast3d-digital-twin)（人乳腺癌 CODEX 58.8 万细胞查看器）
+
+---
+
+## 可复用多模态器官整合管线
+
+`scripts/viewer_pipeline/build_organ_integration.py` 将四类输入转换为同一套可审三维资产，不把不同供体静默拼成真实病人：
+
+| 适配器 | 当前实例 | 处理与产物 | 证据边界 |
+|---|---|---|---|
+| DICOM SEG | Duke `Breast_MRI_001` | 按 `ReferencedSegmentNumber` 分为 160／92／21 帧；逐帧 IPP、IOP 和像素间距转患者坐标；全乳、纤维腺体、Mass 网格 | MRI 分割提供全乳外形；不是病理连续切片 |
+| DeepSpatial H5AD | HT206B1 | 125,545 个重建细胞、12 类、12 基因预测表达；与既有几何逐行坐标差为 0 | 重建对象与预测表达，不是原始 UMI |
+| Visium H5AD | HT206B1 四层 | 16,666 个 spots、`slice_id + source_row + spot_id`、12 基因 `uint16` 原始 UMI、对应 H&E 回查 | 实测 spots；0／10／20／30 µm 层距仍未独立核验 |
+| 光片网格 | LeGO-3D `MDA_lung2` | 血管铸型经矩匹配仿射放入 MRI 纤维腺体区域，保存完整 4×4 正逆矩阵 | NSG 小鼠乳腺癌肺转移模型；跨标本架构，不是真实乳腺血管 |
+
+全乳总览、HT206B1 局部病理和实测 Visium 是三个可切换场景。HT206B1 到 MRI Mass 只使用均匀缩放、旋转和平移，当前均匀尺度为 1.0；局部 Z 拉伸不回写源坐标。跨标本放置均标记为发明变换，独立地标 TRE 为“未验证”，不支持真实供血、组织剂量或疗效结论。
+
+- 显示网格预算：Breast 54,318 面、FGT 39,354 面、Mass 5,828 面；原始 marching-cubes 网格另存，显示体素级别和最近顶点误差写入 manifest。
+- 配置：`scripts/viewer_pipeline/organ_integration.ht206_mda_duke001.json`；网页资产：`docs/viewer/data/breast/integrated/`。
+- 服务器构建：`python scripts/viewer_pipeline/build_organ_integration.py scripts/viewer_pipeline/organ_integration.ht206_mda_duke001.json`。
+- 服务器数据与浏览器验收：`scripts/viewer_pipeline/validate_organ_integration.py`；检查网格、矩阵、基因语义、三级导航、真实点选、原片回查、显隐、剖切和多尺寸布局。
 
 ---
 

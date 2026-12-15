@@ -195,9 +195,9 @@ async def main():
         }''')
         await page.wait_for_function("[...document.images].every(i => i.complete && i.naturalWidth > 0)", timeout=120000)
         method = await page.evaluate('''() => ({datasets:__method.datasetRows,types:__method.typeRows,genes:__method.geneRows,
-          rois:__method.roiRows,drugs:__method.drugRows,sections:__method.sections,
+          rois:__method.roiRows,drugs:__method.drugRows,sections:__method.sections,organModalities:__method.organModalityRows,
           images:[...document.images].map(i=>({src:i.src,ok:i.complete&&i.naturalWidth>0})),errs:__errs})''')
-        check('method_statistics', method['datasets'] == 4 and method['types'] == 20 and method['genes'] == 30 and method['rois'] == 2 and method['drugs'] == 3 and method['sections'] == 10 and not method['errs'], method)
+        check('method_statistics', method['datasets'] == 4 and method['types'] == 20 and method['genes'] == 30 and method['rois'] == 2 and method['drugs'] == 3 and method['sections'] == 11 and method['organModalities'] == 4 and not method['errs'], method)
         check('method_images', all(i['ok'] for i in method['images']), method['images'])
         for width in (1440, 768, 375):
             await page.set_viewport_size({'width': width, 'height': 1000})
@@ -214,11 +214,11 @@ async def main():
           marker:document.querySelector('.atlas-marker-breast').href,
           method:document.getElementById('atlasBreastMethodologyLink').href,
           lungEnabled:!document.getElementById('enterLungBtn').disabled})''')
-        check('atlas_breast_entry', not atlas['breastDisabled'] and '可进入' in atlas['breastText'] and atlas['marker'].endswith('/breast.html') and atlas['method'].endswith('/breast_methodology.html') and atlas['lungEnabled'], atlas)
+        check('atlas_breast_entry', not atlas['breastDisabled'] and '可进入' in atlas['breastText'] and atlas['marker'].endswith('/breast_organ.html') and atlas['method'].endswith('/breast_methodology.html') and atlas['lungEnabled'], atlas)
         await shot(page, 'atlas_breast_entry')
         await page.locator('#atlasBreastNav').click()
-        await page.wait_for_url('**/breast.html', timeout=30000)
-        check('atlas_breast_navigation', page.url.endswith('/breast.html'), page.url)
+        await page.wait_for_url('**/breast_organ.html', timeout=30000)
+        check('atlas_breast_navigation', page.url.endswith('/breast_organ.html'), page.url)
 
         report['final_window_errors'] = await page.evaluate('window.__errs || []')
         check('zero_page_errors', not report['page_errors'], report['page_errors'])
