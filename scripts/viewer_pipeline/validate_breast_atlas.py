@@ -205,7 +205,7 @@ async def main():
             check(f'method_responsive_{width}', overflow, {'width': width})
             await shot(page, f'method_{width}')
 
-        # Atlas entry: existing lung entry stays, breast becomes available.
+        # Atlas entry: both organs are listed; body hover/focus drives the right workspace.
         await page.set_viewport_size({'width': 1440, 'height': 1000})
         await page.goto(f'{BASE}/index.html', wait_until='domcontentloaded')
         await page.wait_for_function('window.__atlasCtl && window.__atlasCtl.visible()', timeout=180000)
@@ -213,9 +213,30 @@ async def main():
           breastText:document.getElementById('atlasBreastNav').innerText,
           marker:document.querySelector('.atlas-marker-breast').href,
           method:document.getElementById('atlasBreastMethodologyLink').href,
-          lungEnabled:!document.getElementById('enterLungBtn').disabled})''')
-        check('atlas_breast_entry', not atlas['breastDisabled'] and '可进入' in atlas['breastText'] and atlas['marker'].endswith('/breast_organ.html') and atlas['method'].endswith('/breast_methodology.html') and atlas['lungEnabled'], atlas)
+          lungEnabled:!document.getElementById('enterLungBtn').disabled,
+          breastEnter:document.getElementById('enterBreastBtn').href,
+          models:document.querySelectorAll('[data-model]').length,
+          state:__atlasCtl.report()})''')
+        check('atlas_breast_entry', not atlas['breastDisabled'] and '可进入' in atlas['breastText'] and atlas['marker'].endswith('/breast_organ.html') and atlas['method'].endswith('/breast_methodology.html') and atlas['lungEnabled'] and atlas['breastEnter'].endswith('/breast_organ.html') and atlas['models'] == 2, atlas)
+        check('atlas_default_right_workspace', atlas['state']['activeOrgan'] == 'lung' and atlas['state']['lungDetailVisible'] and not atlas['state']['breastDetailVisible'], atlas['state'])
         await shot(page, 'atlas_breast_entry')
+        await page.locator('.atlas-marker-breast').hover(); await page.wait_for_timeout(250)
+        breast_hover = await page.evaluate('({state:__atlasCtl.report(),url:location.href})')
+        check('atlas_body_breast_hover', breast_hover['state']['activeOrgan'] == 'breast' and breast_hover['state']['breastDetailVisible'] and not breast_hover['state']['lungDetailVisible'] and breast_hover['url'].endswith('/index.html'), breast_hover)
+        await shot(page, 'atlas_breast_hover')
+        await page.locator('#atlasLungs').hover(); await page.wait_for_timeout(250)
+        lung_hover = await page.evaluate('__atlasCtl.report()')
+        check('atlas_body_lung_hover', lung_hover['activeOrgan'] == 'lung' and lung_hover['lungDetailVisible'] and not lung_hover['breastDetailVisible'], lung_hover)
+        await page.locator('.atlas-marker-breast').focus(); await page.wait_for_timeout(150)
+        keyboard_preview = await page.evaluate('__atlasCtl.report()')
+        check('atlas_keyboard_preview', keyboard_preview['activeOrgan'] == 'breast' and keyboard_preview['breastDetailVisible'], keyboard_preview)
+        for width in (375, 768):
+            await page.set_viewport_size({'width': width, 'height': 1000}); await page.wait_for_timeout(350)
+            layout = await page.evaluate('''() => ({width:innerWidth,scroll:document.documentElement.scrollWidth,
+              models:[...document.querySelectorAll('[data-model]')].map(el=>({visible:el.getBoundingClientRect().width>0,select:el.querySelector('.atlas-model-select').getBoundingClientRect().width>0}))})''')
+            check(f'atlas_responsive_{width}', layout['scroll'] <= width and len(layout['models']) == 2 and all(m['visible'] and m['select'] for m in layout['models']), layout)
+            await shot(page, f'atlas_responsive_{width}')
+        await page.set_viewport_size({'width': 1440, 'height': 1000}); await page.wait_for_timeout(250)
         await page.locator('#atlasBreastNav').click()
         await page.wait_for_url('**/breast_organ.html', timeout=30000)
         check('atlas_breast_navigation', page.url.endswith('/breast_organ.html'), page.url)
