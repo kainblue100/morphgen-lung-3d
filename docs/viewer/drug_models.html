@@ -375,6 +375,7 @@ function renderModeDetails() {
   const notice = m.id === 'mri_twin' ? '未标定：缺少本标本 MRI 与给药记录，不输出 pCR、最优治疗方案或患者预测。' : m.id === 'spac' ? '空间 CRISPR 扰动：不显示药物粒子，不计算 PK，也不代表本标本免疫实测。' : m.id === 'qsp' ? 'QSP 为 NSCLC 文献机制降阶外推；NSG 宿主，非本标本免疫实测。暴露为任意单位，不输出患者疗效或剂量建议。' : manifest.global_warning;
   text($('modeNotice'), notice); $('modeNotice').classList.toggle('mri-warning', m.id === 'mri_twin');
   $('hemoPanel').hidden = m.id !== 'qsp';
+  $('qspCellControls').hidden = m.id !== 'qsp';
   $('interactionViewBtn').disabled = m.id !== 'qsp';
   $('interactionViewBtn').title = m.id === 'qsp' ? '进入 CD8—肿瘤固定配对特写' : '仅 QSP 方法提供肿瘤—免疫邻距层';
   $('parameterRows').innerHTML = v.parameters.map(row => `<tr><td>${escapeHTML(row[0])}</td><td>${escapeHTML(row[1])}</td><td>${escapeHTML(row[2])}</td></tr>`).join('');

@@ -57,6 +57,7 @@ async def main():
         await page.locator('#modelModeBtn').click()
         model_entry = await page.evaluate('window.__drugModels.getState()')
         check(model_entry['evidenceMode'] == 'model' and not model_entry['playing'] and not model_entry['started'], 'full regression: model mode remains paused on entry')
+        check(not model_entry['qspControlsVisible'], 'non-QSP model hides inactive QSP-only controls')
         # Regression suite keeps the legacy tissue/agent view; the dedicated
         # spatial-cell suite separately tests automatic arrival-driven entry.
         await page.evaluate('window.__drugModels.fitLocal()')
@@ -102,6 +103,7 @@ async def main():
                           f'{variant}: QSP cross-model warning visible')
                     check(await page.locator('#agentLegend span').count() == 6,
                           f'{variant}: six immune/tumour agent labels visible')
+                    check(midstate['qspControlsVisible'], f'{variant}: QSP-only controls visible for QSP model')
                     check(midstate['agentsVisible'] and midstate['visibleAgents'] > 0,
                           f'{variant}: QSP agents visible after direct seek')
                     if variant == 'qsp_control':
