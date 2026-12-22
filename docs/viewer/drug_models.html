@@ -178,9 +178,9 @@
       </div>
       <div class="interaction-guide" id="interactionGuide" hidden>
         <div class="interaction-guide-title"><span>一对 CD8—肿瘤细胞</span><small>QSP 模型演示 · 非实测追踪</small></div>
-        <div class="interaction-guide-key"><b style="--key:#79e7d4">青色：CD8 免疫细胞</b><b style="--key:#f0b36c">橙色：肿瘤细胞</b><span>细线：CD8 既往显示位置</span></div>
+        <div class="interaction-guide-key"><b style="--key:#79e7d4">青色：CD8 免疫细胞</b><b style="--key:#f0b36c">橙色：肿瘤细胞</b></div>
         <div id="interactionNarrative">点击“播放／暂停互作”，观察 CD8 的位置和两者距离如何随模型时间变化。</div>
-        <div class="interaction-guide-note">连线数字是细胞质心距离，不表示已经接触或杀伤。拖动旋转，滚轮缩放。</div>
+        <div class="interaction-guide-note">数字是细胞质心距离，不表示已经接触或杀伤。拖动旋转，滚轮缩放。</div>
       </div>
       <div class="cell-anchor" id="cd8Anchor" hidden>CD8 免疫细胞<small>青色圈 · 模型驱动移动</small></div>
       <div class="cell-anchor" id="tumourAnchor" hidden>肿瘤细胞<small>橙色圈 · 实测轮廓</small></div>
@@ -216,13 +216,11 @@
       <p class="status" id="cellViewScope">完整 ROI · 可旋转、缩放并点选细胞</p>
       <label class="cell-motion-toggle"><input type="checkbox" id="cellMotionToggle" checked> QSP 免疫显示位移</label>
       <p class="status" id="cellMotionNote">模型驱动：部分免疫细胞按服务器预计算 QSP 轨迹位移（≤12 µm）；不是实测细胞追踪，不改变原始坐标。</p>
-      <label class="cell-motion-toggle"><input type="checkbox" id="trailToggle" checked> 显示免疫细胞短时轨迹</label>
-      <label class="cell-motion-toggle"><input type="checkbox" id="interactionToggle" checked> 显示肿瘤—免疫邻距连线</label>
       <div class="interaction-key"><span><i style="background:#79e7d4"></i>青色＝CD8</span><span><i style="background:#f0b36c"></i>橙色＝肿瘤</span><span>数字＝两者质心距离</span></div>
       <button class="interaction-play" id="interactionPlayBtn">▶ 播放／暂停互作（18 秒）</button>
       <button class="interaction-focus" id="interactionFocusBtn">重新对准这对 CD8—肿瘤细胞</button>
       <div class="interaction-readout" id="interactionReadout">选择 QSP 方案并进入细胞视图后显示邻距与相对状态。</div>
-      <p class="status">连线表示固定配对细胞的显示质心距离；不证明细胞接触、免疫突触或杀伤。轨迹和 QSP 状态均非实测。</p>
+      <p class="status">仅以文字报告固定配对细胞的显示质心距离，不绘制轨迹或邻距连线；不证明接触、免疫突触或杀伤。QSP 位移和状态均非实测。</p>
       <label class="section-label" for="cellColorMode">细胞着色</label>
       <select id="cellColorMode"><option value="type">细胞类型</option><option value="gene">空间基因表达</option><option value="response">邻域响应指数（未标定）</option></select>
       <div id="geneSelectWrap" hidden><label class="section-label" for="geneSelect">实测基因</label><select id="geneSelect"></select></div>
@@ -628,41 +626,16 @@ function updateInteractionOverlay() {
     const el = $(id); el.style.left = `${point.x}px`; el.style.top = `${point.y}px`; el.hidden = !point.visible;
   }
   const distance = $('distanceAnchor'); distance.style.left = `${(cd8.x+tumour.x)/2}px`; distance.style.top = `${(cd8.y+tumour.y)/2}px`;
-  distance.hidden = !(cd8.visible && tumour.visible); text(distance, `质心距离 ${state.interactionDistance.toFixed(1)} µm`);
+  distance.hidden = !(cd8.visible && tumour.visible); text(distance, `两者距离 ${state.interactionDistance.toFixed(1)} µm`);
   const delta = state.interactionDistance-pair.initial_distance_um, trend = Math.abs(delta) < .05 ? '基本不变' : delta < 0 ? `近了 ${Math.abs(delta).toFixed(1)} µm` : `远了 ${delta.toFixed(1)} µm`;
   text($('interactionNarrative'), state.started ? `看青色 CD8：与橙色肿瘤细胞的距离从初始 ${pair.initial_distance_um.toFixed(1)} µm 变为 ${state.interactionDistance.toFixed(1)} µm，${trend}。` : '尚未播放：现在显示初始位置。点击“播放／暂停互作”，再看 CD8 移动和距离变化。');
 }
 function updateSpatialRelations() {
   if (!trailLines || !interactionLines || !flowPoints || !state.variant) return;
+  trailLines.visible = false; interactionLines.visible = false;
+  trailLines.geometry.setDrawRange(0,0); state.trailSegments = 0; state.interactionEdges = 0;
   const qsp = state.variant.mode === 'qsp' && state.data && state.data.cellMotion && state.data.interactionDistances;
-  const inCells = state.viewMode === 'cells', focusPair = interactionData.pairs[interactionData.focus_pair];
-  const trailsActive = !!(qsp && inCells && state.started && $('cellMotionToggle').checked && $('trailToggle').checked);
-  trailLines.visible = trailsActive;
-  let trailVertices = 0;
-  if (trailsActive) {
-    const positions = trailLines.geometry.attributes.position.array, colors = trailLines.geometry.attributes.color.array;
-    const a = new THREE.Vector3(), b = new THREE.Vector3(), color = new THREE.Color();
-    for (let i = 0; i < cellData.n_cells; i++) {
-      if (![1,3].includes(cellData.type_index[i]) && i !== state.selectedCell) continue;
-      if (state.interactionFocus && i !== focusPair.immune_cell) continue;
-      const currentOffset = Math.hypot(state.cellOffsets[i*3],state.cellOffsets[i*3+1],state.cellOffsets[i*3+2]);
-      if (currentOffset < .015) continue;
-      color.set(cellData.type_index[i] === 1 ? 0x79e7d4 : cellData.type_index[i] === 3 ? 0xe3bd77 : cellData.type_colors[cellData.type_index[i]]);
-      for (let s = 0; s < TRAIL_STEPS; s++) {
-        const fa = Math.max(0, state.frame-TRAIL_FRAME_SPAN*(TRAIL_STEPS-s)/TRAIL_STEPS);
-        const fb = Math.max(0, state.frame-TRAIL_FRAME_SPAN*(TRAIL_STEPS-s-1)/TRAIL_STEPS);
-        motionPosition(i, fa, a); motionPosition(i, fb, b);
-        for (const p of [a,b]) { positions[trailVertices*3]=p.x; positions[trailVertices*3+1]=p.y; positions[trailVertices*3+2]=p.z; }
-        const fadeA = .10+.65*s/TRAIL_STEPS, fadeB = .10+.65*(s+1)/TRAIL_STEPS;
-        colors[trailVertices*3]=color.r*fadeA; colors[trailVertices*3+1]=color.g*fadeA; colors[trailVertices*3+2]=color.b*fadeA; trailVertices++;
-        colors[trailVertices*3]=color.r*fadeB; colors[trailVertices*3+1]=color.g*fadeB; colors[trailVertices*3+2]=color.b*fadeB; trailVertices++;
-      }
-    }
-    trailLines.geometry.attributes.position.needsUpdate = true; trailLines.geometry.attributes.color.needsUpdate = true;
-  }
-  trailLines.geometry.setDrawRange(0, trailVertices); state.trailSegments = trailVertices/2;
-  const interactionsActive = !!(qsp && inCells && $('interactionToggle').checked);
-  interactionLines.visible = interactionsActive;
+  const inCells = state.viewMode === 'cells';
   interactionRings.visible = !!(qsp && inCells && state.interactionFocus);
   if (interactionRings.visible) {
     const normal = new THREE.Vector3(...cellData.mapping.target_normal).normalize();
@@ -673,28 +646,14 @@ function updateSpatialRelations() {
     }
   }
   if (qsp) {
-    const F = state.variant.n_frames, P = interactionData.pairs.length, f0 = Math.floor(state.frame), f1 = Math.min(f0+1,F-1), u = state.frame-f0;
+    const F = state.variant.n_frames, P = interactionData.pairs.length, j = interactionData.focus_pair;
+    const f0 = Math.floor(state.frame), f1 = Math.min(f0+1,F-1), u = state.frame-f0;
     const distances = state.data.interactionDistances, driver = interactionData.variants[state.variant.id];
-    const ep = interactionLines.geometry.attributes.position.array, ec = interactionLines.geometry.attributes.color.array;
-    const a = new THREE.Vector3(), b = new THREE.Vector3(), color = new THREE.Color();
-    for (let j = 0; j < P; j++) {
-      const pair = interactionData.pairs[j], dist = distances[f0*P+j]+(distances[f1*P+j]-distances[f0*P+j])*u;
-      a.set(...cellData.positions_um[pair.immune_cell]); b.set(...cellData.positions_um[pair.tumour_cell]);
-      a.x+=state.cellOffsets[pair.immune_cell*3];a.y+=state.cellOffsets[pair.immune_cell*3+1];a.z+=state.cellOffsets[pair.immune_cell*3+2];
-      b.x+=state.cellOffsets[pair.tumour_cell*3];b.y+=state.cellOffsets[pair.tumour_cell*3+1];b.z+=state.cellOffsets[pair.tumour_cell*3+2];
-      ep.set([a.x,a.y,a.z,b.x,b.y,b.z],j*6);
-      const near = THREE.MathUtils.clamp(1-dist/60, .18, 1), isFocus = j === interactionData.focus_pair;
-      const emphasis = state.interactionFocus ? (isFocus ? 1.45 : .09) : (isFocus ? 1.25 : 1);
-      color.set(pair.immune_type === 'CD8⁺ T' ? 0x79e7d4 : 0xe3bd77).multiplyScalar((.38+.62*near)*emphasis);
-      ec.set([color.r,color.g,color.b,color.r,color.g,color.b],j*6);
-      if (isFocus) state.interactionDistance = dist;
-    }
+    state.interactionDistance = distances[f0*P+j]+(distances[f1*P+j]-distances[f0*P+j])*u;
     state.cd8Relative = driver.cd8_relative_to_initial[f0]+(driver.cd8_relative_to_initial[f1]-driver.cd8_relative_to_initial[f0])*u;
     state.ifngRelative = driver.ifng_relative_to_initial[f0]+(driver.ifng_relative_to_initial[f1]-driver.ifng_relative_to_initial[f0])*u;
-    if (interactionsActive) { interactionLines.geometry.attributes.position.needsUpdate = true; interactionLines.geometry.attributes.color.needsUpdate = true; }
     updateInteractionReadout();
   }
-  state.interactionEdges = interactionsActive ? interactionData.pairs.length : 0;
   const flowActive = state.mode && state.mode.id === 'qsp' && $('bloodFlowToggle').checked && $('routeToggle').checked;
   flowPoints.visible = !!flowActive;
   if (flowActive) {
@@ -1023,8 +982,6 @@ $('interactionPlayBtn').addEventListener('click',()=>{
   play();
 });
 $('cellMotionToggle').addEventListener('change',()=>{updateCellMotionFromState();updateSpatialRelations();updateCellReadout();});
-$('trailToggle').addEventListener('change',updateSpatialRelations);
-$('interactionToggle').addEventListener('change',updateSpatialRelations);
 $('bloodFlowToggle').addEventListener('change',updateSpatialRelations);
 $('overviewBtn').addEventListener('click',()=>{if(state.viewMode==='cells')exitCellView();lung.visible=true;$('lungToggle').checked=true;fitBox(fullBox);});
 $('resetViewBtn').addEventListener('click',()=>state.viewMode==='cells'?showAllCells():fitBox($('lungToggle').checked?fullBox:lesionBox));
