@@ -155,7 +155,7 @@
     <h2>论文与证据等级</h2>
     <p class="paper" id="paperText"></p>
     <p class="status" id="paperStatus"></p>
-    <p><a id="doiLink" href="https://doi.org/" target="_blank" rel="noopener noreferrer">打开论文 DOI ↗</a></p>
+    <p><a id="doiLink" href="https://doi.org/" target="_blank" rel="noopener noreferrer">打开论文 DOI ↗</a> <a id="secondaryDoiLink" href="https://doi.org/" target="_blank" rel="noopener noreferrer" hidden>打开 spQSP 论文 ↗</a></p>
     <h2>方法核心</h2>
     <div class="equation" id="equation"></div>
     <p id="mapping"></p>
@@ -167,6 +167,7 @@
       <label><input type="checkbox" id="lungToggle"> 显示实测肺轮廓</label>
       <label><input type="checkbox" id="agentToggle" checked> 显示合成细胞代理</label>
     </div>
+    <div id="agentLegend" aria-label="QSP 细胞代理图例" style="display:none;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px;font-size:12px"></div>
     <h2>局限与不可解释项</h2>
     <p class="limits" id="limits"></p>
     <p id="variantNote"></p>
@@ -252,16 +253,21 @@ function renderModeDetails() {
   text($('modeTitle'), m.title); text($('modeCategory'), m.category);
   text($('paperText'), m.paper); text($('paperStatus'), m.status);
   $('doiLink').href = m.doi;
+  $('secondaryDoiLink').hidden = !m.secondary_doi;
+  if (m.secondary_doi) $('secondaryDoiLink').href = m.secondary_doi;
   text($('equation'), m.equation); text($('mapping'), m.mapping);
   text($('limits'), m.limits); text($('variantNote'), v.note);
-  const notice = m.id === 'mri_twin' ? '未标定：缺少本标本 MRI 与给药记录，不输出 pCR、最优治疗方案或患者预测。' : m.id === 'spac' ? '空间 CRISPR 扰动：不显示药物粒子，不计算 PK，也不代表本标本免疫实测。' : manifest.global_warning;
+  const notice = m.id === 'mri_twin' ? '未标定：缺少本标本 MRI 与给药记录，不输出 pCR、最优治疗方案或患者预测。' : m.id === 'spac' ? '空间 CRISPR 扰动：不显示药物粒子，不计算 PK，也不代表本标本免疫实测。' : m.id === 'qsp' ? 'QSP 为 NSCLC 文献机制降阶外推；NSG 宿主，非本标本免疫实测。暴露为任意单位，不输出患者疗效或剂量建议。' : manifest.global_warning;
   text($('modeNotice'), notice); $('modeNotice').classList.toggle('mri-warning', m.id === 'mri_twin');
   $('parameterRows').innerHTML = v.parameters.map(row => `<tr><td>${escapeHTML(row[0])}</td><td>${escapeHTML(row[1])}</td><td>${escapeHTML(row[2])}</td></tr>`).join('');
   text($('sceneVariant'), v.label); text($('sceneEvidence'), m.action + ' · 服务器预计算');
   text($('fileInfo'), `产物：${v.n_frames} 帧 × ${v.n_vertices.toLocaleString()} 顶点；固定种子 ${manifest.seed}。药物粒子 ${v.n_particles}，合成细胞代理 ${v.n_agents}。`);
   $('agentToggle').disabled = !v.n_agents;
   $('agentToggle').parentElement.title = v.n_agents ? '切换合成细胞代理' : '该方法没有细胞代理层';
-  text($('legendTitle'), m.id === 'spac' ? '肿瘤趋势（定性）' : '暴露／活性联合显示');
+  text($('legendTitle'), m.id === 'spac' ? '肿瘤趋势（定性）' : m.id === 'qsp' ? '肿瘤活性显示指数（非实测）' : '暴露／活性联合显示');
+  const labels = v.agent_group_labels || [], colors = ['#b97282','#62c7bd','#c1a16d','#e0a25e','#a99ac5','#7895a6'];
+  $('agentLegend').style.display = labels.length ? 'grid' : 'none';
+  $('agentLegend').innerHTML = labels.map((label, i) => `<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${colors[i]};margin-right:6px"></i>${escapeHTML(label)}</span>`).join('');
   drawChart(true);
 }
 
@@ -387,7 +393,7 @@ async function loadVariant(id) {
     state.data = data; state.lastChartFrame = -1;
     renderModeDetails(); setFrame(0, true);
     $('loading').hidden = true; $('playBtn').disabled = false;
-    text($('sceneStatus'), v.mode === 'spac' ? '待播放 · 无药物粒子' : '待播放 · 未启动示踪');
+    text($('sceneStatus'), v.mode === 'spac' || v.id === 'qsp_control' ? '待播放 · 无药物粒子' : '待播放 · 未启动示踪');
     particles.visible = false;
     fitBox(localBox);
   } catch (error) {
@@ -416,17 +422,25 @@ function setFrame(value, force = false) {
     const e=e0+(e1-e0)*u, n=n0+(n1-n0)*u;
     exposureSum += e; viabilitySum += n;
     const response = 1-n;
-    colors[j*3] = .22 + .08*e + .22*response;
-    colors[j*3+1] = .10 + .40*e - .04*response;
-    colors[j*3+2] = .15 + .52*e - .06*response;
+    if (v.mode === 'qsp') {
+      // Exposure and tumour response share the display field, but the reduced
+      // immune response must remain visually distinguishable at a dosing peak.
+      colors[j*3] = .22 + .08*e + .32*response;
+      colors[j*3+1] = .10 + .22*e - .06*response;
+      colors[j*3+2] = .15 + .26*e - .04*response;
+    } else {
+      colors[j*3] = .22 + .08*e + .22*response;
+      colors[j*3+1] = .10 + .40*e - .04*response;
+      colors[j*3+2] = .15 + .52*e - .06*response;
+    }
   }
   lesion.geometry.attributes.color.needsUpdate = true;
   updateParticles(f0,f1,u);
   updateAgents(f0,f1,u);
   const time = v.times[f0]+(v.times[f1]-v.times[f0])*u;
-  text($('timeLabel'), `${time.toFixed(v.time_unit==='day' && v.mode==='spac'?1:2)} ${unitNames[v.time_unit]||v.time_unit} · ${f0+1}/${F} 帧`);
+  text($('timeLabel'), `${time.toFixed(v.time_unit==='day' && (v.mode==='spac'||v.mode==='qsp')?1:2)} ${unitNames[v.time_unit]||v.time_unit} · ${f0+1}/${F} 帧`);
   if (document.activeElement !== $('timeline') || force) $('timeline').value = String(Math.round(f/(F-1)*1000));
-  text($('sceneStatus'), v.mode === 'spac' ? `空间扰动 · ${time.toFixed(1)} 天` : `${state.started?'示踪／暴露场':'未启动示踪'} · 局部平均暴露 ${(exposureSum/V).toFixed(3)}`);
+  text($('sceneStatus'), v.mode === 'spac' ? `空间扰动 · ${time.toFixed(1)} 天` : v.mode === 'qsp' ? `QSP 免疫 · ${time.toFixed(1)} 天 · 暴露（任意单位） ${(exposureSum/V).toFixed(3)}` : `${state.started?'示踪／暴露场':'未启动示踪'} · 局部平均暴露 ${(exposureSum/V).toFixed(3)}`);
   state.exposureMean = exposureSum/V; state.viabilityMean = viabilitySum/V;
   if (force || Math.abs(f-state.lastChartFrame)>=1) { drawChart(); state.lastChartFrame=f; }
 }
@@ -465,6 +479,11 @@ function updateAgents(f0,f1,u) {
       if(group===0)agentColor.set(st===1?0xe0a25e:0xb97282);
       else if(group===3)agentColor.set(st===2?0x49616a:st===1?0x71d4c2:0x62aeba);
       else agentColor.set(st===1?0xe4ba6c:0xa78d60);
+    }else if(v.mode==='qsp'){
+      const qspColors=[0xb97282,0x62c7bd,0xc1a16d,0xe0a25e,0xa99ac5,0x7895a6];
+      agentColor.set(qspColors[group]||0xbd8b75);
+      if(group===0&&st===1)agentColor.set(0xd6a069);
+      if(group===1&&st===1)agentColor.set(0x9af1d8);
     }else{
       agentColor.set([0xc28772,0xc79865,0xa9859a][group]||0xbd8b75);
       if(st===1)agentColor.set(0xe3a15f);
@@ -479,25 +498,26 @@ function drawChart(force=false) {
   const rect=canvas.getBoundingClientRect(),ratio=Math.min(devicePixelRatio||1,2);
   canvas.width=Math.max(1,Math.round(rect.width*ratio));canvas.height=Math.max(1,Math.round(rect.height*ratio));
   const ctx=canvas.getContext('2d');ctx.scale(ratio,ratio);
-  const w=rect.width,h=rect.height,pad={l:34,r:8,t:20,b:20};
+  const isQsp=state.variant.mode==='qsp',w=rect.width,h=rect.height,pad={l:34,r:8,t:isQsp?36:20,b:20};
   ctx.clearRect(0,0,w,h);ctx.fillStyle='#172126';ctx.fillRect(0,0,w,h);
-  ctx.font='10px "Segoe UI", sans-serif';ctx.textBaseline='middle';
+  ctx.font=`${isQsp?9:10}px "Segoe UI", sans-serif`;ctx.textBaseline='middle';
   ctx.strokeStyle='#36444a';ctx.fillStyle='#9babb0';ctx.lineWidth=1;
   for(let i=0;i<=2;i++){const y=pad.t+(h-pad.t-pad.b)*i/2;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText((1-i/2).toFixed(1),5,y);}
-  const entries=Object.entries(state.variant.series),palette=['#67c5d7','#e0ac73','#a6c99b','#c99aae','#a9a4d4'];
+  const entries=Object.entries(state.variant.series),palette=['#67c5d7','#e0ac73','#a6c99b','#c99aae','#a9a4d4','#76b6a4','#7fa7c7','#d4979e'];
+  const qspNames=['肿瘤','CD8','Treg','M1/M2','MDSC','IFNγ','药物','PD-L1'],columns=isQsp?4:3;
   entries.forEach(([name,values],idx)=>{
     const max=Math.max(...values.map(Math.abs),1e-9),color=palette[idx%palette.length];
     ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.beginPath();
     values.forEach((value,i)=>{const x=pad.l+(w-pad.l-pad.r)*i/Math.max(1,values.length-1),y=h-pad.b-(h-pad.t-pad.b)*Math.max(0,value)/max;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
-    const y=9+Math.floor(idx/3)*0;const lx=pad.l+(idx%3)*(w-pad.l-pad.r)/3,ly=8+Math.floor(idx/3)*10;
-    ctx.fillStyle=color;ctx.fillRect(lx,ly-3,10,2);ctx.fillStyle='#c8d2d5';ctx.fillText(name.replace('（各自归一化）','').replace('（显示代理）','').replace('（合成代理）','').replace('（定性归一化）',''),lx+14,ly);
+    const lx=pad.l+(idx%columns)*(w-pad.l-pad.r)/columns,ly=8+Math.floor(idx/columns)*10;
+    ctx.fillStyle=color;ctx.fillRect(lx,ly-3,9,2);ctx.fillStyle='#c8d2d5';ctx.fillText(isQsp?qspNames[idx]:name.replace('（各自归一化）','').replace('（显示代理）','').replace('（合成代理）','').replace('（定性归一化）',''),lx+12,ly);
   });
   const f=state.frame/Math.max(1,state.variant.n_frames-1),x=pad.l+(w-pad.l-pad.r)*f;
   ctx.strokeStyle='#e4edef';ctx.globalAlpha=.45;ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,h-pad.b);ctx.stroke();ctx.globalAlpha=1;
 }
 
 $('playBtn').addEventListener('click',()=>state.playing?pause():play());
-$('resetBtn').addEventListener('click',()=>{pause();state.started=false;setFrame(0,true);particles.visible=false;text($('sceneStatus'),state.variant.mode==='spac'?'已重置 · 无药物粒子':'已重置 · 无药物示踪');fitBox(localBox);});
+$('resetBtn').addEventListener('click',()=>{pause();state.started=false;setFrame(0,true);particles.visible=false;text($('sceneStatus'),state.variant.mode==='spac'||state.variant.id==='qsp_control'?'已重置 · 无药物粒子':'已重置 · 无药物示踪');fitBox(localBox);});
 $('timeline').addEventListener('input',e=>{pause();state.started=true;setFrame(+e.target.value/1000*(state.variant.n_frames-1),true);});
 $('localBtn').addEventListener('click',()=>fitBox(localBox));
 $('overviewBtn').addEventListener('click',()=>{lung.visible=true;$('lungToggle').checked=true;fitBox(fullBox);});

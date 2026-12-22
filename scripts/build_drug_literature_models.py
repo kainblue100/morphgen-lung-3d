@@ -353,6 +353,176 @@ for vid, label, kind in [
                     ['CD44 缺失', 'CD8⁺ T 浸润及杀伤增强；IFN-γ gMFI 约 2×', '原文体外及体内实验']],
         note='这是空间 CRISPR 扰动，不是药物递送模型。所有三维细胞位置均为合成显示符号；原文 MC38／OT1 体系不等于 MDA-MB-231／NSG 标本。'))
 
+# 6. NSCLC QSP-IO-inspired reduced tumour--immune dynamics. The full published
+# model (141 ODEs, 40 algebraic rules) requires MATLAB/SimBiology and is not run
+# here. This eight-state reduction preserves several documented mechanisms while
+# keeping every display-only assumption explicit in the manifest.
+from scipy.integrate import solve_ivp
+
+qsp_t = np.linspace(0, 112, 113)
+qsp_doses = np.arange(0, 112, 14)
+QSP_REF = {'C': 2.06e8, 'T': 2.6e7, 'R': 5.4e6, 'M': 3.7e6, 'S': 4.2e4}
+QSP_PDL1_BASE = 250.0/1770.0
+QSP_IFN0 = 1.0  # pM display state; not a measurement from MDA_lung2
+
+def qsp_checkpoint(ifng, exposure):
+    # Dynamic PD-L1 induction by IFNg, normalised to the published baseline at
+    # IFNg=1 pM. Exposure is an arbitrary-unit display state, not a serum dose.
+    induction = (1+5*ifng/2.96)/(1+5*QSP_IFN0/2.96)
+    pdl1 = np.clip(QSP_PDL1_BASE*induction, 0, 1)
+    blockade = exposure/(2.0+exposure) if exposure > 0 else 0.0
+    free = pdl1*(1-blockade)
+    # The reduced Hill gate is display-calibrated to H=0.94 at the published
+    # baseline, preserving positive untreated reference growth. It is not a
+    # patient-fitted checkpoint parameter or a reproduction of synapse geometry.
+    h50 = QSP_PDL1_BASE*math.sqrt(0.06/0.94)
+    h_pd1 = free*free/(h50*h50+free*free)
+    return pdl1, h_pd1
+
+def qsp_rhs(time, y, initial, treated):
+    C, T, R, M1, M2, S, I, A = np.maximum(np.asarray(y), 0)
+    C0, T0, R0, M10, M20 = initial[:5]
+    _, H0 = qsp_checkpoint(QSP_IFN0, 0)
+    pdl1, H = qsp_checkpoint(I, A if treated else 0)
+    # Published saturating Teff killing and Treg dependence. MDSC modulation is
+    # a disclosed reduction of the original NO/Arg-I submodule.
+    kill = (0.9*T/(1.2*C+T+1)*T/(T+11*R+1)*(1-H)
+            /(1+0.10*S/QSP_REF['S']))
+    cmax_density = 1.5e11/(4*math.pi*5**3/3)  # cells/mL at 10 cm diameter
+    dC = C*(0.007*(1-C/cmax_density)-0.0001-kill)
+    # Recruitment is initialised to balance the documented death/exhaustion
+    # terms, then follows antigen burden. This is an interface assumption.
+    rec0 = (0.01*T0 + 0.1*T0*R0/(T0+R0)
+            + 0.1*T0*C0/(C0+T0)*H0)
+    recruitment = rec0*C/C0
+    dT = (recruitment - 0.01*T - 0.1*T*R/(T+R+1)
+          - 0.1*T*C/(C+T+1)*H)
+    dR = 0.01*R0*(C/C0)*(1+0.10*(S/QSP_REF['S']-1)) - 0.01*R
+    tgfb = 0.07*0.5*(R/R0+M2/M20)  # quasi-steady display surrogate
+    pol21 = 0.02*M2*I/(2.9+I)
+    pol12 = 0.25*M1*tgfb/(0.07+tgfb)
+    mac_rec = 2.0e5*C/C0
+    dM1 = mac_rec*M10/(M10+M20)+pol21-pol12-0.02*M1
+    dM2 = mac_rec*M20/(M10+M20)+pol12-pol21-0.02*M2
+    dS = 2000*(C/C0)*(1+0.10*(R/R0-1))-0.015*S
+    # IFNg production is scaled to a 1 pM initial display state; degradation is
+    # the published 7.68/day. No absolute cytokine prediction is claimed.
+    dI = 7.68*QSP_IFN0*(T/T0)*(1-H)/(1-H0)-7.68*I
+    dA = -math.log(2)/18*A  # display PK clearance; no patient dose is assigned
+    return [dC, dT, dR, dM1, dM2, dS, dI, dA]
+
+def simulate_qsp(initial, treated):
+    y = np.asarray(initial, float).copy()
+    records = [y.copy()]
+    for start in qsp_doses:
+        if treated:
+            y[7] += 3.0  # arbitrary-unit input; Q2W time structure only
+        end = start+14
+        teval = qsp_t[(qsp_t > start) & (qsp_t <= end)]
+        sol = solve_ivp(lambda tt, yy: qsp_rhs(tt, yy, initial, treated),
+                        (start, end), y, t_eval=teval, method='LSODA',
+                        rtol=1e-8, atol=1e-9)
+        if not sol.success or len(sol.t) != len(teval):
+            raise RuntimeError('QSP integration failed: '+sol.message)
+        records.extend(sol.y.T)
+        y = sol.y[:, -1]
+    result = np.asarray(records)
+    if result.shape != (len(qsp_t), 8) or not np.isfinite(result).all() or (result < -1e-6).any():
+        raise RuntimeError('QSP output is non-finite, negative, or misaligned')
+    return np.maximum(result, 0)
+
+qsp_agent_n = [96, 40, 24, 24, 24, 32]
+qsp_agent_labels = ['肿瘤细胞', '效应 CD8⁺ T', '调节性 Treg', 'M1 巨噬细胞', 'M2 巨噬细胞', 'MDSC']
+qsp_groups = np.concatenate([np.full(n, i, dtype=int) for i, n in enumerate(qsp_agent_n)]).tolist()
+qsp_tumor = V[np.sort(rng.choice(len(V), qsp_agent_n[0], replace=False))]
+qsp_targets = V[rng.choice(len(V), sum(qsp_agent_n[1:]), replace=True)]
+qsp_dirs = rng.normal(size=(sum(qsp_agent_n[1:]), 3))
+qsp_dirs /= np.linalg.norm(qsp_dirs, axis=1)[:, None]
+qsp_periphery = center+qsp_dirs*radius*1.55
+qsp_base = np.vstack([qsp_tumor, qsp_periphery])
+
+def qsp_spatial_agents(y, treated):
+    F = len(qsp_t)
+    A = len(qsp_groups)
+    pos = np.repeat(qsp_base[None, :, :], F, axis=0)
+    states = np.zeros((F, A), dtype=np.uint8)
+    states[:, qsp_agent_n[0]:] = 3
+    group_values = [y[:, 0]/QSP_REF['C'], y[:, 1]/QSP_REF['T'],
+                    y[:, 2]/QSP_REF['R'], y[:, 3]/(QSP_REF['M']/2),
+                    y[:, 4]/(QSP_REF['M']/2), y[:, 5]/QSP_REF['S']]
+    start = qsp_agent_n[0]
+    for group, n in enumerate(qsp_agent_n[1:], 1):
+        density = group_values[group]
+        if group == 1:
+            infiltration = np.clip(0.12+0.30*density+0.22*y[:, 7]/(0.5+y[:, 7]), 0, 1)
+        else:
+            infiltration = np.clip(0.18+0.24*density, 0, 0.96)
+        target = qsp_targets[start-qsp_agent_n[0]:start-qsp_agent_n[0]+n]
+        origin = qsp_periphery[start-qsp_agent_n[0]:start-qsp_agent_n[0]+n]
+        pos[:, start:start+n] = origin[None]+(target-origin)[None]*infiltration[:, None, None]
+        for fi in range(F):
+            visible = int(np.clip(round(n*np.clip(density[fi]/2.5, 0.12, 1)), 1, n))
+            states[fi, start:start+visible] = 1 if group == 1 and treated and y[fi, 7] > 0.2 else 0
+        start += n
+    # Fixed measured mesh: only agent state/colour changes, never mesh shrinkage.
+    response = np.clip(1-y[:, 0]/y[0, 0], 0, 1)
+    for fi in range(F):
+        dying = int(round(qsp_agent_n[0]*0.55*response[fi]))
+        states[fi, :dying] = 1
+    return pos, states
+
+qsp_scenarios = [
+    ('qsp_control', '未治疗参考 · 队列中位免疫基线', False,
+     [2.06e8, 2.6e7, 5.4e6, 1.85e6, 1.85e6, 4.2e4, QSP_IFN0, 0],
+     '使用论文报告的队列中位 CD8、Treg、TAM、MDSC 密度作为参考初值；未给药。'),
+    ('qsp_immune_low', 'PD-L1 阻断 · 低免疫基线虚拟情景', True,
+     [2.06e8, 1.3e7, 1.08e7, 0.8e6, 2.9e6, 8.4e4, QSP_IFN0, 0],
+     'CD8 为参考中位的 0.5×，Treg／MDSC 为 2×；仅作免疫冷环境敏感性分析。'),
+    ('qsp_immune_high', 'PD-L1 阻断 · 高免疫基线虚拟情景', True,
+     [2.06e8, 5.2e7, 2.7e6, 2.4e6, 1.3e6, 2.1e4, QSP_IFN0, 0],
+     'CD8 为参考中位的 2×，Treg／MDSC 为 0.5×，M1/M2 初始比例较高；不代表应答者分类。'),
+]
+for vid, label, treated, initial, scenario_note in qsp_scenarios:
+    y = simulate_qsp(initial, treated)
+    C, T, R, M1, M2, S, I, A = y.T
+    exposure_scale = float(A.max()) if treated else 1.0
+    exposure = np.repeat((A/exposure_scale)[:, None], len(V), axis=1)
+    viability = np.repeat(np.clip(0.82*C/C[0], 0, 1)[:, None], len(V), axis=1)
+    if treated:
+        particles, particle_states = delivery_particles(qsp_t, qsp_doses, np.ones(len(qsp_doses)), 0.12, 0.35)
+    else:
+        particles, particle_states = None, None
+    agents, agent_states = qsp_spatial_agents(y, treated)
+    pdl1_series = np.array([qsp_checkpoint(I[i], A[i] if treated else 0)[0] for i in range(len(qsp_t))])
+    rec = base_record(
+        vid, 'qsp', label, qsp_t, 'day', exposure, viability,
+        particles=particles, particle_states=particle_states,
+        agents=agents, agent_states=agent_states, agent_groups=qsp_groups,
+        series={'肿瘤相对细胞数（模型）': C/C[0], 'CD8⁺ Teff（各自归一化）': T,
+                'Treg（各自归一化）': R, 'M1／M2（模型比值）': M1/np.maximum(M2, 1),
+                'MDSC（各自归一化）': S, 'IFNγ（各自归一化）': I,
+                '药物暴露（任意单位）': A/3.0, 'PD-L1 显示状态': pdl1_series},
+        parameters=[
+            ['原模型范围', '4 区室；255 参数／141 ODE／40 代数规则', 'Wang et al. 2023；本页未运行完整 QSP-IO'],
+            ['肿瘤细胞增长', '0.007 day⁻¹；logistic', '原文 Table 1／cancer_module.m'],
+            ['T 细胞杀伤', '0.9 day⁻¹；K_T_C=1.2；K_T_Treg=11', '官方 parameters_NSCLC.m／Teff_module.m'],
+            ['CD8／Treg 清除', '0.01 day⁻¹；Treg 介导 0.1 day⁻¹', '官方 NSCLC 参数文件'],
+            ['PD-1／基线 PD-L1', '176／250 molecule/µm²；PD-L1 最大参考 1770', '原文 Table 1 与正文'],
+            ['降阶检查点门控', '基线 H=0.94；暴露半饱和常数 2（任意单位）', '界面显示标定；不是患者拟合或原模型突触参数'],
+            ['IFNγ → PD-L1', '最高 6 倍；2.96 pM 半最大诱导', '官方参数文件；本页用归一化反馈'],
+            ['巨噬细胞招募／极化', '200000 cell/(mL·day)；M2→M1 0.02 day⁻¹', '原文 Table 1／官方参数文件'],
+            ['MDSC 招募／清除', '2000 cell/(mL·day)；0.015 day⁻¹', '官方 parameters_NSCLC.m'],
+            ['Q2W 与清除', '14 天节律；18 天显示半衰期', 'Q2W 来自原文；半衰期与输入幅度是界面假设，非本标本 PK'],
+            ['免疫初值', scenario_note, '论文队列中位数的明确倍数；不是 MDA_lung2 测量'],
+            ['空间耦合', 'ODE 输出驱动 240 个固定种子代理的位置／显隐', 'spQSP 方法启发；不是 ABM 原软件运行'],
+            ['暴露场', '同一区室标量按完整周期峰值归一后复制到病灶顶点', '均匀区室与峰值归一均为显示假设；不是实测空间剂量'],
+        ],
+        note='NSG 宿主缺乏完整人免疫系统；这里把 NSCLC 文献 QSP 机制叠加到 MDA-MB-231 肺转移 ROI，仅为跨模型机制外推，不是本标本免疫实测。不是完整 QSP-IO／spQSP 运行，不输出 ORR、pCR、最佳剂量或临床疗效。')
+    rec['agent_group_labels'] = qsp_agent_labels
+    rec['spatial_evidence'] = 'synthetic agents coupled to reduced ODE outputs; fixed measured lesion mesh'
+    variants.append(rec)
+    log(f'qsp {vid}: final C/C0={C[-1]/C[0]:.4f}, Teff={T[-1]:.3e}, MDSC={S[-1]:.3e}')
+
 modes = [
     {
         'id': 'reanimate', 'order': 1, 'category': '影像驱动血流与组织输运',
@@ -404,6 +574,18 @@ modes = [
         'limits': '无药物粒子、无 PK；所有细胞位置为合成显示符号，不能外推为 MDA_lung2 免疫实测。',
         'action': '播放空间扰动', 'accent': '#c67984'
     },
+    {
+        'id': 'qsp', 'order': 6, 'category': '定量系统药理学与肿瘤—免疫动力学',
+        'title': 'QSP-IO · 免疫检查点／免疫响应',
+        'paper': 'Wang et al. Generating immunogenomic data-guided virtual patients using a QSP model to predict response of advanced NSCLC to PD-L1 inhibition. npj Precision Oncology 2023;7:55. 空间耦合参考 Ruiz-Martinez et al., PLoS Computational Biology 2022;18:e1010254.',
+        'doi': 'https://doi.org/10.1038/s41698-023-00405-9',
+        'secondary_doi': 'https://doi.org/10.1371/journal.pcbi.1010254',
+        'status': '同行评审论文；官方 QSP-IO 源码 MIT；本页为八状态降阶模型，不是完整原模型运行',
+        'equation': 'dC/dt = 0.007C(1−C/Cmax) − kkill(C,Teff,Treg,PD-1/PD-L1,MDSC)；Teff／Treg／M1／M2／MDSC／IFNγ／暴露联立求解',
+        'mapping': 'MDA_lung2 仅提供病灶与血管空间背景；NSCLC QSP 文献机制驱动固定种子细胞代理',
+        'limits': 'NSG 标本不支持完整人免疫机制；跨模型外推，非本标本免疫实测。未运行 141-ODE 原模型或 spQSP ABM，不输出 ORR、pCR、最佳剂量或患者疗效。',
+        'action': '播放免疫机制与肿瘤响应', 'accent': '#76b6a4'
+    },
 ]
 for mode in modes:
     mode['variants'] = [v['id'] for v in variants if v['mode'] == mode['id']]
@@ -418,12 +600,12 @@ manifest = {
         'mesh': 'mda_demo_lesion.bin.gz', 'n_vertices': len(V),
         'coordinate': 'full MDA physical xyz, micrometres',
     },
-    'global_warning': '五版均为文献方法启发的降阶交互演示，不是原软件复现、本标本实测药效、患者预测或临床建议。曲线按各自最大值归一化时不可跨模式比较绝对浓度。',
+    'global_warning': '六类均为文献方法启发的降阶交互演示，不是原软件复现、本标本实测药效、患者预测或临床建议。曲线按各自最大值归一化时不可跨模式比较绝对浓度。',
     'seed': SEED, 'modes': modes, 'variants': variants,
 }
 (OUT/'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
 def final_relative_activity(variant):
-    for key in ['模型内相对细胞数', '模型内相对细胞密度', '相对活性（显示代理）', '肿瘤趋势（定性归一化）']:
+    for key in ['模型内相对细胞数', '模型内相对细胞密度', '相对活性（显示代理）', '肿瘤趋势（定性归一化）', '肿瘤相对细胞数（模型）']:
         if key in variant['series']:
             return float(variant['series'][key][-1])
     return 1.0

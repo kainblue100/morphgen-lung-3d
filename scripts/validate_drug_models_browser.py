@@ -47,7 +47,7 @@ async def main():
         page.on('response', lambda response: report['http_404'].append(response.url) if response.status == 404 else None)
         await page.goto(BASE + 'drug_models.html', wait_until='domcontentloaded')
         await page.wait_for_function("window.__drugModels && window.__drugModels.getState().variant === 'reanimate_oxi4503' && document.getElementById('loading').hidden")
-        check(await page.locator('.mode-btn').count() == 5, 'five literature categories render')
+        check(await page.locator('.mode-btn').count() == 6, 'six literature categories render')
         check(await page.locator('#variantSelect option').count() == 1, 'initial REANIMATE variant renders')
         canvas_pixels = await page.locator('#scene').evaluate("c => { const gl=c.getContext('webgl2'); return [c.width,c.height,gl ? gl.getParameter(gl.VERSION) : '']; }")
         check(canvas_pixels[0] > 0 and canvas_pixels[1] > 0, 'WebGL canvas has actual dimensions', canvas_pixels)
@@ -81,7 +81,25 @@ async def main():
                 if mid == 'mri_twin':
                     notice = await page.locator('#modeNotice').inner_text()
                     check('未标定' in notice and '不输出 pCR' in notice, f'{variant}: uncalibrated/no-pCR warning visible')
-                if mid not in ('spac', 'dhcd') and midstate['visibleParticles'] <= 0:
+                if mid == 'qsp':
+                    notice = await page.locator('#modeNotice').inner_text()
+                    check('NSG' in notice and '非本标本免疫实测' in notice and '任意单位' in notice,
+                          f'{variant}: QSP cross-model warning visible')
+                    check(await page.locator('#agentLegend span').count() == 6,
+                          f'{variant}: six immune/tumour agent labels visible')
+                    check(midstate['agentsVisible'] and midstate['visibleAgents'] > 0,
+                          f'{variant}: QSP agents visible after direct seek')
+                    if variant == 'qsp_control':
+                        check(not midstate['particlesVisible'] and midstate['visibleParticles'] == 0 and midstate['exposureMean'] == 0,
+                              'QSP control: no drug, tracer or exposure after seek')
+                    else:
+                        check(midstate['particlesVisible'] and midstate['visibleParticles'] > 0 and midstate['exposureMean'] > 0,
+                              f'{variant}: treated QSP shows tracer and arbitrary-unit exposure')
+                    await page.locator('#agentToggle').uncheck()
+                    check(not await page.evaluate('window.__drugModels.getState().agentsVisible'),
+                          f'{variant}: agent layer can be hidden')
+                    await page.locator('#agentToggle').check()
+                if mid not in ('spac', 'dhcd', 'qsp') and midstate['visibleParticles'] <= 0:
                     check(False, f'{variant}: tracer cohort visible after seeking')
                 if mid == 'dhcd':
                     # At 336 h the short tracer cohort is legitimately cleared.
@@ -94,19 +112,23 @@ async def main():
                 reset = await page.evaluate('window.__drugModels.getState()')
                 check(reset['frame'] == 0 and not reset['started'] and not reset['particlesVisible'], f'{variant}: reset restores initial state')
                 report['variants'][variant] = {'initial': initial, 'playing': playing, 'middle': midstate, 'reset': reset}
-            # Representative keyframes for visual review.
-            first = mode['variants'][0]
-            await page.locator('#variantSelect').select_option(first)
-            await page.wait_for_function("v => window.__drugModels.getState().variant === v && !document.getElementById('playBtn').disabled", arg=first)
-            for label, fraction in [('0',0),('mid',.5),('end',1)]:
-                if fraction:
-                    await page.evaluate('f => window.__drugModels.seek(f)', fraction)
-                else:
-                    await page.evaluate('window.__drugModels.reset()')
-                await page.wait_for_timeout(160)
-                shot = SHOTS / f'{mid}_{label}.png'
-                await page.screenshot(path=str(shot), full_page=True)
-                report['screenshots'].append(str(shot))
+            # Representative keyframes; inspect all three QSP scenarios.
+            representatives = mode['variants'] if mid == 'qsp' else [mode['variants'][0]]
+            for representative in representatives:
+                await page.locator('#variantSelect').select_option(representative)
+                await page.wait_for_function("v => window.__drugModels.getState().variant === v && !document.getElementById('playBtn').disabled", arg=representative)
+                for label, fraction in [('0',0),('mid',.5),('end',1)]:
+                    if fraction:
+                        await page.evaluate('f => window.__drugModels.seek(f)', fraction)
+                    else:
+                        await page.evaluate('window.__drugModels.reset()')
+                    await page.wait_for_timeout(160)
+                    shot = SHOTS / f'{representative}_{label}.png'
+                    await page.screenshot(path=str(shot), full_page=True)
+                    report['screenshots'].append(str(shot))
+        qsp_final = await page.evaluate("Object.fromEntries(window.__drugModels.manifest.variants.filter(v=>v.mode==='qsp').map(v=>[v.id,v.series['肿瘤相对细胞数（模型）'].at(-1)]))")
+        check(qsp_final['qsp_immune_high'] < qsp_final['qsp_immune_low'],
+              'QSP scenarios have distinct immune-driven tumour responses', qsp_final)
         # REANIMATE local signal is gated until after the six-minute arrival threshold.
         await page.locator('#mode-reanimate').click()
         await page.evaluate('window.__drugModels.seek(3/90)')
@@ -161,6 +183,23 @@ async def main():
         await page.screenshot(path=str(shot), full_page=True)
         report['screenshots'].append(str(shot))
         check(len(report['page_errors']) == main_errors_before, 'main page integration adds no uncaught errors', report['page_errors'][main_errors_before:])
+
+        # Methodology QSP provenance and its direct viewer link.
+        methodology_errors_before = len(report['page_errors'])
+        await page.goto(BASE + 'methodology.html', wait_until='domcontentloaded')
+        qsp_heading = page.locator('#dynamics h3').filter(has_text='7.4 QSP-IO')
+        await qsp_heading.scroll_into_view_if_needed()
+        check(await qsp_heading.count() == 1, 'methodology contains QSP implementation section')
+        dynamics_text = await page.locator('#dynamics').inner_text()
+        check('141 个 ODE' in dynamics_text and 'NSG' in dynamics_text and '不是本标本免疫实测' in dynamics_text,
+              'methodology states full-model and NSG limitations')
+        check(await page.locator('#dynamics a[href="./drug_models.html"]').count() == 1,
+              'methodology links directly to the six-method viewer')
+        shot = SHOTS / 'methodology_qsp.png'
+        await page.screenshot(path=str(shot), full_page=False)
+        report['screenshots'].append(str(shot))
+        check(len(report['page_errors']) == methodology_errors_before and not report['http_404'],
+              'methodology QSP section loads without errors or 404s')
         await browser.close()
 
 try:

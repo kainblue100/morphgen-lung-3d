@@ -315,6 +315,19 @@
       <p class="small">可下载审计表：<a href="./data/hybrid/dynamics/lung_imc_roi_counts.csv" target="_blank">ROI 计数</a>、<a href="./data/hybrid/dynamics/lung_imc_mouse_proportions.csv" target="_blank">小鼠比例</a>、<a href="./data/hybrid/dynamics/lung_imc_group_summary.csv" target="_blank">分组均值与 SD</a>；可机读证据与输入哈希：<a href="./data/hybrid/dynamics/immune_response_evidence.json" target="_blank">证据 JSON</a>、<a href="./data/hybrid/dynamics/immune_response_build_log.json" target="_blank">构建记录</a>。</p>
       <div class="callout warning"><strong>药物边界：</strong>MRTX1257 只显示肺癌 IMC 免疫证据，不生成 PK、组织剂量或缩瘤；DOX／PTX 显示“无匹配的肺癌免疫完整模型空间数据”，不会复用 MRTX 曲线。PD-1 光晕只是激活／耗竭相关定性表型，不表示细胞毒性强度。</div>
       <div class="callout danger"><strong>跨标本边界：</strong>3LL 数据来自免疫完整小鼠，MDA_lung2 是 NSG 宿主且缺少功能性 T／B／NK。890 个符号只沿 MDA 已核验显示路径移动，位置不是 3LL 原始坐标，也不证明该 NSG 动物发生了免疫浸润、真实招募或供血关系。此层默认关闭。</div>
+      <h3>7.4 QSP-IO：检查点阻断与肿瘤—免疫联立动力学</h3>
+      <p>独立三维方法页新增 <strong>QSP-IO 第六类模型</strong>。机制依据为 Wang et al. 的晚期 NSCLC PD-L1 QSP 模型（<a href="https://doi.org/10.1038/s41698-023-00405-9" target="_blank" rel="noopener">DOI</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10250344/" target="_blank" rel="noopener">全文</a>），空间代理耦合参考 Ruiz-Martinez et al. 的 spQSP（<a href="https://doi.org/10.1371/journal.pcbi.1010254" target="_blank" rel="noopener">DOI</a>）。官方 <a href="https://github.com/popellab/QSPIO-TNBC" target="_blank" rel="noopener">QSPIO-TNBC 源码</a>为 MIT 许可；完整模型需要 MATLAB R2020b／SimBiology，服务器未安装，因此本页不宣称复现其 141 个 ODE 和 40 条代数规则。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>组成</th><th>本页实现</th><th>证据与边界</th></tr></thead>
+        <tbody>
+          <tr><td>八个状态</td><td>肿瘤、CD8⁺ Teff、Treg、M1、M2、MDSC、IFNγ、药物暴露</td><td>降阶 ODE；不是完整 QSP-IO</td></tr>
+          <tr><td>肿瘤与免疫</td><td>logistic 增长；T 细胞杀伤饱和；Treg／PD-1–PD-L1 抑制；IFNγ 反馈；M1／M2 极化</td><td>采用公开方程结构与部分 NSCLC 参数；降阶门控和初值倍数均单列</td></tr>
+          <tr><td>三种方案</td><td>未治疗参考、低免疫基线虚拟情景、高免疫基线虚拟情景</td><td>不是应答者／无应答者分类，不输出 ORR、pCR 或最佳剂量</td></tr>
+          <tr><td>三维耦合</td><td>ODE 驱动 240 个固定种子代理的位置、显隐和状态；病灶实测网格不变形</td><td>spQSP 方法启发；不是 ABM 原软件运行或实测细胞轨迹</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout danger"><strong>QSP 外推边界：</strong>MDA_lung2 是 NSG 小鼠中的人源 MDA-MB-231 乳腺癌肺转移模型，不具备支持该人 NSCLC QSP 模型的完整免疫系统。这里只把同一 ROI 作为空间背景；所有免疫动态均为跨模型机制外推，不是本标本免疫实测。暴露是任意单位，区室均匀与峰值归一只是显示假设。</div>
+      <p><a class="button primary" href="./drug_models.html">打开六类文献方法三维查看器</a> · 可机读产物：<a href="./data/hybrid/dynamics/drug_literature/manifest.json" target="_blank">manifest.json</a></p>
     </section>
 
     <section class="step" id="virtual-cell" data-step>
@@ -431,6 +444,9 @@
         <li><cite>Evangelista et al. SigCom LINCS: data and metadata search engine for a million gene expression signatures.</cite> Nucleic Acids Research, 2022. DOI <a href="https://doi.org/10.1093/nar/gkac328" target="_blank" rel="noopener">10.1093/nar/gkac328</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9252724/" target="_blank" rel="noopener">PMC 全文</a>。CC BY‑NC 4.0。</li>
         <li><cite>van Maldegem et al.</cite> Nature Communications, 2021：肺癌 IMC 实验模型、细胞分型与空间分析基础。DOI <a href="https://doi.org/10.1038/s41467-021-26214-x" target="_blank" rel="noopener">10.1038/s41467-021-26214-x</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8501076/" target="_blank" rel="noopener">PMC 全文</a>。</li>
         <li><cite>Cole et al.</cite> Science Advances, 2024：3LL ΔNRAS 原位肺癌、免疫完整小鼠、MRTX1257／vehicle 的空间 IMC 与社区分析。DOI <a href="https://doi.org/10.1126/sciadv.adl6464" target="_blank" rel="noopener">10.1126/sciadv.adl6464</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11529713/" target="_blank" rel="noopener">PMC 全文</a>；<a href="https://doi.org/10.25418/crick.5270621" target="_blank" rel="noopener">Crick Figshare 数据</a>。论文与数据 CC BY 4.0。</li>
+        <li><cite>Wang et al. Generating immunogenomic data-guided virtual patients using a QSP model to predict response of advanced NSCLC to PD-L1 inhibition.</cite> npj Precision Oncology, 2023;7:55. DOI <a href="https://doi.org/10.1038/s41698-023-00405-9" target="_blank" rel="noopener">10.1038/s41698-023-00405-9</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10250344/" target="_blank" rel="noopener">PMC 全文</a>。CC BY 4.0；本项目只实现明确标注的降阶机制。</li>
+        <li><cite>Ruiz-Martinez et al. Simulations of tumor growth and response to immunotherapy by coupling a spatial agent-based model with a whole-patient quantitative systems pharmacology model.</cite> PLoS Computational Biology, 2022;18:e1010254. DOI <a href="https://doi.org/10.1371/journal.pcbi.1010254" target="_blank" rel="noopener">10.1371/journal.pcbi.1010254</a>。CC BY 4.0；本项目未运行 spQSP ABM。</li>
+        <li><cite>Popel Systems Biology Laboratory. QSPIO-TNBC source code.</cite> <a href="https://github.com/popellab/QSPIO-TNBC" target="_blank" rel="noopener">官方仓库</a>，MIT License，版权 2020 Hanwen Wang；参考公开方程与 NSCLC 参数，未复制可执行模型。</li>
         <li><cite>Gamper et al. PanNuke Dataset Extension</cite> 与 <cite>Graham et al. HoverNet</cite>：用于细胞核分割与类型先验；<cite>Kong &amp; Lu, CellSqueeze3D</cite>：用于路线 A 的合成细胞立体化思路。</li>
       </ol>
       <h3>逐图来源与许可</h3>

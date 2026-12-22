@@ -17,11 +17,9 @@ def check(condition, message):
     if not condition:
         errors.append(message)
 
-check(manifest['n_variants'] if 'n_variants' in manifest else len(manifest['variants']) == 10,
-      'manifest contains ten variants')
-check(len(manifest['modes']) == 5, 'manifest contains five literature categories')
-check(len(manifest['variants']) == 10, 'exactly ten variants are declared')
-check(len({v['id'] for v in manifest['variants']}) == 10, 'variant identifiers are unique')
+check(len(manifest['modes']) == 6, 'manifest contains six literature categories')
+check(len(manifest['variants']) == 13, 'exactly thirteen variants are declared')
+check(len({v['id'] for v in manifest['variants']}) == 13, 'variant identifiers are unique')
 
 signatures = {}
 for v in manifest['variants']:
@@ -58,6 +56,7 @@ for v in manifest['variants']:
         check(p.size == F * v['n_agents'] * 3, f'{vid}: agent position shape')
         check(s.size == F * v['n_agents'], f'{vid}: agent state shape')
         check(np.isfinite(p).all(), f'{vid}: agent positions finite')
+        check(set(np.unique(s)).issubset({0, 1, 2, 3}), f'{vid}: agent states valid')
         item['files']['agents'] = p.nbytes + s.nbytes
     if v['mode'] == 'spac':
         check(v['n_particles'] == 0 and float(ex.max()) == 0, f'{vid}: SPAC has no drug particles or exposure')
@@ -65,10 +64,28 @@ for v in manifest['variants']:
     if v['mode'] == 'mri_twin':
         mode = next(m for m in manifest['modes'] if m['id'] == 'mri_twin')
         check('不输出 pCR' in v['note'] and '未标定' in mode['limits'], f'{vid}: MRI uncalibrated warning present')
+    if v['mode'] == 'qsp':
+        check(v['n_agents'] == 240 and len(v.get('agent_group_labels', [])) == 6,
+              f'{vid}: six QSP agent types are declared')
+        check('NSG' in v['note'] and '不是本标本免疫实测' in v['note'] and '不是完整 QSP-IO' in v['note'],
+              f'{vid}: cross-model and reduced-order warnings are explicit')
+        check(len(v['series']) == 8, f'{vid}: tumour, immune, exposure and PD-L1 series exist')
+        if vid == 'qsp_control':
+            check(v['n_particles'] == 0 and float(ex.max()) == 0,
+                  'QSP untreated control has no tracer or exposure')
+            check(v['series']['肿瘤相对细胞数（模型）'][-1] > 1,
+                  'QSP untreated reference preserves positive tumour growth')
+        else:
+            check(v['n_particles'] > 0 and float(ex.max()) > 0,
+                  f'{vid}: treated QSP scenario has deterministic tracer and exposure')
     item['series_final'] = {k: values[-1] for k, values in v['series'].items()}
     report['variants'][vid] = item
 
-check(len(set(signatures.values())) == 10, 'all ten field products are numerically distinct')
+check(len(set(signatures.values())) == 13, 'all thirteen field products are numerically distinct')
+qsp_final = {v['id']: v['series']['肿瘤相对细胞数（模型）'][-1]
+             for v in manifest['variants'] if v['mode'] == 'qsp'}
+check(qsp_final['qsp_immune_high'] < qsp_final['qsp_immune_low'],
+      'QSP immune baselines produce distinct tumour trajectories')
 check(len(list(OUT.glob('*.bin'))) > 0, 'binary products exist')
 report['passed'] = not errors
 report['error_count'] = len(errors)
