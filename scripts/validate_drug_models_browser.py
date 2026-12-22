@@ -47,8 +47,19 @@ async def main():
         page.on('response', lambda response: report['http_404'].append(response.url) if response.status == 404 else None)
         await page.goto(BASE + 'drug_models.html', wait_until='domcontentloaded')
         await page.wait_for_function("window.__drugModels && window.__drugModels.getState().variant === 'reanimate_oxi4503' && document.getElementById('loading').hidden")
+        initial_evidence = await page.evaluate('window.__drugModels.getState()')
+        check(initial_evidence['evidenceMode'] == 'measured' and initial_evidence['viewMode'] == 'cells', 'full regression: initial page is measured static cell view')
+        check(not initial_evidence['playing'] and not initial_evidence['started'] and not initial_evidence['particlesVisible'] and not initial_evidence['flowVisible'], 'full regression: no delivery or blood-flow animation by default')
+        check(initial_evidence['measuredSourceVisible'] and not initial_evidence['modelDetailsVisible'], 'full regression: model details hidden until explicit opt-in')
+        shot = SHOTS / 'default_measured_full.png'
+        await page.screenshot(path=str(shot), full_page=True)
+        report['screenshots'].append(str(shot))
+        await page.locator('#modelModeBtn').click()
+        model_entry = await page.evaluate('window.__drugModels.getState()')
+        check(model_entry['evidenceMode'] == 'model' and not model_entry['playing'] and not model_entry['started'], 'full regression: model mode remains paused on entry')
         # Regression suite keeps the legacy tissue/agent view; the dedicated
         # spatial-cell suite separately tests automatic arrival-driven entry.
+        await page.evaluate('window.__drugModels.fitLocal()')
         await page.locator('#autoCellToggle').uncheck()
         check(await page.evaluate('window.__drugModels.getState().cellCount') == 654, 'measured Xenium cell layer loads')
         check(await page.locator('.mode-btn').count() == 6, 'six literature categories render')
@@ -197,6 +208,11 @@ async def main():
         dynamics_text = await page.locator('#dynamics').inner_text()
         check('141 个 ODE' in dynamics_text and 'NSG' in dynamics_text and '不是本标本免疫实测' in dynamics_text,
               'methodology states full-model and NSG limitations')
+        evidence_note = await page.locator('#evidence-separation').inner_text()
+        check('默认进入“实测数据”' in evidence_note and '模型演示（非实测）' in evidence_note and '仍保持暂停' in evidence_note,
+              'methodology documents measured-by-default and explicit paused model entry')
+        check('实测模式' in dynamics_text and '只列出原始 ID' in dynamics_text and '模型演示模式' in dynamics_text,
+              'methodology distinguishes measured readout from model-only inference')
         check(await page.locator('#dynamics a[href="./drug_models.html"]').count() >= 1,
               'methodology links directly to the six-method viewer')
         shot = SHOTS / 'methodology_qsp.png'

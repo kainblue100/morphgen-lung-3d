@@ -328,6 +328,7 @@
       </table></div>
       <div class="callout danger"><strong>QSP 外推边界：</strong>MDA_lung2 是 NSG 小鼠中的人源 MDA-MB-231 乳腺癌肺转移模型，不具备支持该人 NSCLC QSP 模型的完整免疫系统。这里只把同一 ROI 作为空间背景；所有免疫动态均为跨模型机制外推，不是本标本免疫实测。暴露是任意单位，区室均匀与峰值归一只是显示假设。</div>
       <p><a class="button primary" href="./drug_models.html">打开六类文献方法三维查看器</a> · 可机读产物：<a href="./data/hybrid/dynamics/drug_literature/manifest.json" target="_blank">manifest.json</a></p>
+      <div class="callout warning" id="evidence-separation"><strong>查看器按证据分层：</strong>首次打开默认进入“实测数据”，显示全部 654 个实测细胞的静态 ROI；不运行药物递送、免疫位移、血流或药效预测，也不显示示意血管和合成代理。只有手动点击“模型演示（非实测）”或具体模型方法后，才显示六类模型、时间轴、邻域推断和动态层；进入模型模式仍保持暂停，需另行点击播放。切回实测会停止并清零模型状态。</div>
       <h3 id="spatial-cell-response">7.5 单细胞空间组学与邻域响应：实测轮廓、表达和逐细胞依据</h3>
       <p>细胞层使用 Takano et al. 的人原发肺腺癌 <strong>Xenium_LUAD_No3</strong>（切片 0003418；实验 UUID ec653ebc-689f-4c46-ba68-a373a5417cd7；Nature Communications 2024，<a href="https://doi.org/10.1038/s41467-024-54671-7" target="_blank" rel="noopener">DOI</a>）。原标本有 150,055 个细胞；从既有 20,000 细胞处理子集固定选择一个混合肿瘤—免疫—间质连续 ROI，保留其中全部 <strong>654 个实测细胞</strong>，组合为 10 个显示类型，不生成新细胞。处理细胞通过既有 H&amp;E 正向变换回查原始 <span class="mono">cells.parquet</span>，最大身份映射误差为 0.000542 个 H&amp;E 显示像素。</p>
       <div class="figure-grid">
@@ -348,7 +349,7 @@
           <tr><td>淋巴数据缺口</td><td>列出同标本 LYVE‑1／PROX1 管网、直径与瓣膜、淋巴流量、同步压力和免疫细胞迁移等待采数据；不绘制淋巴管或淋巴流粒子</td><td>Padera et al. 2016 只支持压力梯度和集合淋巴管泵送等机制解释，不支持本标本的几何或动态响应</td></tr>
         </tbody>
       </table></div>
-      <p>24 个基因为 NKX2-1、NAPSA、KRT8、EGFR、MKI67、UBE2C、ASPM、CD274、PDCD1、CD8A、GZMB、CXCL9、CXCL13、PECAM1、KDR、COL1A1、FAP、ACTA2、VIM、SPP1、TGFB1、CD44、ICAM1、PTPRC。点选细胞后，右栏同时列出原始坐标、面积、12-NN 组成、最近内皮距离、四项特征、邻域指数、当前模型响应及全部基因数值。</p>
+      <p>24 个基因为 NKX2-1、NAPSA、KRT8、EGFR、MKI67、UBE2C、ASPM、CD274、PDCD1、CD8A、GZMB、CXCL9、CXCL13、PECAM1、KDR、COL1A1、FAP、ACTA2、VIM、SPP1、TGFB1、CD44、ICAM1、PTPRC。<strong>实测模式</strong>点选细胞只列出原始 ID、既有类型、原始坐标、细胞／核面积和全部基因数值；<strong>模型演示模式</strong>才追加 12-NN 组成、最近内皮距离、四项特征、邻域指数、当前模型响应与 QSP 位移。</p>
       <div class="callout danger"><strong>跨标本与未标定边界：</strong>人 LUAD_No3 到 MDA_lung2 使用均匀比例 0.46934049 和目标平面轴的强制显示映射，不是同标本配准，也不证明真实供血或药物递送。实测、邻域推断、显示厚度与 QSP 位移分开标注；邻域响应指数只能用于比较当前 ROI 内的探索性相对差异，不能解释为真实组织剂量、细胞死亡率或治疗建议。</div>
       <p>血流与血压来源：Mattson 1998（<a href="https://doi.org/10.1152/ajpregu.1998.274.2.R564" target="_blank" rel="noopener">MAP／心率</a>）、Zanotelli &amp; Reinhart‑King 2018（<a href="https://doi.org/10.1007/978-3-319-95294-9_6" target="_blank" rel="noopener">微血管压力综述</a>）、Guevara‑Torres et al. 2016（<a href="https://doi.org/10.1364/BOE.7.004228" target="_blank" rel="noopener">RBC 速度</a>）；淋巴机制参考 Padera et al. 2016（<a href="https://doi.org/10.1146/annurev-bioeng-112315-031200" target="_blank" rel="noopener">DOI</a>）。这些来源不提供当前标本的动态实测曲线。</p>
       <p><a class="button primary" href="./drug_models.html">打开细胞级空间邻域查看器</a> · 可机读产物：<a href="./data/hybrid/spatial_cell_response/manifest.json" target="_blank">细胞与邻域 manifest</a>、<a href="./data/hybrid/spatial_cell_response/qsp_cell_motion.json" target="_blank">QSP 显示位移 manifest</a>、<a href="./data/hybrid/spatial_cell_response/qsp_interaction_reference.json" target="_blank">邻距与血流血压参考 manifest</a></p>
