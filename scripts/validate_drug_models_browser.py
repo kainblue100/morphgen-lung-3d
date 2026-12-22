@@ -47,6 +47,10 @@ async def main():
         page.on('response', lambda response: report['http_404'].append(response.url) if response.status == 404 else None)
         await page.goto(BASE + 'drug_models.html', wait_until='domcontentloaded')
         await page.wait_for_function("window.__drugModels && window.__drugModels.getState().variant === 'reanimate_oxi4503' && document.getElementById('loading').hidden")
+        # Regression suite keeps the legacy tissue/agent view; the dedicated
+        # spatial-cell suite separately tests automatic arrival-driven entry.
+        await page.locator('#autoCellToggle').uncheck()
+        check(await page.evaluate('window.__drugModels.getState().cellCount') == 654, 'measured Xenium cell layer loads')
         check(await page.locator('.mode-btn').count() == 6, 'six literature categories render')
         check(await page.locator('#variantSelect option').count() == 1, 'initial REANIMATE variant renders')
         canvas_pixels = await page.locator('#scene').evaluate("c => { const gl=c.getContext('webgl2'); return [c.width,c.height,gl ? gl.getParameter(gl.VERSION) : '']; }")
@@ -193,13 +197,23 @@ async def main():
         dynamics_text = await page.locator('#dynamics').inner_text()
         check('141 个 ODE' in dynamics_text and 'NSG' in dynamics_text and '不是本标本免疫实测' in dynamics_text,
               'methodology states full-model and NSG limitations')
-        check(await page.locator('#dynamics a[href="./drug_models.html"]').count() == 1,
+        check(await page.locator('#dynamics a[href="./drug_models.html"]').count() >= 1,
               'methodology links directly to the six-method viewer')
         shot = SHOTS / 'methodology_qsp.png'
         await page.screenshot(path=str(shot), full_page=False)
         report['screenshots'].append(str(shot))
+        spatial_heading = page.locator('#spatial-cell-response')
+        await spatial_heading.scroll_into_view_if_needed()
+        check(await spatial_heading.count() == 1, 'methodology contains spatial cell response section')
+        check('654 个实测细胞' in dynamics_text and '12-NN' in dynamics_text and '0.46934049' in dynamics_text and '未训练、未外部验证' in dynamics_text,
+              'methodology states cell data, neighbourhood method and mapping limitations')
+        await page.wait_for_function("Array.from(document.querySelectorAll('img[src*=\"spatial_cell_\"]')).every(img => img.complete && img.naturalWidth > 0)")
+        check(await page.locator('img[src*="spatial_cell_"]').count() == 2, 'methodology spatial cell figures load')
+        shot = SHOTS / 'methodology_spatial_cell.png'
+        await page.screenshot(path=str(shot), full_page=False)
+        report['screenshots'].append(str(shot))
         check(len(report['page_errors']) == methodology_errors_before and not report['http_404'],
-              'methodology QSP section loads without errors or 404s')
+              'methodology QSP and spatial cell sections load without errors or 404s')
         await browser.close()
 
 try:

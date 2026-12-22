@@ -328,6 +328,25 @@
       </table></div>
       <div class="callout danger"><strong>QSP 外推边界：</strong>MDA_lung2 是 NSG 小鼠中的人源 MDA-MB-231 乳腺癌肺转移模型，不具备支持该人 NSCLC QSP 模型的完整免疫系统。这里只把同一 ROI 作为空间背景；所有免疫动态均为跨模型机制外推，不是本标本免疫实测。暴露是任意单位，区室均匀与峰值归一只是显示假设。</div>
       <p><a class="button primary" href="./drug_models.html">打开六类文献方法三维查看器</a> · 可机读产物：<a href="./data/hybrid/dynamics/drug_literature/manifest.json" target="_blank">manifest.json</a></p>
+      <h3 id="spatial-cell-response">7.5 单细胞空间组学与邻域响应：实测轮廓、表达和逐细胞依据</h3>
+      <p>细胞层使用 Takano et al. 的人原发肺腺癌 <strong>Xenium_LUAD_No3</strong>（切片 0003418；实验 UUID ec653ebc-689f-4c46-ba68-a373a5417cd7；Nature Communications 2024，<a href="https://doi.org/10.1038/s41467-024-54671-7" target="_blank" rel="noopener">DOI</a>）。原标本有 150,055 个细胞；从既有 20,000 细胞处理子集固定选择一个混合肿瘤—免疫—间质连续 ROI，保留其中全部 <strong>654 个实测细胞</strong>，组合为 10 个显示类型，不生成新细胞。处理细胞通过既有 H&amp;E 正向变换回查原始 <span class="mono">cells.parquet</span>，最大身份映射误差为 0.000542 个 H&amp;E 显示像素。</p>
+      <div class="figure-grid">
+        <figure class="figure-card"><a href="./methodology/spatial_cell_neighbourhood.png" target="_blank"><img src="./methodology/spatial_cell_neighbourhood.png" alt="人肺腺癌Xenium真实细胞边界和细胞核的十二近邻三维显示特写" loading="lazy"></a><figcaption><span class="figure-tag raw">实测二维轮廓 · 三维显示拉伸</span><strong>药物到达后的肿瘤细胞 12-NN 特写</strong>自动选择一个邻域响应指数较高的肿瘤细胞及其 12 个近邻；颜色来自既有细胞类型注释。可切回全部 654 个细胞，也可点选任一细胞。</figcaption></figure>
+        <figure class="figure-card"><a href="./methodology/spatial_cell_gene_mki67.png" target="_blank"><img src="./methodology/spatial_cell_gene_mki67.png" alt="同一细胞邻域按MKI67实测空间基因表达着色" loading="lazy"></a><figcaption><span class="figure-tag raw">实测空间表达</span><strong>MKI67 按真实细胞位置叠加</strong>24 个展示基因均保存为 log1p（原始转录计数）；切换基因只改变颜色，不改变细胞位置或轮廓。</figcaption></figure>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>层级</th><th>实际实现</th><th>证据与限制</th></tr></thead>
+        <tbody>
+          <tr><td>细胞与表达</td><td>654 个细胞的原始 ID、XY、面积、膜／核轮廓；24 个基因；12-NN 邻域</td><td>Xenium 实测二维切片；类型为既有 scClassify／LUAD 参考注释的组合，不是新的病理标注</td></tr>
+          <tr><td>邻域特征</td><td>血管可达、增殖、免疫支持、间质屏障；最近内皮细胞距离和 12-NN 类型组成</td><td>内皮距离是到注释细胞的距离，不是实测灌注管腔；邻域为欧氏 12-NN 推断</td></tr>
+          <tr><td>静态邻域指数</td><td>Sᵢ = 0.40×血管可达 + 0.25×增殖 + 0.25×免疫支持 + 0.10×(1−间质屏障)</td><td>显式探索公式，只适用于肿瘤细胞；未训练、未外部验证，不是临床药效预测</td></tr>
+          <tr><td>到达后逐细胞响应</td><td>仅在有药物粒子且局部暴露 &gt; 0 时，Rᵢ(t) = max(0, 1−V(t))×Sᵢ/max(S)</td><td>V(t) 来自当前降阶 QSP 轨迹；未给药对照与无暴露状态严格为零，非肿瘤细胞不分配肿瘤响应</td></tr>
+          <tr><td>三维显示</td><td>真实膜／核轮廓沿目标平面法线拉伸；细胞 5 µm、核 6.5 µm；可旋转、缩放、射线点选</td><td>厚度只是显示符号，不是实测体积、连续切片重建或三维细胞形态</td></tr>
+        </tbody>
+      </table></div>
+      <p>24 个基因为 NKX2-1、NAPSA、KRT8、EGFR、MKI67、UBE2C、ASPM、CD274、PDCD1、CD8A、GZMB、CXCL9、CXCL13、PECAM1、KDR、COL1A1、FAP、ACTA2、VIM、SPP1、TGFB1、CD44、ICAM1、PTPRC。点选细胞后，右栏同时列出原始坐标、面积、12-NN 组成、最近内皮距离、四项特征、邻域指数、当前模型响应及全部基因数值。</p>
+      <div class="callout danger"><strong>跨标本与未标定边界：</strong>人 LUAD_No3 到 MDA_lung2 使用均匀比例 0.46934049 和目标平面轴的强制显示映射，不是同标本配准，也不证明真实供血或药物递送。实测、邻域推断和显示厚度分开标注；邻域响应指数只能用于比较当前 ROI 内的探索性相对差异，不能解释为真实组织剂量、细胞死亡率或治疗建议。</div>
+      <p><a class="button primary" href="./drug_models.html">打开细胞级空间邻域查看器</a> · 可机读产物：<a href="./data/hybrid/spatial_cell_response/manifest.json" target="_blank">spatial_cell_response/manifest.json</a></p>
     </section>
 
     <section class="step" id="virtual-cell" data-step>
@@ -447,6 +466,7 @@
         <li><cite>Wang et al. Generating immunogenomic data-guided virtual patients using a QSP model to predict response of advanced NSCLC to PD-L1 inhibition.</cite> npj Precision Oncology, 2023;7:55. DOI <a href="https://doi.org/10.1038/s41698-023-00405-9" target="_blank" rel="noopener">10.1038/s41698-023-00405-9</a>；<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10250344/" target="_blank" rel="noopener">PMC 全文</a>。CC BY 4.0；本项目只实现明确标注的降阶机制。</li>
         <li><cite>Ruiz-Martinez et al. Simulations of tumor growth and response to immunotherapy by coupling a spatial agent-based model with a whole-patient quantitative systems pharmacology model.</cite> PLoS Computational Biology, 2022;18:e1010254. DOI <a href="https://doi.org/10.1371/journal.pcbi.1010254" target="_blank" rel="noopener">10.1371/journal.pcbi.1010254</a>。CC BY 4.0；本项目未运行 spQSP ABM。</li>
         <li><cite>Popel Systems Biology Laboratory. QSPIO-TNBC source code.</cite> <a href="https://github.com/popellab/QSPIO-TNBC" target="_blank" rel="noopener">官方仓库</a>，MIT License，版权 2020 Hanwen Wang；参考公开方程与 NSCLC 参数，未复制可执行模型。</li>
+        <li><cite>Takano et al. Spatially resolved gene expression profiling of tumor microenvironment reveals key steps of lung adenocarcinoma development.</cite> Nature Communications, 2024;15:10637. DOI <a href="https://doi.org/10.1038/s41467-024-54671-7" target="_blank" rel="noopener">10.1038/s41467-024-54671-7</a>。本项目使用 Xenium_LUAD_No3 的实测细胞轮廓、坐标和表达；页面截图为本项目渲染，不是论文原图。</li>
         <li><cite>Gamper et al. PanNuke Dataset Extension</cite> 与 <cite>Graham et al. HoverNet</cite>：用于细胞核分割与类型先验；<cite>Kong &amp; Lu, CellSqueeze3D</cite>：用于路线 A 的合成细胞立体化思路。</li>
       </ol>
       <h3>逐图来源与许可</h3>
