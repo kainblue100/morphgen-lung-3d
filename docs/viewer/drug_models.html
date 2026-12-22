@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MorphGen · 文献方法三维药物响应</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: oklch(0.18 0.018 210);
+    --panel: oklch(0.22 0.018 210);
+    --panel-2: oklch(0.255 0.02 210);
+    --line: oklch(0.36 0.02 210);
+    --text: oklch(0.93 0.012 195);
+    --muted: oklch(0.76 0.022 205);
+    --accent: oklch(0.72 0.11 205);
+    --warning: oklch(0.83 0.12 82);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--text); }
+  body { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; font-size: 15px; line-height: 1.6; overflow: hidden; }
+  button, select, input { font: inherit; }
+  button, select { min-height: 40px; }
+  button { border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); color: var(--text); padding: 7px 12px; cursor: pointer; transition: background 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out; }
+  button:hover:not(:disabled) { background: oklch(0.31 0.03 210); border-color: var(--muted); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid oklch(0.8 0.12 210); outline-offset: 3px; }
+  a { color: oklch(0.8 0.1 215); }
+  code { overflow-wrap: anywhere; color: oklch(0.85 0.04 200); }
+  .app { height: 100dvh; display: grid; grid-template-rows: 64px minmax(0, 1fr); }
+  header { display: flex; align-items: center; gap: 16px; padding: 0 20px; border-bottom: 1px solid var(--line); background: oklch(0.19 0.02 210); z-index: 3; }
+  .brand { font-size: 18px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+  .brand span { color: var(--accent); font-weight: 500; }
+  .header-note { color: var(--muted); font-size: 13px; flex: 1; min-width: 0; }
+  .back { text-decoration: none; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; white-space: nowrap; }
+  .workspace { min-height: 0; display: grid; grid-template-columns: 256px minmax(420px, 1fr) 350px; }
+  aside { min-height: 0; overflow-y: auto; background: var(--panel); }
+  .methods { border-right: 1px solid var(--line); padding: 16px 12px; }
+  .section-label { margin: 0 0 10px; font-size: 13px; color: var(--muted); font-weight: 650; }
+  .mode-list { display: grid; gap: 8px; }
+  .mode-btn { width: 100%; min-height: 70px; text-align: left; padding: 10px 12px; display: grid; gap: 2px; align-content: center; }
+  .mode-btn strong { font-size: 14px; font-weight: 650; }
+  .mode-btn small { color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .mode-btn[aria-pressed="true"] { border-color: var(--mode-accent, var(--accent)); background: oklch(0.29 0.035 210); box-shadow: inset 3px 0 0 var(--mode-accent, var(--accent)); }
+  .variant-block { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  select { width: 100%; padding: 7px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  .specimen { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+  .specimen b { color: var(--text); }
+  .evidence-key { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { display: inline-flex; align-items: center; min-height: 24px; border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 11px; color: var(--text); background: var(--panel-2); }
+  .center { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(300px, 1fr) 190px; background: oklch(0.15 0.018 210); }
+  .viewport { position: relative; min-height: 0; overflow: hidden; background: radial-gradient(circle at 52% 42%, oklch(0.23 0.025 210), oklch(0.14 0.015 220) 72%); }
+  #scene { display: block; width: 100%; height: 100%; touch-action: none; }
+  .scene-top { position: absolute; left: 16px; right: 16px; top: 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; pointer-events: none; }
+  .scene-title { max-width: 70%; padding: 8px 10px; background: oklch(0.17 0.018 210 / .88); border: 1px solid var(--line); border-radius: 6px; }
+  .scene-title strong { display: block; font-size: 14px; }
+  .scene-title small { color: var(--muted); font-size: 12px; }
+  .scene-status { padding: 6px 9px; border-radius: 5px; background: oklch(0.17 0.018 210 / .88); color: oklch(0.85 0.09 200); font-size: 12px; text-align: right; }
+  .scene-tools { position: absolute; left: 16px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .scene-tools button { background: oklch(0.19 0.02 210 / .92); min-height: 38px; font-size: 13px; }
+  .legend { position: absolute; right: 16px; bottom: 16px; width: 150px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: oklch(0.17 0.018 210 / .9); font-size: 11px; color: var(--muted); }
+  .legend-bar { height: 7px; margin: 5px 0 2px; border-radius: 3px; background: linear-gradient(90deg, #895c68, #459db9, #7ce0e4); }
+  .legend-labels { display: flex; justify-content: space-between; }
+  .timeline-panel { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 14px; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--panel); }
+  .chart-wrap { min-width: 0; display: grid; grid-template-rows: 20px minmax(0, 1fr); }
+  #chartTitle { font-size: 12px; color: var(--muted); }
+  #seriesChart { width: 100%; height: 132px; display: block; }
+  .transport { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+  .transport-row { display: flex; gap: 8px; align-items: center; }
+  #playBtn { flex: 1; background: oklch(0.34 0.07 200); border-color: oklch(0.54 0.08 200); font-weight: 650; }
+  #speed { width: 72px; min-height: 40px; }
+  #timeline { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  #timeLabel { font-variant-numeric: tabular-nums; color: var(--text); font-size: 13px; }
+  .details { border-left: 1px solid var(--line); padding: 16px; }
+  .details h1 { font-size: 19px; line-height: 1.35; margin: 0 0 4px; }
+  .category { color: var(--accent); font-size: 13px; margin-bottom: 14px; }
+  .details h2 { font-size: 14px; margin: 18px 0 6px; color: oklch(0.85 0.04 200); }
+  .details p { margin: 5px 0; font-size: 13px; line-height: 1.65; }
+  .paper { color: var(--text); }
+  .status { color: var(--muted); }
+  .equation { padding: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; font-family: "Cambria Math", "Times New Roman", serif; font-size: 14px; overflow-wrap: anywhere; }
+  .notice { margin: 12px 0; padding: 10px 12px; border: 1px solid oklch(0.5 0.08 75); border-radius: 6px; background: oklch(0.25 0.04 70); color: oklch(0.9 0.07 85); font-size: 13px; }
+  .mri-warning { border-color: oklch(0.65 0.12 70); color: oklch(0.92 0.1 80); font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.5; }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 4px; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td:nth-child(2) { color: oklch(0.87 0.06 200); }
+  .limits { color: oklch(0.85 0.07 80); }
+  .layer-controls { display: grid; gap: 7px; margin-top: 10px; }
+  .layer-controls label { display: flex; gap: 8px; align-items: center; min-height: 32px; color: var(--text); font-size: 13px; cursor: pointer; }
+  input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; background: oklch(0.16 0.018 210 / .9); z-index: 2; color: var(--text); }
+  .loading[hidden] { display: none; }
+  .loading-box { max-width: 480px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); text-align: center; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  @media (max-width: 1180px) {
+    .workspace { grid-template-columns: 220px minmax(400px, 1fr) 300px; }
+    .header-note { display: none; }
+    .timeline-panel { grid-template-columns: minmax(0, 1fr) 200px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; }
+  }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">MorphGen <span>／ 文献方法三维药物响应</span></div>
+  <div class="header-note">同一 MDA_lung2 单病灶与单一路径 · 实测几何与降阶模型分层展示</div>
+  <button class="back" id="backBtn">返回肺模型</button>
+</header>
+<main class="workspace">
+  <aside class="methods" aria-label="文献方法选择">
+    <p class="section-label">选择方法类别</p>
+    <div class="mode-list" id="modeList"></div>
+    <div class="variant-block">
+      <label class="section-label" for="variantSelect">方案／扰动</label>
+      <select id="variantSelect"></select>
+    </div>
+    <div class="specimen" id="specimenInfo"></div>
+  </aside>
+  <section class="center" aria-label="三维模型与时间曲线">
+    <div class="viewport" id="viewport">
+      <canvas id="scene" aria-label="可旋转、缩放的病灶、血管与药物响应三维场景"></canvas>
+      <div class="scene-top">
+        <div class="scene-title"><strong id="sceneVariant">正在读取方案</strong><small id="sceneEvidence">实测分割几何 · 文献参数 · 降阶计算</small></div>
+        <div class="scene-status" id="sceneStatus">初始化</div>
+      </div>
+      <div class="scene-tools">
+        <button id="localBtn">病灶特写</button>
+        <button id="overviewBtn">全肺位置</button>
+        <button id="resetViewBtn">重置视角</button>
+      </div>
+      <div class="legend" id="fieldLegend"><span id="legendTitle">病灶显示场</span><div class="legend-bar"></div><div class="legend-labels"><span>低</span><span>高</span></div></div>
+      <div class="loading" id="loading" role="status"><div class="loading-box" id="loadingText">正在读取服务器预计算产物…</div></div>
+    </div>
+    <div class="timeline-panel">
+      <div class="chart-wrap"><div id="chartTitle">时间序列 · 各曲线按自身最大值归一化，不可跨模式比较绝对浓度</div><canvas id="seriesChart" aria-label="当前方案的时间序列曲线"></canvas></div>
+      <div class="transport">
+        <div class="transport-row"><button id="playBtn" disabled>播放</button><button id="resetBtn">重置</button><select id="speed" aria-label="播放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+        <label for="timeline" class="sr-only">模型时间</label><input id="timeline" type="range" min="0" max="1000" step="1" value="0">
+        <div id="timeLabel">0 / 0</div>
+      </div>
+    </div>
+  </section>
+  <aside class="details" aria-label="方法证据与参数">
+    <h1 id="modeTitle"></h1>
+    <div class="category" id="modeCategory"></div>
+    <div class="notice" id="modeNotice"></div>
+    <h2>论文与证据等级</h2>
+    <p class="paper" id="paperText"></p>
+    <p class="status" id="paperStatus"></p>
+    <p><a id="doiLink" href="https://doi.org/" target="_blank" rel="noopener noreferrer">打开论文 DOI ↗</a></p>
+    <h2>方法核心</h2>
+    <div class="equation" id="equation"></div>
+    <p id="mapping"></p>
+    <h2>本页计算与参数来源</h2>
+    <table><thead><tr><th>项目</th><th>取值／表达</th><th>来源</th></tr></thead><tbody id="parameterRows"></tbody></table>
+    <h2>显示层</h2>
+    <div class="layer-controls">
+      <label><input type="checkbox" id="routeToggle" checked> 显示同标本示意路径</label>
+      <label><input type="checkbox" id="lungToggle"> 显示实测肺轮廓</label>
+      <label><input type="checkbox" id="agentToggle" checked> 显示合成细胞代理</label>
+    </div>
+    <h2>局限与不可解释项</h2>
+    <p class="limits" id="limits"></p>
+    <p id="variantNote"></p>
+    <p class="status" id="fileInfo"></p>
+  </aside>
+</main>
+</div>
+<script>
+window.__drugErrors = [];
+addEventListener('error', e => window.__drugErrors.push(String(e.message || e.error)));
+addEventListener('unhandledrejection', e => window.__drugErrors.push('promise: ' + String(e.reason)));
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const D = './data/hybrid/';
+const DD = D + 'dynamics/';
+const $ = id => document.getElementById(id);
+const state = { mode: null, variant: null, data: null, frame: 0, playing: false, started: false, loadToken: 0, lastChartFrame: -1 };
+const cache = new Map();
+let renderer, scene, camera, controls, root, lesion, vessel, routeLine, lung, particles, agentMesh;
+let lesionBox, routeBox, lungBox, localBox, fullBox;
+let particleAlpha, particleKind;
+const agentDummy = new THREE.Object3D();
+const agentColor = new THREE.Color();
+const PLAY_SECONDS = 18;
+let playStamp = 0, playFrame = 0;
+const unitNames = { min: 'min', h: 'h', day: '天' };
+
+async function fetchJSON(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url} · HTTP ${r.status}`);
+  return r.json();
+}
+async function fetchBuffer(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url} · HTTP ${r.status}`);
+  return r.arrayBuffer();
+}
+async function gunzip(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url} · HTTP ${r.status}`);
+  if ((r.headers.get('Content-Encoding') || '').includes('gzip')) return r.arrayBuffer();
+  return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+function meshGeometry(buffer) {
+  const view = new DataView(buffer);
+  const nv = view.getUint32(0, true), nf = view.getUint32(4, true);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buffer, 8, nv * 3), 3));
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(buffer, 8 + nv * 12, nf * 3), 1));
+  g.computeVertexNormals();
+  g.computeBoundingBox();
+  return g;
+}
+function text(el, value) { el.textContent = value == null ? '' : String(value); }
+function escapeHTML(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+const [manifest, demo] = await Promise.all([
+  fetchJSON(DD + 'drug_literature/manifest.json'), fetchJSON(DD + 'mda_demo.json')
+]);
+text($('specimenInfo'), '');
+$('specimenInfo').innerHTML = `<b>标本：</b>${escapeHTML(manifest.geometry.specimen)}<br><b>数据集：</b>${escapeHTML(manifest.geometry.dataset)}<br><b>性质：</b>NSG 小鼠中的人源 MDA-MB-231 乳腺癌肺转移模型，不是人原发肺腺癌。<br><b>病灶：</b><code>${escapeHTML(manifest.geometry.target)}</code><br><b>路径：</b><code>${escapeHTML(manifest.geometry.path)}</code><br><b>长度：</b>${manifest.geometry.length_um.toFixed(2)} µm<br><b>坐标：</b>全 MDA 物理 xyz，µm<div class="evidence-key"><span class="tag">实测／分割几何</span><span class="tag">文献参数</span><span class="tag">降阶计算</span><span class="tag">合成显示符号</span></div>`;
+
+function setupModes() {
+  const list = $('modeList');
+  for (const mode of manifest.modes.slice().sort((a,b) => a.order-b.order)) {
+    const b = document.createElement('button');
+    b.className = 'mode-btn'; b.id = 'mode-' + mode.id; b.dataset.mode = mode.id;
+    b.style.setProperty('--mode-accent', mode.accent);
+    b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<strong>${escapeHTML(mode.title)}</strong><small>${escapeHTML(mode.category)}</small>`;
+    b.addEventListener('click', () => selectMode(mode.id));
+    list.appendChild(b);
+  }
+  $('variantSelect').addEventListener('change', e => loadVariant(e.target.value));
+}
+function renderModeDetails() {
+  const m = state.mode, v = state.variant;
+  for (const mode of manifest.modes) $('mode-' + mode.id).setAttribute('aria-pressed', String(mode.id === m.id));
+  text($('modeTitle'), m.title); text($('modeCategory'), m.category);
+  text($('paperText'), m.paper); text($('paperStatus'), m.status);
+  $('doiLink').href = m.doi;
+  text($('equation'), m.equation); text($('mapping'), m.mapping);
+  text($('limits'), m.limits); text($('variantNote'), v.note);
+  const notice = m.id === 'mri_twin' ? '未标定：缺少本标本 MRI 与给药记录，不输出 pCR、最优治疗方案或患者预测。' : m.id === 'spac' ? '空间 CRISPR 扰动：不显示药物粒子，不计算 PK，也不代表本标本免疫实测。' : manifest.global_warning;
+  text($('modeNotice'), notice); $('modeNotice').classList.toggle('mri-warning', m.id === 'mri_twin');
+  $('parameterRows').innerHTML = v.parameters.map(row => `<tr><td>${escapeHTML(row[0])}</td><td>${escapeHTML(row[1])}</td><td>${escapeHTML(row[2])}</td></tr>`).join('');
+  text($('sceneVariant'), v.label); text($('sceneEvidence'), m.action + ' · 服务器预计算');
+  text($('fileInfo'), `产物：${v.n_frames} 帧 × ${v.n_vertices.toLocaleString()} 顶点；固定种子 ${manifest.seed}。药物粒子 ${v.n_particles}，合成细胞代理 ${v.n_agents}。`);
+  $('agentToggle').disabled = !v.n_agents;
+  $('agentToggle').parentElement.title = v.n_agents ? '切换合成细胞代理' : '该方法没有细胞代理层';
+  text($('legendTitle'), m.id === 'spac' ? '肿瘤趋势（定性）' : '暴露／活性联合显示');
+  drawChart(true);
+}
+
+function initThree() {
+  renderer = new THREE.WebGLRenderer({ canvas: $('scene'), antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .92;
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0x101b20);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+  camera = new THREE.PerspectiveCamera(40, 1, .001, 100);
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = .08;
+  scene.add(new THREE.HemisphereLight(0xe6f4f2, 0x17222b, 1.05));
+  const key = new THREE.DirectionalLight(0xffe6dc, 1.35); key.position.set(3,4,5); scene.add(key);
+  const fill = new THREE.DirectionalLight(0x9fc9e8, .62); fill.position.set(-3,1,-2); scene.add(fill);
+  root = new THREE.Group(); scene.add(root);
+  resize();
+  addEventListener('resize', resize);
+}
+async function loadGeometry() {
+  const [lesionBuffer, vesselBuffer, lungBuffer] = await Promise.all([
+    gunzip(D + demo.target.display_mesh), gunzip(D + 'mda_demo_route_tube.bin.gz'), gunzip(D + 'mda_lobe_silhouette_smooth.bin.gz')
+  ]);
+  const lg = meshGeometry(lesionBuffer);
+  const nv = lg.attributes.position.count;
+  lg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(nv * 3), 3));
+  lesion = new THREE.Mesh(lg, new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: .58, metalness: 0, clearcoat: .12, clearcoatRoughness: .7, side: THREE.DoubleSide }));
+  lesion.userData = { id: manifest.geometry.target, evidence: '实测分割；显示平滑；动态颜色为降阶计算' };
+  root.add(lesion); lesionBox = lg.boundingBox.clone();
+  const vg = meshGeometry(vesselBuffer);
+  vessel = new THREE.Mesh(vg, new THREE.MeshPhysicalMaterial({ color: 0xb66c70, roughness: .56, metalness: 0, clearcoat: .14, transparent: true, opacity: .92 }));
+  vessel.userData = { evidence: '同标本 c3 分割路线的距离场显示管，不是实测管腔' };
+  root.add(vessel); routeBox = vg.boundingBox.clone();
+  const ng = meshGeometry(lungBuffer);
+  lung = new THREE.Mesh(ng, new THREE.MeshPhysicalMaterial({ color: 0x789296, roughness: .9, transparent: true, opacity: .07, depthWrite: false, side: THREE.DoubleSide }));
+  lung.visible = false; root.add(lung); lungBox = ng.boundingBox.clone();
+  routeLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(demo.path.map(p => new THREE.Vector3(...p))), new THREE.LineBasicMaterial({ color: 0x74b8ce, transparent: true, opacity: .5, depthWrite: false }));
+  root.add(routeLine);
+  localBox = lesionBox.clone().union(routeBox); fullBox = lungBox.clone().union(localBox);
+  const size = fullBox.getSize(new THREE.Vector3()), center = fullBox.getCenter(new THREE.Vector3());
+  const scale = 1.5 / Math.max(size.x, size.y, size.z);
+  root.scale.setScalar(scale); root.position.copy(center).multiplyScalar(-scale);
+  root.updateMatrixWorld(true);
+  initParticles(); initAgents();
+}
+function initParticles() {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(240 * 3), 3));
+  particleAlpha = new THREE.BufferAttribute(new Float32Array(240), 1);
+  particleKind = new THREE.BufferAttribute(new Float32Array(240), 1);
+  g.setAttribute('aAlpha', particleAlpha); g.setAttribute('aKind', particleKind);
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: false, toneMapped: false,
+    uniforms: { pixelRatio: { value: renderer.getPixelRatio() } },
+    vertexShader: `attribute float aAlpha; attribute float aKind; varying float vAlpha; varying float vKind; uniform float pixelRatio; void main(){vAlpha=aAlpha;vKind=aKind;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=(aKind<0.5?5.8:4.4)*pixelRatio;}`,
+    fragmentShader: `varying float vAlpha; varying float vKind; void main(){float d=length(gl_PointCoord-vec2(.5));if(d>.5||vAlpha<.01)discard;float edge=1.0-smoothstep(.28,.5,d);vec3 c=mix(vec3(.08,.48,1.0),vec3(.42,.9,1.0),clamp(vKind,0.0,1.0));gl_FragColor=vec4(c,vAlpha*edge);}`
+  });
+  particles = new THREE.Points(g, mat); particles.frustumCulled = false; particles.visible = false; root.add(particles);
+}
+function initAgents() {
+  const g = new THREE.SphereGeometry(1, 12, 8);
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .62, metalness: 0, transparent: true, opacity: .92 });
+  agentMesh = new THREE.InstancedMesh(g, m, 240); agentMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  agentMesh.frustumCulled = false; agentMesh.visible = false; root.add(agentMesh);
+}
+function worldBox(box) { root.updateMatrixWorld(true); return box.clone().applyMatrix4(root.matrixWorld); }
+function fitBox(box, direction = new THREE.Vector3(1.1,.7,1.4)) {
+  const b = worldBox(box), center = b.getCenter(new THREE.Vector3()), size = b.getSize(new THREE.Vector3());
+  const radius = Math.max(size.length()*.5, .02);
+  const distance = radius / Math.tan(THREE.MathUtils.degToRad(camera.fov*.5)) * 1.12;
+  camera.position.copy(center).addScaledVector(direction.normalize(), distance);
+  camera.near = Math.max(.0001, distance/1000); camera.far = Math.max(20, distance*20); camera.updateProjectionMatrix();
+  controls.target.copy(center); controls.update();
+}
+function resize() {
+  if (!renderer) return;
+  const rect = $('viewport').getBoundingClientRect();
+  renderer.setSize(Math.max(1,rect.width), Math.max(1,rect.height), false);
+  camera.aspect = Math.max(1,rect.width)/Math.max(1,rect.height); camera.updateProjectionMatrix();
+  drawChart(true);
+}
+
+async function loadData(v) {
+  if (cache.has(v.id)) return cache.get(v.id);
+  const promise = (async () => {
+    const requests = [fetchBuffer(DD + v.field_file)];
+    if (v.n_particles) requests.push(fetchBuffer(DD + v.particle_file), fetchBuffer(DD + v.particle_state_file));
+    if (v.n_agents) requests.push(fetchBuffer(DD + v.agent_file), fetchBuffer(DD + v.agent_state_file));
+    const buffers = await Promise.all(requests);
+    const data = { field: new Uint8Array(buffers[0]) };
+    let i = 1;
+    if (v.n_particles) { data.particles = new Float32Array(buffers[i++]); data.particleStates = new Uint8Array(buffers[i++]); }
+    if (v.n_agents) { data.agents = new Float32Array(buffers[i++]); data.agentStates = new Uint8Array(buffers[i++]); }
+    const expected = 2*v.n_frames*v.n_vertices;
+    if (data.field.length !== expected) throw new Error(`${v.id}: 场数据长度 ${data.field.length} ≠ ${expected}`);
+    return data;
+  })();
+  cache.set(v.id, promise);
+  return promise;
+}
+async function selectMode(id) {
+  if (state.mode && state.mode.id === id && state.variant) return;
+  pause(); state.mode = manifest.modes.find(m => m.id === id);
+  const select = $('variantSelect'); select.innerHTML = '';
+  for (const vid of state.mode.variants) {
+    const v = manifest.variants.find(x => x.id === vid);
+    const option = document.createElement('option'); option.value = vid; option.textContent = v.label; select.appendChild(option);
+  }
+  await loadVariant(state.mode.variants[0]);
+}
+async function loadVariant(id) {
+  const v = manifest.variants.find(x => x.id === id);
+  if (!v || state.mode.id !== v.mode) return;
+  const token = ++state.loadToken;
+  pause(); state.started = false; state.frame = 0; state.variant = v;
+  $('playBtn').disabled = true; $('loading').hidden = false; text($('loadingText'), '正在读取 ' + v.label + '…');
+  text($('sceneStatus'), '载入数值场');
+  try {
+    const data = await loadData(v);
+    if (token !== state.loadToken) return;
+    state.data = data; state.lastChartFrame = -1;
+    renderModeDetails(); setFrame(0, true);
+    $('loading').hidden = true; $('playBtn').disabled = false;
+    text($('sceneStatus'), v.mode === 'spac' ? '待播放 · 无药物粒子' : '待播放 · 未启动示踪');
+    particles.visible = false;
+    fitBox(localBox);
+  } catch (error) {
+    text($('loadingText'), '载入失败：' + String(error.message || error));
+    $('playBtn').disabled = true; window.__drugErrors.push(String(error.message || error));
+  }
+}
+function pause() { state.playing = false; text($('playBtn'), '播放'); }
+function play() {
+  if (!state.data) return;
+  if (state.frame >= state.variant.n_frames-1) state.frame = 0;
+  state.playing = true; state.started = true; playStamp = performance.now(); playFrame = state.frame;
+  text($('playBtn'), '暂停');
+}
+function setFrame(value, force = false) {
+  if (!state.variant || !state.data) return;
+  const v = state.variant, d = state.data;
+  const f = THREE.MathUtils.clamp(value, 0, v.n_frames-1), f0 = Math.floor(f), f1 = Math.min(f0+1,v.n_frames-1), u = f-f0;
+  state.frame = f;
+  const F = v.n_frames, V = v.n_vertices, offset = F*V;
+  const colors = lesion.geometry.attributes.color.array;
+  let exposureSum = 0, viabilitySum = 0;
+  for (let j=0;j<V;j++) {
+    const e0=d.field[f0*V+j]/255, e1=d.field[f1*V+j]/255;
+    const n0=d.field[offset+f0*V+j]/255, n1=d.field[offset+f1*V+j]/255;
+    const e=e0+(e1-e0)*u, n=n0+(n1-n0)*u;
+    exposureSum += e; viabilitySum += n;
+    const response = 1-n;
+    colors[j*3] = .22 + .08*e + .22*response;
+    colors[j*3+1] = .10 + .40*e - .04*response;
+    colors[j*3+2] = .15 + .52*e - .06*response;
+  }
+  lesion.geometry.attributes.color.needsUpdate = true;
+  updateParticles(f0,f1,u);
+  updateAgents(f0,f1,u);
+  const time = v.times[f0]+(v.times[f1]-v.times[f0])*u;
+  text($('timeLabel'), `${time.toFixed(v.time_unit==='day' && v.mode==='spac'?1:2)} ${unitNames[v.time_unit]||v.time_unit} · ${f0+1}/${F} 帧`);
+  if (document.activeElement !== $('timeline') || force) $('timeline').value = String(Math.round(f/(F-1)*1000));
+  text($('sceneStatus'), v.mode === 'spac' ? `空间扰动 · ${time.toFixed(1)} 天` : `${state.started?'示踪／暴露场':'未启动示踪'} · 局部平均暴露 ${(exposureSum/V).toFixed(3)}`);
+  state.exposureMean = exposureSum/V; state.viabilityMean = viabilitySum/V;
+  if (force || Math.abs(f-state.lastChartFrame)>=1) { drawChart(); state.lastChartFrame=f; }
+}
+function updateParticles(f0,f1,u) {
+  const v=state.variant,d=state.data;
+  if (!v.n_particles || v.mode==='spac') { particles.visible=false; return; }
+  particles.visible = state.started;
+  const P=v.n_particles, pos=particles.geometry.attributes.position.array;
+  let visibleCount=0;
+  for(let j=0;j<P;j++) {
+    const sa=d.particleStates[f0*P+j], sb=d.particleStates[f1*P+j];
+    const a0=sa===3?0:1, a1=sb===3?0:1;
+    const alpha=a0+(a1-a0)*u; particleAlpha.array[j]=alpha;
+    const useB=a0===0&&a1>0, frame=useB?f1:f0, k=(frame*P+j)*3;
+    pos[j*3]=d.particles[k];pos[j*3+1]=d.particles[k+1];pos[j*3+2]=d.particles[k+2];
+    if(a0>0&&a1>0){const q=(f1*P+j)*3;pos[j*3]+= (d.particles[q]-pos[j*3])*u;pos[j*3+1]+=(d.particles[q+1]-pos[j*3+1])*u;pos[j*3+2]+=(d.particles[q+2]-pos[j*3+2])*u;}
+    const kind=useB?sb:sa; particleKind.array[j]=kind===0?0:kind===1?1:.35;
+    if(alpha>.01) visibleCount++;
+  }
+  particles.geometry.attributes.position.needsUpdate=true;particleAlpha.needsUpdate=true;particleKind.needsUpdate=true;
+  state.visibleParticles=visibleCount;
+}
+function updateAgents(f0,f1,u) {
+  const v=state.variant,d=state.data;
+  if(!v.n_agents){agentMesh.visible=false;state.visibleAgents=0;return;}
+  agentMesh.visible=$('agentToggle').checked;agentMesh.count=v.n_agents;
+  const A=v.n_agents, radius=Math.max(8,localBox.getSize(new THREE.Vector3()).length()*.008);
+  let visible=0;
+  for(let j=0;j<A;j++){
+    const a=(f0*A+j)*3,b=(f1*A+j)*3;
+    agentDummy.position.set(d.agents[a]+(d.agents[b]-d.agents[a])*u,d.agents[a+1]+(d.agents[b+1]-d.agents[a+1])*u,d.agents[a+2]+(d.agents[b+2]-d.agents[a+2])*u);
+    const st=u<.5?d.agentStates[f0*A+j]:d.agentStates[f1*A+j], group=v.agent_groups[j];
+    const hidden=st===3, s=hidden?0.0001:radius*(group>=3?.82:1)*(st===1?.88:1);
+    agentDummy.scale.set(s,s*.86,s);agentDummy.rotation.set(0,j*.73,0);agentDummy.updateMatrix();agentMesh.setMatrixAt(j,agentDummy.matrix);
+    if(v.mode==='spac'){
+      if(group===0)agentColor.set(st===1?0xe0a25e:0xb97282);
+      else if(group===3)agentColor.set(st===2?0x49616a:st===1?0x71d4c2:0x62aeba);
+      else agentColor.set(st===1?0xe4ba6c:0xa78d60);
+    }else{
+      agentColor.set([0xc28772,0xc79865,0xa9859a][group]||0xbd8b75);
+      if(st===1)agentColor.set(0xe3a15f);
+    }
+    agentMesh.setColorAt(j,agentColor);if(!hidden)visible++;
+  }
+  agentMesh.instanceMatrix.needsUpdate=true;if(agentMesh.instanceColor)agentMesh.instanceColor.needsUpdate=true;state.visibleAgents=visible;
+}
+function drawChart(force=false) {
+  const canvas=$('seriesChart');
+  if(!state.variant||!canvas.clientWidth)return;
+  const rect=canvas.getBoundingClientRect(),ratio=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.max(1,Math.round(rect.width*ratio));canvas.height=Math.max(1,Math.round(rect.height*ratio));
+  const ctx=canvas.getContext('2d');ctx.scale(ratio,ratio);
+  const w=rect.width,h=rect.height,pad={l:34,r:8,t:20,b:20};
+  ctx.clearRect(0,0,w,h);ctx.fillStyle='#172126';ctx.fillRect(0,0,w,h);
+  ctx.font='10px "Segoe UI", sans-serif';ctx.textBaseline='middle';
+  ctx.strokeStyle='#36444a';ctx.fillStyle='#9babb0';ctx.lineWidth=1;
+  for(let i=0;i<=2;i++){const y=pad.t+(h-pad.t-pad.b)*i/2;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText((1-i/2).toFixed(1),5,y);}
+  const entries=Object.entries(state.variant.series),palette=['#67c5d7','#e0ac73','#a6c99b','#c99aae','#a9a4d4'];
+  entries.forEach(([name,values],idx)=>{
+    const max=Math.max(...values.map(Math.abs),1e-9),color=palette[idx%palette.length];
+    ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.beginPath();
+    values.forEach((value,i)=>{const x=pad.l+(w-pad.l-pad.r)*i/Math.max(1,values.length-1),y=h-pad.b-(h-pad.t-pad.b)*Math.max(0,value)/max;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
+    const y=9+Math.floor(idx/3)*0;const lx=pad.l+(idx%3)*(w-pad.l-pad.r)/3,ly=8+Math.floor(idx/3)*10;
+    ctx.fillStyle=color;ctx.fillRect(lx,ly-3,10,2);ctx.fillStyle='#c8d2d5';ctx.fillText(name.replace('（各自归一化）','').replace('（显示代理）','').replace('（合成代理）','').replace('（定性归一化）',''),lx+14,ly);
+  });
+  const f=state.frame/Math.max(1,state.variant.n_frames-1),x=pad.l+(w-pad.l-pad.r)*f;
+  ctx.strokeStyle='#e4edef';ctx.globalAlpha=.45;ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,h-pad.b);ctx.stroke();ctx.globalAlpha=1;
+}
+
+$('playBtn').addEventListener('click',()=>state.playing?pause():play());
+$('resetBtn').addEventListener('click',()=>{pause();state.started=false;setFrame(0,true);particles.visible=false;text($('sceneStatus'),state.variant.mode==='spac'?'已重置 · 无药物粒子':'已重置 · 无药物示踪');fitBox(localBox);});
+$('timeline').addEventListener('input',e=>{pause();state.started=true;setFrame(+e.target.value/1000*(state.variant.n_frames-1),true);});
+$('localBtn').addEventListener('click',()=>fitBox(localBox));
+$('overviewBtn').addEventListener('click',()=>{lung.visible=true;$('lungToggle').checked=true;fitBox(fullBox);});
+$('resetViewBtn').addEventListener('click',()=>fitBox($('lungToggle').checked?fullBox:localBox));
+$('routeToggle').addEventListener('change',e=>{routeLine.visible=e.target.checked;vessel.visible=e.target.checked;});
+$('lungToggle').addEventListener('change',e=>{lung.visible=e.target.checked;fitBox(e.target.checked?fullBox:localBox);});
+$('agentToggle').addEventListener('change',()=>setFrame(state.frame,true));
+$('backBtn').addEventListener('click',()=>{if(window.parent!==window){window.parent.postMessage({type:'morphgen-close-drug-models'},location.origin);}else{location.href='./drug_demo_preview.html';}});
+addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();state.playing?pause():play();}});
+
+function animate(now){
+  requestAnimationFrame(animate);
+  if(state.playing&&state.variant){
+    const speed=+$('speed').value,F=state.variant.n_frames;
+    const next=playFrame+(now-playStamp)/1000/PLAY_SECONDS*speed*(F-1);
+    if(next>=F-1){setFrame(F-1,true);pause();}else setFrame(next);
+  }
+  controls.update();renderer.render(scene,camera);
+}
+window.__drugModels={
+  manifest,
+  getState:()=>({mode:state.mode&&state.mode.id,variant:state.variant&&state.variant.id,frame:state.frame,playing:state.playing,started:state.started,exposureMean:state.exposureMean,viabilityMean:state.viabilityMean,visibleParticles:state.visibleParticles||0,particlesVisible:particles&&particles.visible,agentsVisible:agentMesh&&agentMesh.visible,visibleAgents:state.visibleAgents||0,errors:window.__drugErrors.slice()}),
+  selectMode,loadVariant,play,pause,
+  seek:f=>{pause();state.started=true;setFrame(THREE.MathUtils.clamp(f,0,1)*(state.variant.n_frames-1),true);},
+  reset:()=>$('resetBtn').click(),
+  fitLocal:()=>fitBox(localBox),fitOverview:()=>fitBox(fullBox)
+};
+try{
+  setupModes();initThree();await loadGeometry();await selectMode(manifest.modes[0].id);requestAnimationFrame(animate);
+}catch(error){
+  $('loading').hidden=false;text($('loadingText'),'初始化失败：'+String(error.message||error));window.__drugErrors.push(String(error.stack||error));console.error(error);
+}
+</script>
+</body>
+</html>

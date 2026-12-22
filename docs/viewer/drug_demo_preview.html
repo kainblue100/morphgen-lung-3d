@@ -59,6 +59,7 @@
   <div style="font-size:12px;line-height:1.8">
     <button id="demoBtn" disabled title="先完成约 6 秒输送，再继续播放选定天数的探索性响应">送药 + 时间响应</button>
     <button id="demoResetBtn">重置 / 返回全肺</button><br>
+    <button id="drugModelsBtn" style="margin:5px 0;background:#294b52;border-color:#4f7f88;font-weight:650">文献方法 · 5 种三维药物／扰动预测</button><br>
     <label style="display:inline-block;margin-right:10px"><input type="checkbox" id="demoClip"> 可切换剖切</label>
     <label style="display:inline-block;margin-right:10px"><input type="checkbox" id="demoData"> 数据模式（561 品红 / 638 灰）</label>
     <label style="display:inline-block"><input type="checkbox" id="demoRoute" checked> 示意路径</label>
@@ -1545,5 +1546,33 @@ loop(performance.now());
 <script type="module" src="./virtual_cell.js"></script>
 <script type="module" src="./immune_response.js"></script>
 <script type="module" src="./tumor_connectivity.js"></script>
+<style>
+  #drugModelsDialog { width: 96vw; height: 94vh; max-width: none; max-height: none; padding: 0; border: 1px solid #56717a; border-radius: 10px; background: #141b20; color: #e7edef; overflow: hidden; }
+  #drugModelsDialog::backdrop { background: rgba(5, 10, 13, .82); }
+  #drugModelsBar { height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 10px 4px 16px; border-bottom: 1px solid #3e4c53; }
+  #drugModelsFrame { display: block; width: 100%; height: calc(100% - 48px); border: 0; }
+  #drugModelsClose { min-width: 72px; }
+</style>
+<dialog id="drugModelsDialog" aria-labelledby="drugModelsDialogTitle">
+  <div id="drugModelsBar"><strong id="drugModelsDialogTitle">五类文献方法 · 三维药物递送与响应</strong><div><a href="./drug_models.html" target="_blank" rel="noopener" style="margin-right:12px">独立打开 ↗</a><button id="drugModelsClose">关闭</button></div></div>
+  <iframe id="drugModelsFrame" title="五类文献方法三维药物响应查看器" loading="lazy"></iframe>
+</dialog>
+<script>
+(() => {
+  const dialog = document.getElementById('drugModelsDialog');
+  const openButton = document.getElementById('drugModelsBtn');
+  const frame = document.getElementById('drugModelsFrame');
+  openButton.addEventListener('click', () => {
+    if (!frame.src) frame.src = './drug_models.html?embed=1';
+    if (!dialog.open) dialog.showModal();
+  });
+  document.getElementById('drugModelsClose').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  addEventListener('message', e => {
+    if (e.origin === location.origin && e.data && e.data.type === 'morphgen-close-drug-models' && dialog.open) dialog.close();
+  });
+  window.__drugModelsDialog = { dialog, openButton, frame };
+})();
+</script>
 </body>
 </html>
