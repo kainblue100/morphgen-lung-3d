@@ -30,6 +30,23 @@ def check(condition, name, details=None):
     print(('PASS ' if condition else 'FAIL ') + name, flush=True)
 
 
+def max_route_deviation(points):
+    demo = json.loads((ROOT/'docs/viewer/data/hybrid/dynamics/mda_demo.json').read_text())
+    path = demo['path']
+    worst = 0.0
+    for n in range(0, len(points), 3):
+        p = points[n:n+3]
+        best = float('inf')
+        for a, b in zip(path, path[1:]):
+            ab = [b[k]-a[k] for k in range(3)]
+            den = sum(x*x for x in ab)
+            t = max(0.0, min(1.0, sum((p[k]-a[k])*ab[k] for k in range(3))/max(den, 1e-20)))
+            dist = sum((p[k]-a[k]-t*ab[k])**2 for k in range(3))**.5
+            best = min(best, dist)
+        worst = max(worst, best)
+    return worst
+
+
 async def state(page):
     return await page.evaluate('window.__drugModels.getState()')
 
@@ -88,17 +105,22 @@ async def main():
         arrived = await state(page)
         check(arrived['exposureMean'] > 0 and arrived['arrivalSeen'], 'local exposure crosses arrival threshold')
         check(arrived['viewMode'] == 'cells' and arrived['cellVisible'] and arrived['cellPanelVisible'], 'arrival automatically enters cell-level tumour view')
-        check('12-NN' in arrived['cellViewScope'] and arrived['selectedCellResponse'] > 0, 'arrival focuses a real tumour cell neighbourhood')
-        check(arrived['lesionOpacity'] == .1 and arrived['vesselOpacity'] == .1 and not arrived['agentsVisible'], 'measured context is translucent without synthetic agent occlusion')
+        check('CD8—肿瘤互作特写' in arrived['cellViewScope'] and arrived['focusPair']['immune_type'] == 'CD8⁺ T', 'arrival focuses a traceable CD8-tumour pair')
+        check(arrived['interactionFocus'] and arrived['interactionRingsVisible'] and arrived['interactionRingCount'] == 2, 'focus mode highlights exactly the CD8-tumour pair')
+        check(arrived['trailSegments'] == 12, 'focus mode isolates one twelve-segment immune trajectory')
+        check(arrived['lesionOpacity'] == .08 and arrived['vesselOpacity'] == .28 and not arrived['agentsVisible'], 'measured context is translucent without synthetic agent occlusion')
         check(arrived['cellCount'] == 654 and arrived['cellVertices'] > 10000, 'full measured cell layer remains visible after arrival')
         check(arrived['cellMotionLoaded'] and arrived['cellMotionEnabled'] and arrived['cellMotionMax'] > 0, 'QSP immune display motion is active after arrival', arrived['cellMotionMax'])
-        check(arrived['selectedCellDisplacement'] == 0, 'selected tumour cell remains at its measured display position')
+        check(arrived['interactionEdges'] == 14 and arrived['interactionDistance'] > 0, 'fourteen fixed immune-tumour neighbourhood edges are visible')
+        check(arrived['flowVisible'] and arrived['flowParticles'] == 64 and arrived['hemoPanelVisible'], 'blood-flow tracer and reference panel are active')
+        check('没有 MDA_lung2' in arrived['lymphGap'] and '不绘制绿色淋巴管' in arrived['lymphGap'], 'missing same-specimen lymphatic data is explicit')
         source_text = await page.locator('#cellSource').inner_text()
         check('跨标本显示' in source_text and '不是同标本配准' in source_text, 'cross-specimen limitation visible in cell panel')
         await shot(page, 'arrival_cell_types')
         await page.locator('#cellAllBtn').click()
         all_cells = await state(page)
         check('全部 654' in all_cells['cellViewScope'] and all_cells['cameraDistance'] > arrived['cameraDistance']*1.8, 'full ROI button restores all-cell context', {'all_scope': all_cells['cellViewScope'], 'all_distance': all_cells['cameraDistance'], 'local_distance': arrived['cameraDistance']})
+        check(not all_cells['interactionFocus'] and not all_cells['interactionRingsVisible'] and all_cells['trailSegments'] > 12, 'all-cell view restores the full immune trajectory context')
         await shot(page, 'all_cells')
         await page.locator('#cellFocusBtn').click()
         check('12-NN' in (await state(page))['cellViewScope'], 'selected-cell neighbourhood button restores close-up')
@@ -109,8 +131,8 @@ async def main():
         check(gene_state['cellColorMode'] == 'gene' and gene_state['gene'] == 'MKI67', 'MKI67 spatial expression overlay active')
         check('log1p' in await page.locator('#legendTitle').inner_text(), 'expression scale visible in legend')
         await shot(page, 'gene_MKI67')
-        tumour_index = arrived['selectedCell']
-        cd8_index = await page.evaluate('t => window.__drugModels.cellManifest.neighbourhood.neighbor_ids_local[t].find(i => window.__drugModels.cellManifest.type_index[i] === 1)', tumour_index)
+        tumour_index = arrived['focusPair']['tumour_cell']
+        cd8_index = arrived['focusPair']['immune_cell']
         await page.evaluate('i => window.__drugModels.selectCell(i)', cd8_index)
         check('CD8' in await page.locator('#cellReadout').inner_text(), 'cell selector retrieves CD8 cell annotation')
         check('邻域响应仅对肿瘤细胞计算' in await page.locator('#cellReadout').inner_text(), 'non-tumour cells do not receive tumour response score')
@@ -123,7 +145,29 @@ async def main():
         check(cd8_early['selectedCellDisplacement'] > 0 and cd8_late['selectedCellDisplacement'] > 0 and pixel_motion > 1,
               'CD8 cell visibly moves with QSP time', {'early_um': cd8_early['selectedCellDisplacement'], 'late_um': cd8_late['selectedCellDisplacement'], 'screen_px': pixel_motion})
         check('QSP 显示位移' in await page.locator('#cellReadout').inner_text(), 'cell readout labels model-driven displacement')
+        check(cd8_late['trailSegments'] > 0 and cd8_late['interactionEdges'] == 14, 'immune trails and all neighbourhood edges remain visible at mid-course')
+        check(abs(cd8_late['interactionDistance']-cd8_early['interactionDistance']) > 1e-5, 'focus-pair distance changes with model-driven motion')
+        deviation = max_route_deviation(cd8_late['flowPositions'])
+        check(deviation < 1e-3, 'all 64 blood-flow tracers stay on the continuous path', deviation)
+        flow_repeat = cd8_late['flowPositions']
+        await page.evaluate('window.__drugModels.seek(0.1)')
+        await page.evaluate('window.__drugModels.seek(0.5)')
+        check((await state(page))['flowPositions'] == flow_repeat, 'blood-flow tracer phases are deterministic after seek and replay')
+        await page.evaluate('window.__drugModels.focusInteraction()')
         await shot(page, 'qsp_immune_motion_mid')
+        await page.locator('#trailToggle').uncheck()
+        check((await state(page))['trailSegments'] == 0, 'trail toggle removes trajectory geometry')
+        await page.locator('#trailToggle').check()
+        await page.locator('#interactionToggle').uncheck()
+        check((await state(page))['interactionEdges'] == 0, 'interaction toggle removes neighbourhood edges')
+        await page.locator('#interactionToggle').check()
+        await page.locator('#bloodFlowToggle').uncheck()
+        check((await state(page))['flowParticles'] == 0, 'blood-flow toggle removes tracers without affecting drug state')
+        await page.locator('#bloodFlowToggle').check()
+        await page.locator('#cellContextBtn').click()
+        check('血管—细胞同屏' in (await state(page))['cellViewScope'], 'vessel-cell context button restores the shared path and ROI')
+        await shot(page, 'vessel_cell_context')
+        await page.evaluate('window.__drugModels.focusInteraction()')
         await page.evaluate('i => window.__drugModels.selectCell(i)', tumour_index)
         readout = await page.locator('#cellReadout').inner_text()
         check('12-NN' in readout and '邻域：' in readout and '最近内皮细胞' in readout, 'selected tumour cell exposes neighbourhood evidence')

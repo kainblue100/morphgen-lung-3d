@@ -96,7 +96,7 @@
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
   #cellViewBtn { background: oklch(0.34 0.065 335 / .94); border-color: oklch(0.6 0.09 335); }
   .cell-panel { margin: 14px -4px 0; padding: 12px 10px; border-top: 1px solid oklch(0.52 0.06 335); border-bottom: 1px solid var(--line); background: oklch(0.19 0.022 220); }
-  .cell-panel[hidden] { display: none; }
+  .cell-panel[hidden], .hemo-panel[hidden] { display: none; }
   .cell-panel h2 { margin-top: 0; }
   .cell-panel select { margin: 4px 0 8px; font-size: 13px; }
   .cell-source { padding: 8px 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
@@ -105,6 +105,17 @@
   #cellViewScope { margin: 5px 0 10px; color: oklch(0.86 0.05 200); }
   .cell-motion-toggle { display: flex; align-items: center; gap: 7px; min-height: 40px; cursor: pointer; font-size: 13px; }
   #cellMotionNote { font-size: 11px; line-height: 1.5; }
+  .interaction-focus { width: 100%; margin: 4px 0 7px; border-color: oklch(0.6 0.09 175); color: oklch(0.91 0.05 175); }
+  .interaction-readout { padding: 9px; border: 1px solid oklch(0.42 0.06 180); border-radius: 6px; background: oklch(0.16 0.022 210); font-size: 12px; line-height: 1.6; }
+  .interaction-key { display: flex; gap: 12px; flex-wrap: wrap; margin: 7px 0; font-size: 11px; color: var(--muted); }
+  .interaction-key i { display: inline-block; width: 18px; height: 2px; margin: 0 5px 3px 0; }
+  .hemo-panel { margin: 14px -4px 0; padding: 12px 10px; border-top: 1px solid oklch(0.52 0.06 15); border-bottom: 1px solid var(--line); }
+  .hemo-panel h2 { margin-top: 0; }
+  .hemo-panel p { font-size: 12px; }
+  .hemo-panel table { margin-top: 7px; }
+  .hemo-panel td, .hemo-panel th { padding: 6px 3px; }
+  .data-gap { color: oklch(0.88 0.08 80); }
+  .flow-key { color: oklch(0.82 0.12 35); }
   .cell-type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; margin: 8px 0; font-size: 11px; }
   .cell-type-grid i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; }
   .cell-readout { min-height: 80px; margin-top: 8px; padding: 9px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; font-size: 12px; }
@@ -154,6 +165,8 @@
       <div class="scene-tools">
         <button id="localBtn">病灶特写</button>
         <button id="cellViewBtn">细胞级病灶</button>
+        <button id="interactionViewBtn">免疫互作动态</button>
+        <button id="cellContextBtn">血管—细胞同屏</button>
         <button id="overviewBtn">全肺位置</button>
         <button id="resetViewBtn">重置视角</button>
       </div>
@@ -180,6 +193,12 @@
       <p class="status" id="cellViewScope">完整 ROI · 可旋转、缩放并点选细胞</p>
       <label class="cell-motion-toggle"><input type="checkbox" id="cellMotionToggle" checked> QSP 免疫显示位移</label>
       <p class="status" id="cellMotionNote">模型驱动：部分免疫细胞按服务器预计算 QSP 轨迹位移（≤12 µm）；不是实测细胞追踪，不改变原始坐标。</p>
+      <label class="cell-motion-toggle"><input type="checkbox" id="trailToggle" checked> 显示免疫细胞短时轨迹</label>
+      <label class="cell-motion-toggle"><input type="checkbox" id="interactionToggle" checked> 显示肿瘤—免疫邻距连线</label>
+      <div class="interaction-key"><span><i style="background:#79e7d4"></i>CD8—肿瘤</span><span><i style="background:#e3bd77"></i>Treg—肿瘤</span><span>细线：既往轨迹</span></div>
+      <button class="interaction-focus" id="interactionFocusBtn">CD8—肿瘤邻域互作特写</button>
+      <div class="interaction-readout" id="interactionReadout">选择 QSP 方案并进入细胞视图后显示邻距与相对状态。</div>
+      <p class="status">连线表示固定配对细胞的显示质心距离；不证明细胞接触、免疫突触或杀伤。轨迹和 QSP 状态均非实测。</p>
       <label class="section-label" for="cellColorMode">细胞着色</label>
       <select id="cellColorMode"><option value="type">细胞类型</option><option value="gene">空间基因表达</option><option value="response">邻域响应指数（未标定）</option></select>
       <div id="geneSelectWrap" hidden><label class="section-label" for="geneSelect">实测基因</label><select id="geneSelect"></select></div>
@@ -188,6 +207,15 @@
       <select id="cellSelect"></select>
       <div class="cell-readout" id="cellReadout">选择一个细胞查看表达与邻域依据。</div>
       <p class="status">实测：XY、轮廓、表达、细胞类型注释。推断：12-NN 邻域与响应指数。显示：厚度及跨标本位置映射。</p>
+    </section>
+    <section class="hemo-panel" id="hemoPanel" hidden aria-label="血流血压文献参考与淋巴数据缺口">
+      <h2>血流、血压与淋巴证据</h2>
+      <label class="cell-motion-toggle"><input type="checkbox" id="bloodFlowToggle" checked> <span class="flow-key">显示沿路径循环的血流示踪</span></label>
+      <p class="status">红色点仅表示沿 MDA_lung2 同标本路径的示意流场；不是实测红细胞，也不随药物疗效改变速度。</p>
+      <table><thead><tr><th>参考量</th><th>文献值</th></tr></thead><tbody id="hemoRows"></tbody></table>
+      <p class="status">所有数值均为其他动物／其他血管床的文献参考，不是 MDA_lung2 测量，不能与 QSP 天数共用时间轴。</p>
+      <p class="data-gap" id="lymphGap"></p>
+      <p><a href="https://doi.org/10.1152/ajpregu.1998.274.2.R564" target="_blank" rel="noopener noreferrer">小鼠血压原文 ↗</a> · <a href="https://doi.org/10.1007/978-3-319-95294-9_6" target="_blank" rel="noopener noreferrer">微血管压力综述 ↗</a> · <a href="https://doi.org/10.1146/annurev-bioeng-112315-031200" target="_blank" rel="noopener noreferrer">淋巴机制综述 ↗</a></p>
     </section>
     <h2>论文与证据等级</h2>
     <p class="paper" id="paperText"></p>
@@ -226,12 +254,14 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const D = './data/hybrid/';
 const DD = D + 'dynamics/';
 const $ = id => document.getElementById(id);
-const state = { mode: null, variant: null, data: null, frame: 0, playing: false, started: false, loadToken: 0, lastChartFrame: -1, viewMode: 'tissue', arrivalSeen: false, selectedCell: 0, cellResponses: new Float32Array(0), cellOffsets: new Float32Array(0), cellMotionMax: 0 };
+const state = { mode: null, variant: null, data: null, frame: 0, playing: false, started: false, loadToken: 0, lastChartFrame: -1, viewMode: 'tissue', arrivalSeen: false, selectedCell: 0, interactionFocus: false, cellResponses: new Float32Array(0), cellOffsets: new Float32Array(0), cellMotionMax: 0, interactionDistance: 0, cd8Relative: 1, ifngRelative: 1 };
 const cache = new Map();
 let renderer, scene, camera, controls, root, lesion, vessel, routeLine, lung, particles, agentMesh;
 let lesionBox, routeBox, lungBox, localBox, fullBox, cellBox;
-let cellRoot, cellMesh, nucleusMesh, cellFaceCells;
+let cellRoot, cellMesh, nucleusMesh, cellFaceCells, trailLines, interactionLines, flowPoints, interactionRings;
 let particleAlpha, particleKind;
+const TRAIL_STEPS = 12;
+const TRAIL_FRAME_SPAN = 24;
 const agentDummy = new THREE.Object3D();
 const agentColor = new THREE.Color();
 const raycaster = new THREE.Raycaster();
@@ -269,13 +299,14 @@ function meshGeometry(buffer) {
 function text(el, value) { el.textContent = value == null ? '' : String(value); }
 function escapeHTML(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-const [manifest, demo, cellData, cellMotionManifest] = await Promise.all([
+const [manifest, demo, cellData, cellMotionManifest, interactionData] = await Promise.all([
   fetchJSON(DD + 'drug_literature/manifest.json'), fetchJSON(DD + 'mda_demo.json'),
-  fetchJSON(D + 'spatial_cell_response/manifest.json'), fetchJSON(D + 'spatial_cell_response/qsp_cell_motion.json')
+  fetchJSON(D + 'spatial_cell_response/manifest.json'), fetchJSON(D + 'spatial_cell_response/qsp_cell_motion.json'),
+  fetchJSON(D + 'spatial_cell_response/qsp_interaction_reference.json')
 ]);
 text($('specimenInfo'), '');
 $('specimenInfo').innerHTML = `<b>标本：</b>${escapeHTML(manifest.geometry.specimen)}<br><b>数据集：</b>${escapeHTML(manifest.geometry.dataset)}<br><b>性质：</b>NSG 小鼠中的人源 MDA-MB-231 乳腺癌肺转移模型，不是人原发肺腺癌。<br><b>病灶：</b><code>${escapeHTML(manifest.geometry.target)}</code><br><b>路径：</b><code>${escapeHTML(manifest.geometry.path)}</code><br><b>长度：</b>${manifest.geometry.length_um.toFixed(2)} µm<br><b>坐标：</b>全 MDA 物理 xyz，µm<div class="evidence-key"><span class="tag">实测／分割几何</span><span class="tag">文献参数</span><span class="tag">降阶计算</span><span class="tag">跨标本 Xenium 细胞层</span></div>`;
-setupCellPanel();
+setupCellPanel(); setupHemodynamicPanel();
 
 function setupModes() {
   const list = $('modeList');
@@ -302,6 +333,9 @@ function renderModeDetails() {
   text($('limits'), m.limits); text($('variantNote'), v.note);
   const notice = m.id === 'mri_twin' ? '未标定：缺少本标本 MRI 与给药记录，不输出 pCR、最优治疗方案或患者预测。' : m.id === 'spac' ? '空间 CRISPR 扰动：不显示药物粒子，不计算 PK，也不代表本标本免疫实测。' : m.id === 'qsp' ? 'QSP 为 NSCLC 文献机制降阶外推；NSG 宿主，非本标本免疫实测。暴露为任意单位，不输出患者疗效或剂量建议。' : manifest.global_warning;
   text($('modeNotice'), notice); $('modeNotice').classList.toggle('mri-warning', m.id === 'mri_twin');
+  $('hemoPanel').hidden = m.id !== 'qsp';
+  $('interactionViewBtn').disabled = m.id !== 'qsp';
+  $('interactionViewBtn').title = m.id === 'qsp' ? '进入 CD8—肿瘤固定配对特写' : '仅 QSP 方法提供肿瘤—免疫邻距层';
   $('parameterRows').innerHTML = v.parameters.map(row => `<tr><td>${escapeHTML(row[0])}</td><td>${escapeHTML(row[1])}</td><td>${escapeHTML(row[2])}</td></tr>`).join('');
   text($('sceneVariant'), v.label); text($('sceneEvidence'), m.action + ' · 服务器预计算');
   text($('fileInfo'), `产物：${v.n_frames} 帧 × ${v.n_vertices.toLocaleString()} 顶点；固定种子 ${manifest.seed}。药物粒子 ${v.n_particles}，合成细胞代理 ${v.n_agents}。`);
@@ -356,7 +390,7 @@ async function loadGeometry() {
   const scale = 1.5 / Math.max(size.x, size.y, size.z);
   root.scale.setScalar(scale); root.position.copy(center).multiplyScalar(-scale);
   root.updateMatrixWorld(true);
-  initParticles(); initAgents(); initCells();
+  initParticles(); initAgents(); initCells(); initInteractionLayers(); initBloodFlow();
 }
 function initParticles() {
   const g = new THREE.BufferGeometry();
@@ -371,6 +405,38 @@ function initParticles() {
     fragmentShader: `varying float vAlpha; varying float vKind; void main(){float d=length(gl_PointCoord-vec2(.5));if(d>.5||vAlpha<.01)discard;float edge=1.0-smoothstep(.28,.5,d);vec3 c=mix(vec3(.08,.48,1.0),vec3(.42,.9,1.0),clamp(vKind,0.0,1.0));gl_FragColor=vec4(c,vAlpha*edge);}`
   });
   particles = new THREE.Points(g, mat); particles.frustumCulled = false; particles.visible = false; root.add(particles);
+}
+function initInteractionLayers() {
+  const trailGeometry = new THREE.BufferGeometry();
+  trailGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(cellData.n_cells*TRAIL_STEPS*2*3), 3).setUsage(THREE.DynamicDrawUsage));
+  trailGeometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(cellData.n_cells*TRAIL_STEPS*2*3), 3).setUsage(THREE.DynamicDrawUsage));
+  trailLines = new THREE.LineSegments(trailGeometry, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .86, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+  trailLines.frustumCulled = false; trailLines.visible = false; trailLines.renderOrder = 3; trailGeometry.setDrawRange(0, 0); root.add(trailLines);
+  const edgeGeometry = new THREE.BufferGeometry();
+  edgeGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(interactionData.pairs.length*2*3), 3).setUsage(THREE.DynamicDrawUsage));
+  edgeGeometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(interactionData.pairs.length*2*3), 3).setUsage(THREE.DynamicDrawUsage));
+  interactionLines = new THREE.LineSegments(edgeGeometry, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .94, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+  interactionLines.frustumCulled = false; interactionLines.visible = false; interactionLines.renderOrder = 4; root.add(interactionLines);
+  interactionRings = new THREE.Group(); interactionRings.visible = false; root.add(interactionRings);
+  const pair = interactionData.pairs[interactionData.focus_pair], normal = new THREE.Vector3(...cellData.mapping.target_normal).normalize();
+  for (const [index, color] of [[pair.immune_cell, 0x79e7d4], [pair.tumour_cell, 0xf0b36c]]) {
+    const center = new THREE.Vector3(...cellData.positions_um[index]);
+    const radius = Math.max(...cellData.cell_outlines_um[index].map(p => center.distanceTo(new THREE.Vector3(...p)))) + 1.4;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(radius, radius+.5, 64), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .9, depthTest: false, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+    ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1), normal); ring.position.copy(center).addScaledVector(normal, cellData.mapping.cell_display_height_um*.7);
+    ring.userData.cellIndex = index; ring.renderOrder = 6; interactionRings.add(ring);
+  }
+}
+function initBloodFlow() {
+  const count = interactionData.blood_flow.particle_count, geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count*3), 3).setUsage(THREE.DynamicDrawUsage));
+  const material = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: false, toneMapped: false,
+    uniforms: { pixelRatio: { value: renderer.getPixelRatio() } },
+    vertexShader: `uniform float pixelRatio; void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=7.0*pixelRatio;}`,
+    fragmentShader: `void main(){float d=length(gl_PointCoord-vec2(.5));if(d>.5)discard;float rim=smoothstep(.5,.28,d);vec3 c=mix(vec3(1.0,.27,.12),vec3(1.0,.84,.48),rim);gl_FragColor=vec4(c,.94*rim);}`
+  });
+  flowPoints = new THREE.Points(geometry, material); flowPoints.frustumCulled = false; flowPoints.visible = false; flowPoints.renderOrder = 5; root.add(flowPoints);
 }
 function initAgents() {
   const g = new THREE.SphereGeometry(1, 12, 8);
@@ -446,6 +512,16 @@ function setupCellPanel() {
   $('cellSelect').addEventListener('change', e => selectCell(+e.target.value));
   updateCellReadout();
 }
+function setupHemodynamicPanel() {
+  const refs = interactionData.pressure_references;
+  $('hemoRows').innerHTML = [
+    `<tr><td>清醒小鼠平均动脉压</td><td>${refs[0].value}<br><span class="status">Swiss-Webster，n=${refs[0].sample_size}；心率 ${refs[0].heart_rate}</span></td></tr>`,
+    `<tr><td>正常组织微血管压力</td><td>${refs[1].value}<br><span class="status">综述范围，非肺癌实测</span></td></tr>`,
+    `<tr><td>肿瘤微血管压力</td><td>${refs[2].value}<br><span class="status">MCaIV 小鼠乳腺肿瘤，非本模型</span></td></tr>`,
+    `<tr><td>红细胞速度参考</td><td>${interactionData.blood_flow.reference_rbc_velocity_mm_s.join('–')} mm/s<br><span class="status">正常小鼠视网膜毛细血管，99 条</span></td></tr>`
+  ].join('');
+  text($('lymphGap'), '淋巴数据缺口：没有 MDA_lung2 同标本 LYVE-1／PROX1 管网、淋巴流量或压力记录，因此本页不绘制绿色淋巴管，也不生成“淋巴响应”动画。');
+}
 function selectCell(index) {
   state.selectedCell = THREE.MathUtils.clamp(index, 0, cellData.n_cells-1);
   $('cellSelect').value = String(state.selectedCell); updateCellReadout(); updateCellColors();
@@ -493,12 +569,106 @@ function updateCellMotionFromState() {
     mesh.geometry.attributes.position.needsUpdate = true; mesh.geometry.computeBoundingBox(); mesh.geometry.computeBoundingSphere();
   }
 }
+function motionPosition(cell, frame, target) {
+  const N = cellData.n_cells, F = state.variant.n_frames, motion = state.data.cellMotion;
+  const f0 = Math.floor(THREE.MathUtils.clamp(frame, 0, F-1)), f1 = Math.min(f0+1, F-1), u = frame-f0;
+  target.set(...cellData.positions_um[cell]);
+  for (let c = 0; c < 3; c++) {
+    const a = motion[(f0*N+cell)*3+c], b = motion[(f1*N+cell)*3+c];
+    target.setComponent(c, target.getComponent(c)+a+(b-a)*u);
+  }
+  return target;
+}
+function updateInteractionReadout() {
+  const pair = interactionData.pairs[interactionData.focus_pair];
+  if (!pair || !state.variant || state.variant.mode !== 'qsp') return;
+  const immuneId = cellData.cell_ids[pair.immune_cell], tumourId = cellData.cell_ids[pair.tumour_cell];
+  $('interactionReadout').innerHTML = `<b>CD8 ${escapeHTML(immuneId)} ↔ 肿瘤 ${escapeHTML(tumourId)}</b><br>当前显示质心距离：<b>${state.interactionDistance.toFixed(2)} µm</b><br>CD8／初始：${state.cd8Relative.toFixed(2)}×；IFNγ／初始：${state.ifngRelative.toFixed(2)}×<br><span class="status">邻距来自跨标本显示坐标；两个倍数来自各自 QSP 曲线，不是实测接触或杀伤强度。</span>`;
+}
+function updateSpatialRelations() {
+  if (!trailLines || !interactionLines || !flowPoints || !state.variant) return;
+  const qsp = state.variant.mode === 'qsp' && state.data && state.data.cellMotion && state.data.interactionDistances;
+  const inCells = state.viewMode === 'cells', focusPair = interactionData.pairs[interactionData.focus_pair];
+  const trailsActive = !!(qsp && inCells && state.started && $('cellMotionToggle').checked && $('trailToggle').checked);
+  trailLines.visible = trailsActive;
+  let trailVertices = 0;
+  if (trailsActive) {
+    const positions = trailLines.geometry.attributes.position.array, colors = trailLines.geometry.attributes.color.array;
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), color = new THREE.Color();
+    for (let i = 0; i < cellData.n_cells; i++) {
+      if (![1,3].includes(cellData.type_index[i]) && i !== state.selectedCell) continue;
+      if (state.interactionFocus && i !== focusPair.immune_cell) continue;
+      const currentOffset = Math.hypot(state.cellOffsets[i*3],state.cellOffsets[i*3+1],state.cellOffsets[i*3+2]);
+      if (currentOffset < .015) continue;
+      color.set(cellData.type_index[i] === 1 ? 0x79e7d4 : cellData.type_index[i] === 3 ? 0xe3bd77 : cellData.type_colors[cellData.type_index[i]]);
+      for (let s = 0; s < TRAIL_STEPS; s++) {
+        const fa = Math.max(0, state.frame-TRAIL_FRAME_SPAN*(TRAIL_STEPS-s)/TRAIL_STEPS);
+        const fb = Math.max(0, state.frame-TRAIL_FRAME_SPAN*(TRAIL_STEPS-s-1)/TRAIL_STEPS);
+        motionPosition(i, fa, a); motionPosition(i, fb, b);
+        for (const p of [a,b]) { positions[trailVertices*3]=p.x; positions[trailVertices*3+1]=p.y; positions[trailVertices*3+2]=p.z; }
+        const fadeA = .10+.65*s/TRAIL_STEPS, fadeB = .10+.65*(s+1)/TRAIL_STEPS;
+        colors[trailVertices*3]=color.r*fadeA; colors[trailVertices*3+1]=color.g*fadeA; colors[trailVertices*3+2]=color.b*fadeA; trailVertices++;
+        colors[trailVertices*3]=color.r*fadeB; colors[trailVertices*3+1]=color.g*fadeB; colors[trailVertices*3+2]=color.b*fadeB; trailVertices++;
+      }
+    }
+    trailLines.geometry.attributes.position.needsUpdate = true; trailLines.geometry.attributes.color.needsUpdate = true;
+  }
+  trailLines.geometry.setDrawRange(0, trailVertices); state.trailSegments = trailVertices/2;
+  const interactionsActive = !!(qsp && inCells && $('interactionToggle').checked);
+  interactionLines.visible = interactionsActive;
+  interactionRings.visible = !!(qsp && inCells && state.interactionFocus);
+  if (interactionRings.visible) {
+    const normal = new THREE.Vector3(...cellData.mapping.target_normal).normalize();
+    for (const ring of interactionRings.children) {
+      const i = ring.userData.cellIndex;
+      ring.position.set(...cellData.positions_um[i]).addScaledVector(normal, cellData.mapping.cell_display_height_um*.7);
+      ring.position.x+=state.cellOffsets[i*3]; ring.position.y+=state.cellOffsets[i*3+1]; ring.position.z+=state.cellOffsets[i*3+2];
+    }
+  }
+  if (qsp) {
+    const F = state.variant.n_frames, P = interactionData.pairs.length, f0 = Math.floor(state.frame), f1 = Math.min(f0+1,F-1), u = state.frame-f0;
+    const distances = state.data.interactionDistances, driver = interactionData.variants[state.variant.id];
+    const ep = interactionLines.geometry.attributes.position.array, ec = interactionLines.geometry.attributes.color.array;
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), color = new THREE.Color();
+    for (let j = 0; j < P; j++) {
+      const pair = interactionData.pairs[j], dist = distances[f0*P+j]+(distances[f1*P+j]-distances[f0*P+j])*u;
+      a.set(...cellData.positions_um[pair.immune_cell]); b.set(...cellData.positions_um[pair.tumour_cell]);
+      a.x+=state.cellOffsets[pair.immune_cell*3];a.y+=state.cellOffsets[pair.immune_cell*3+1];a.z+=state.cellOffsets[pair.immune_cell*3+2];
+      b.x+=state.cellOffsets[pair.tumour_cell*3];b.y+=state.cellOffsets[pair.tumour_cell*3+1];b.z+=state.cellOffsets[pair.tumour_cell*3+2];
+      ep.set([a.x,a.y,a.z,b.x,b.y,b.z],j*6);
+      const near = THREE.MathUtils.clamp(1-dist/60, .18, 1), isFocus = j === interactionData.focus_pair;
+      const emphasis = state.interactionFocus ? (isFocus ? 1.45 : .09) : (isFocus ? 1.25 : 1);
+      color.set(pair.immune_type === 'CD8⁺ T' ? 0x79e7d4 : 0xe3bd77).multiplyScalar((.38+.62*near)*emphasis);
+      ec.set([color.r,color.g,color.b,color.r,color.g,color.b],j*6);
+      if (isFocus) state.interactionDistance = dist;
+    }
+    state.cd8Relative = driver.cd8_relative_to_initial[f0]+(driver.cd8_relative_to_initial[f1]-driver.cd8_relative_to_initial[f0])*u;
+    state.ifngRelative = driver.ifng_relative_to_initial[f0]+(driver.ifng_relative_to_initial[f1]-driver.ifng_relative_to_initial[f0])*u;
+    if (interactionsActive) { interactionLines.geometry.attributes.position.needsUpdate = true; interactionLines.geometry.attributes.color.needsUpdate = true; }
+    updateInteractionReadout();
+  }
+  state.interactionEdges = interactionsActive ? interactionData.pairs.length : 0;
+  const flowActive = state.mode && state.mode.id === 'qsp' && $('bloodFlowToggle').checked && $('routeToggle').checked;
+  flowPoints.visible = !!flowActive;
+  if (flowActive) {
+    const fp = flowPoints.geometry.attributes.position.array, phases = interactionData.blood_flow.phases;
+    for (let j = 0; j < phases.length; j++) {
+      const phase = (phases[j]+state.frame*interactionData.blood_flow.frame_phase_increment)%1, distance = phase*demo.length_um;
+      let k = 0; while (k < demo.arc.length-2 && demo.arc[k+1] < distance) k++;
+      const span = Math.max(1e-9,demo.arc[k+1]-demo.arc[k]), u = (distance-demo.arc[k])/span;
+      for (let c = 0; c < 3; c++) fp[j*3+c] = demo.path[k][c]+(demo.path[k+1][c]-demo.path[k][c])*u;
+    }
+    flowPoints.geometry.attributes.position.needsUpdate = true;
+  }
+  state.flowParticles = flowActive ? interactionData.blood_flow.particle_count : 0;
+}
 function updateCellColors() {
   if (!cellMesh || !state.variant) return;
   const mode = $('cellColorMode').value, gene = $('geneSelect').value || cellData.genes[0];
   const cellColors = cellMesh.geometry.attributes.color.array, nucleusColors = nucleusMesh.geometry.attributes.color.array;
   const vertexCells = cellMesh.userData.vertexCells, nucleusVertices = nucleusMesh.userData.vertexCells;
   const low = new THREE.Color(0x263d48), high = new THREE.Color(0xe2a071), activated = new THREE.Color(0x9af1d8), selected = new THREE.Color(0xf1e7d5);
+  const pair = interactionData.pairs[interactionData.focus_pair], focusIds = state.interactionFocus && state.viewMode === 'cells' ? new Set([pair.immune_cell, pair.tumour_cell]) : null;
   const maxResponse = Math.max(...cellData.neighbourhood.response_score), renderColors = [];
   for (let i = 0; i < cellData.n_cells; i++) {
     const color = new THREE.Color(cellData.type_colors[cellData.type_index[i]]);
@@ -513,6 +683,8 @@ function updateCellColors() {
     if (state.started && cellData.neighbourhood.response_applicable[i]) color.lerp(new THREE.Color(0xf0b36c), (state.cellResponses[i] || 0)*.68);
     if (state.started && state.variant.mode === 'qsp' && [1,2,3,4].includes(cellData.type_index[i])) color.lerp(activated, Math.min(.42, state.exposureMean*.42));
     if (i === state.selectedCell) color.lerp(selected, .18);
+    if (focusIds && !focusIds.has(i)) color.multiplyScalar(.12);
+    if (focusIds && focusIds.has(i)) color.lerp(selected, .12);
     renderColors.push(color);
   }
   for (let v = 0; v < vertexCells.length; v++) { const color = renderColors[vertexCells[v]]; cellColors[v*3]=color.r; cellColors[v*3+1]=color.g; cellColors[v*3+2]=color.b; }
@@ -525,9 +697,10 @@ function cellViewDirection() {
 }
 function enterCellView(focusNeighbourhood = false) {
   if (!cellRoot) return;
+  state.interactionFocus = false;
   state.viewMode = 'cells'; cellRoot.visible = true; $('cellPanel').hidden = false;
-  lesion.material.transparent = true; lesion.material.opacity = .10; lesion.material.depthWrite = false; lesion.material.needsUpdate = true;
-  vessel.material.opacity = .10; routeLine.material.opacity = .12;
+  lesion.material.transparent = true; lesion.material.opacity = .08; lesion.material.depthWrite = false; lesion.material.needsUpdate = true;
+  vessel.material.opacity = .28; routeLine.material.opacity = .30;
   agentMesh.visible = false; lung.visible = false; $('lungToggle').checked = false;
   if (focusNeighbourhood) {
     let best = 0;
@@ -537,10 +710,11 @@ function enterCellView(focusNeighbourhood = false) {
     fitBox(cellBox, cellViewDirection());
     text($('cellViewScope'), `完整 ROI · 全部 ${cellData.n_cells} 个实测细胞`);
   }
-  updateCellMotionFromState(); updateCellColors(); updateCellReadout();
+  updateCellMotionFromState(); updateSpatialRelations(); updateCellColors(); updateCellReadout();
 }
 function focusCellNeighbourhood(index = state.selectedCell) {
   if (state.viewMode !== 'cells') enterCellView(false);
+  state.interactionFocus = false;
   selectCell(index);
   const ids = [index, ...cellData.neighbourhood.neighbor_ids_local[index]];
   const box = new THREE.Box3(), normal = new THREE.Vector3(...cellData.mapping.target_normal);
@@ -552,25 +726,43 @@ function focusCellNeighbourhood(index = state.selectedCell) {
   box.expandByScalar(1.5);
   fitBox(box, cellViewDirection());
   text($('cellViewScope'), `邻域特写 · 细胞 ${cellData.cell_ids[index]} + 12-NN（共 ${ids.length} 个）`);
+  updateSpatialRelations(); updateCellColors();
+}
+function focusInteraction() {
+  if (state.viewMode !== 'cells') enterCellView(false);
+  const pair = interactionData.pairs[interactionData.focus_pair], ids = [pair.immune_cell, pair.tumour_cell];
+  selectCell(pair.immune_cell); state.interactionFocus = true;
+  const box = new THREE.Box3(), normal = new THREE.Vector3(...cellData.mapping.target_normal);
+  for (const id of ids) for (const point of cellData.cell_outlines_um[id]) {
+    const p = new THREE.Vector3(...point);
+    box.expandByPoint(p.clone().addScaledVector(normal, -cellData.mapping.cell_display_height_um*.5));
+    box.expandByPoint(p.addScaledVector(normal, cellData.mapping.cell_display_height_um*.5));
+  }
+  box.expandByScalar(4); fitBox(box, cellViewDirection(), .0001);
+  text($('cellViewScope'), `CD8—肿瘤互作特写 · ${cellData.cell_ids[pair.immune_cell]} ↔ ${cellData.cell_ids[pair.tumour_cell]} · 其他细胞压暗`);
+  updateSpatialRelations(); updateCellColors();
 }
 function showAllCells() {
   if (state.viewMode !== 'cells') enterCellView(false);
+  state.interactionFocus = false;
   fitBox(cellBox, cellViewDirection());
   text($('cellViewScope'), `完整 ROI · 全部 ${cellData.n_cells} 个实测细胞`);
+  updateSpatialRelations(); updateCellColors();
 }
 function exitCellView() {
+  state.interactionFocus = false;
   state.viewMode = 'tissue';
   if (cellRoot) cellRoot.visible = false;
   $('cellPanel').hidden = true;
   lesion.material.transparent = false; lesion.material.opacity = 1; lesion.material.depthWrite = true; lesion.material.needsUpdate = true;
   vessel.material.opacity = .92; routeLine.material.opacity = .5;
-  updateCellMotionFromState();
+  updateCellMotionFromState(); updateSpatialRelations();
   updateAgents(Math.floor(state.frame), Math.min(Math.floor(state.frame)+1, state.variant.n_frames-1), 0);
 }
 function worldBox(box) { root.updateMatrixWorld(true); return box.clone().applyMatrix4(root.matrixWorld); }
-function fitBox(box, direction = new THREE.Vector3(1.1,.7,1.4)) {
+function fitBox(box, direction = new THREE.Vector3(1.1,.7,1.4), minRadius = .02) {
   const b = worldBox(box), center = b.getCenter(new THREE.Vector3()), size = b.getSize(new THREE.Vector3());
-  const radius = Math.max(size.length()*.5, .02);
+  const radius = Math.max(size.length()*.5, minRadius);
   const distance = radius / Math.tan(THREE.MathUtils.degToRad(camera.fov*.5)) * 1.12;
   camera.position.copy(center).addScaledVector(direction.normalize(), distance);
   camera.near = Math.max(.0001, distance/1000); camera.far = Math.max(20, distance*20); camera.updateProjectionMatrix();
@@ -590,10 +782,10 @@ async function loadData(v) {
     const requests = [fetchBuffer(DD + v.field_file)];
     if (v.n_particles) requests.push(fetchBuffer(DD + v.particle_file), fetchBuffer(DD + v.particle_state_file));
     if (v.n_agents) requests.push(fetchBuffer(DD + v.agent_file), fetchBuffer(DD + v.agent_state_file));
-    const motion = cellMotionManifest.variants[v.id];
+    const motion = cellMotionManifest.variants[v.id], interaction = interactionData.variants[v.id];
     if (v.mode === 'qsp') {
-      if (!motion) throw new Error(`${v.id}: 缺少服务器预计算细胞位移`);
-      requests.push(fetchBuffer(D + 'spatial_cell_response/' + motion.file));
+      if (!motion || !interaction) throw new Error(`${v.id}: 缺少服务器预计算细胞位移或邻距`);
+      requests.push(fetchBuffer(D + 'spatial_cell_response/' + motion.file), fetchBuffer(D + 'spatial_cell_response/' + interaction.distance_file));
     }
     const buffers = await Promise.all(requests);
     const data = { field: new Uint8Array(buffers[0]) };
@@ -601,9 +793,10 @@ async function loadData(v) {
     if (v.n_particles) { data.particles = new Float32Array(buffers[i++]); data.particleStates = new Uint8Array(buffers[i++]); }
     if (v.n_agents) { data.agents = new Float32Array(buffers[i++]); data.agentStates = new Uint8Array(buffers[i++]); }
     if (motion) {
-      data.cellMotion = new Float32Array(buffers[i++]);
-      const expectedMotion = v.n_frames*cellData.n_cells*3;
+      data.cellMotion = new Float32Array(buffers[i++]); data.interactionDistances = new Float32Array(buffers[i++]);
+      const expectedMotion = v.n_frames*cellData.n_cells*3, expectedDistances = v.n_frames*interactionData.pairs.length;
       if (data.cellMotion.length !== expectedMotion) throw new Error(`${v.id}: 细胞位移长度 ${data.cellMotion.length} ≠ ${expectedMotion}`);
+      if (data.interactionDistances.length !== expectedDistances) throw new Error(`${v.id}: 邻距长度 ${data.interactionDistances.length} ≠ ${expectedDistances}`);
     }
     const expected = 2*v.n_frames*v.n_vertices;
     if (data.field.length !== expected) throw new Error(`${v.id}: 场数据长度 ${data.field.length} ≠ ${expected}`);
@@ -628,6 +821,7 @@ async function loadVariant(id) {
   if (state.viewMode === 'cells') exitCellView();
   const token = ++state.loadToken;
   pause(); state.started = false; state.frame = 0; state.variant = v; state.arrivalSeen = false;
+  $('variantSelect').value = id;
   $('playBtn').disabled = true; $('loading').hidden = false; text($('loadingText'), '正在读取 ' + v.label + '…');
   text($('sceneStatus'), '载入数值场');
   try {
@@ -681,14 +875,14 @@ function setFrame(value, force = false) {
   updateCellResponses();
   if (state.started && !state.arrivalSeen && v.n_particles && v.mode !== 'spac' && state.exposureMean > .02) {
     state.arrivalSeen = true;
-    if ($('autoCellToggle').checked) enterCellView(true);
+    if ($('autoCellToggle').checked) { if (v.mode === 'qsp') focusInteraction(); else enterCellView(true); }
   }
-  updateCellMotionFromState();
+  updateCellMotionFromState(); updateSpatialRelations();
   if (state.viewMode === 'cells' && (force || Math.abs(f-state.lastChartFrame)>=1)) { updateCellColors(); updateCellReadout(); }
   const time = v.times[f0]+(v.times[f1]-v.times[f0])*u;
   text($('timeLabel'), `${time.toFixed(v.time_unit==='day' && (v.mode==='spac'||v.mode==='qsp')?1:2)} ${unitNames[v.time_unit]||v.time_unit} · ${f0+1}/${F} 帧`);
   if (document.activeElement !== $('timeline') || force) $('timeline').value = String(Math.round(f/(F-1)*1000));
-  text($('sceneStatus'), v.mode === 'spac' ? `空间扰动 · ${time.toFixed(1)} 天` : v.mode === 'qsp' ? `QSP 免疫 · ${time.toFixed(1)} 天 · 暴露（任意单位） ${(exposureSum/V).toFixed(3)}` : `${state.started?'示踪／暴露场':'未启动示踪'} · 局部平均暴露 ${(exposureSum/V).toFixed(3)}`);
+  text($('sceneStatus'), v.mode === 'spac' ? `空间扰动 · ${time.toFixed(1)} 天` : v.mode === 'qsp' ? `QSP 免疫 · ${time.toFixed(1)} 天 · 邻距 ${state.interactionDistance.toFixed(1)} µm · 血流示意 ${state.flowParticles||0} 点` : `${state.started?'示踪／暴露场':'未启动示踪'} · 局部平均暴露 ${(exposureSum/V).toFixed(3)}`);
   if (force || Math.abs(f-state.lastChartFrame)>=1) { drawChart(); state.lastChartFrame=f; }
 }
 function updateParticles(f0,f1,u) {
@@ -768,12 +962,18 @@ $('resetBtn').addEventListener('click',()=>{pause();if(state.viewMode==='cells')
 $('timeline').addEventListener('input',e=>{pause();state.started=true;setFrame(+e.target.value/1000*(state.variant.n_frames-1),true);});
 $('localBtn').addEventListener('click',()=>{if(state.viewMode==='cells')exitCellView();fitBox(lesionBox);});
 $('cellViewBtn').addEventListener('click',()=>enterCellView(false));
+$('interactionViewBtn').addEventListener('click',focusInteraction);
+$('cellContextBtn').addEventListener('click',()=>{enterCellView(false);fitBox(cellBox.clone().union(routeBox),cellViewDirection());text($('cellViewScope'),`血管—细胞同屏 · ${cellData.n_cells} 个细胞与单一路径；血流为示意`);});
 $('cellFocusBtn').addEventListener('click',()=>focusCellNeighbourhood());
 $('cellAllBtn').addEventListener('click',showAllCells);
-$('cellMotionToggle').addEventListener('change',()=>{updateCellMotionFromState();updateCellReadout();});
+$('interactionFocusBtn').addEventListener('click',focusInteraction);
+$('cellMotionToggle').addEventListener('change',()=>{updateCellMotionFromState();updateSpatialRelations();updateCellReadout();});
+$('trailToggle').addEventListener('change',updateSpatialRelations);
+$('interactionToggle').addEventListener('change',updateSpatialRelations);
+$('bloodFlowToggle').addEventListener('change',updateSpatialRelations);
 $('overviewBtn').addEventListener('click',()=>{if(state.viewMode==='cells')exitCellView();lung.visible=true;$('lungToggle').checked=true;fitBox(fullBox);});
 $('resetViewBtn').addEventListener('click',()=>state.viewMode==='cells'?showAllCells():fitBox($('lungToggle').checked?fullBox:lesionBox));
-$('routeToggle').addEventListener('change',e=>{routeLine.visible=e.target.checked;vessel.visible=e.target.checked;});
+$('routeToggle').addEventListener('change',e=>{routeLine.visible=e.target.checked;vessel.visible=e.target.checked;updateSpatialRelations();});
 $('lungToggle').addEventListener('change',e=>{if(e.target.checked&&state.viewMode==='cells')exitCellView();lung.visible=e.target.checked;fitBox(e.target.checked?fullBox:lesionBox);});
 $('agentToggle').addEventListener('change',()=>setFrame(state.frame,true));
 $('backBtn').addEventListener('click',()=>{if(window.parent!==window){window.parent.postMessage({type:'morphgen-close-drug-models'},location.origin);}else{location.href='./drug_demo_preview.html';}});
@@ -790,8 +990,8 @@ function animate(now){
 }
 window.__drugModels={
   manifest,cellManifest:cellData,
-  getState:()=>({mode:state.mode&&state.mode.id,variant:state.variant&&state.variant.id,frame:state.frame,playing:state.playing,started:state.started,exposureMean:state.exposureMean,viabilityMean:state.viabilityMean,visibleParticles:state.visibleParticles||0,particlesVisible:particles&&particles.visible,agentsVisible:agentMesh&&agentMesh.visible,visibleAgents:state.visibleAgents||0,viewMode:state.viewMode,arrivalSeen:state.arrivalSeen,cellVisible:cellRoot&&cellRoot.visible,cellPanelVisible:!$('cellPanel').hidden,cellCount:cellData.n_cells,selectedCell:state.selectedCell,selectedCellId:cellData.cell_ids[state.selectedCell],selectedCellResponse:state.cellResponses[state.selectedCell]||0,selectedCellDisplacement:state.cellOffsets.length?Math.hypot(state.cellOffsets[state.selectedCell*3],state.cellOffsets[state.selectedCell*3+1],state.cellOffsets[state.selectedCell*3+2]):0,cellMotionMax:state.cellMotionMax,cellMotionLoaded:!!(state.data&&state.data.cellMotion),cellMotionEnabled:$('cellMotionToggle').checked,cellColorMode:$('cellColorMode').value,gene:$('geneSelect').value,cellViewScope:$('cellViewScope').textContent,lesionOpacity:lesion&&lesion.material.opacity,vesselOpacity:vessel&&vessel.material.opacity,cameraDistance:camera&&controls?camera.position.distanceTo(controls.target):0,cellVertices:cellMesh?cellMesh.geometry.attributes.position.count:0,errors:window.__drugErrors.slice()}),
-  selectMode,loadVariant,play,pause,enterCellView,exitCellView,selectCell,focusCellNeighbourhood,showAllCells,
+  getState:()=>({mode:state.mode&&state.mode.id,variant:state.variant&&state.variant.id,frame:state.frame,playing:state.playing,started:state.started,exposureMean:state.exposureMean,viabilityMean:state.viabilityMean,visibleParticles:state.visibleParticles||0,particlesVisible:particles&&particles.visible,agentsVisible:agentMesh&&agentMesh.visible,visibleAgents:state.visibleAgents||0,viewMode:state.viewMode,arrivalSeen:state.arrivalSeen,cellVisible:cellRoot&&cellRoot.visible,cellPanelVisible:!$('cellPanel').hidden,cellCount:cellData.n_cells,selectedCell:state.selectedCell,selectedCellId:cellData.cell_ids[state.selectedCell],selectedCellResponse:state.cellResponses[state.selectedCell]||0,selectedCellDisplacement:state.cellOffsets.length?Math.hypot(state.cellOffsets[state.selectedCell*3],state.cellOffsets[state.selectedCell*3+1],state.cellOffsets[state.selectedCell*3+2]):0,cellMotionMax:state.cellMotionMax,cellMotionLoaded:!!(state.data&&state.data.cellMotion),cellMotionEnabled:$('cellMotionToggle').checked,cellColorMode:$('cellColorMode').value,gene:$('geneSelect').value,cellViewScope:$('cellViewScope').textContent,lesionOpacity:lesion&&lesion.material.opacity,vesselOpacity:vessel&&vessel.material.opacity,cameraDistance:camera&&controls?camera.position.distanceTo(controls.target):0,cellVertices:cellMesh?cellMesh.geometry.attributes.position.count:0,trailSegments:state.trailSegments||0,interactionEdges:state.interactionEdges||0,interactionFocus:state.interactionFocus,interactionRingsVisible:interactionRings&&interactionRings.visible,interactionRingCount:interactionRings?interactionRings.children.length:0,interactionDistance:state.interactionDistance,cd8Relative:state.cd8Relative,ifngRelative:state.ifngRelative,flowParticles:state.flowParticles||0,flowVisible:flowPoints&&flowPoints.visible,flowPositions:flowPoints&&flowPoints.visible?Array.from(flowPoints.geometry.attributes.position.array):[],hemoPanelVisible:!$('hemoPanel').hidden,lymphGap:$('lymphGap').textContent,focusPair:interactionData.pairs[interactionData.focus_pair],errors:window.__drugErrors.slice()}),
+  selectMode,loadVariant,play,pause,enterCellView,exitCellView,selectCell,focusCellNeighbourhood,focusInteraction,showAllCells,
   setCellColor:(mode,gene)=>{$('cellColorMode').value=mode;$('geneSelectWrap').hidden=mode!=='gene';if(gene)$('geneSelect').value=gene;updateCellColors();},
   cellScreenPosition:i=>{const p=new THREE.Vector3(...cellData.positions_um[i]);if(state.cellOffsets.length){p.x+=state.cellOffsets[i*3];p.y+=state.cellOffsets[i*3+1];p.z+=state.cellOffsets[i*3+2];}root.localToWorld(p);p.project(camera);const r=$('scene').getBoundingClientRect();return{x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2};},
   seek:f=>{pause();state.started=true;setFrame(THREE.MathUtils.clamp(f,0,1)*(state.variant.n_frames-1),true);},
