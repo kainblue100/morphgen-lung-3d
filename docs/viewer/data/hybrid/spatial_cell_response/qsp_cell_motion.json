@@ -1,0 +1,330 @@
+{
+  "schema": "morphgen.qsp-cell-display-motion.v1",
+  "generated_by": "scripts/build_qsp_cell_motion.py",
+  "status": "MODEL_DRIVEN_DISPLAY_DISPLACEMENT_NOT_MEASURED_CELL_TRACKING",
+  "units": "MDA_lung2 target display micrometres",
+  "source_cells": "Xenium_LUAD_No3; measured 2D positions remain unchanged",
+  "scale": 0.12,
+  "max_displacement_um": 12.0,
+  "nearest_agents": 4,
+  "distance_floor_um": 10.0,
+  "type_mapping": {
+    "CD8⁺ T": {
+      "qsp_groups": [
+        1
+      ],
+      "relative_scale": 1.0
+    },
+    "CD4⁺ T": {
+      "qsp_groups": [
+        1
+      ],
+      "relative_scale": 0.55
+    },
+    "其他 T／ILC": {
+      "qsp_groups": [
+        1
+      ],
+      "relative_scale": 0.45
+    },
+    "Treg": {
+      "qsp_groups": [
+        2
+      ],
+      "relative_scale": 0.8
+    },
+    "髓系细胞": {
+      "qsp_groups": [
+        3,
+        4,
+        5
+      ],
+      "relative_scale": 0.75
+    }
+  },
+  "warning": "Offsets are a deterministic reduced-QSP display mapping, not observed Xenium cell trajectories, recruitment, drug dose, or clinical response.",
+  "variants": {
+    "qsp_control": {
+      "file": "qsp_control_cell_motion.bin",
+      "shape": [
+        113,
+        654,
+        3
+      ],
+      "dtype": "float32-little-endian",
+      "layout": "frame,cell,xyz-display-offset",
+      "sha256": "d656d97551e71421b2bab0108b9aef440c571cc40466888fcc646cf10ad9771d",
+      "source_agent_file": "drug_literature/qsp_control_agents.bin",
+      "source_agent_sha256": "a734decbf0ef13b3af3bd259dc963858159cd71f6a70001079e1e2b6d74c0742",
+      "moving_cells_final": 240,
+      "max_displacement_um": 12.000000000000002,
+      "type_stats": {
+        "肿瘤细胞": {
+          "cells": 294,
+          "moving_cells_final": 0,
+          "reason": "no explicit reduced-QSP counterpart"
+        },
+        "CD8⁺ T": {
+          "cells": 10,
+          "moving_cells_final": 10,
+          "median_final_displacement_um": 0.36592195336689737,
+          "max_displacement_um": 0.6094049243545289,
+          "qsp_groups": [
+            1
+          ],
+          "relative_scale": 1.0
+        },
+        "CD4⁺ T": {
+          "cells": 38,
+          "moving_cells_final": 38,
+          "median_final_displacement_um": 0.19781677783228324,
+          "max_displacement_um": 0.32073792062021,
+          "qsp_groups": [
+            1
+          ],
+          "relative_scale": 0.55
+        },
+        "Treg": {
+          "cells": 4,
+          "moving_cells_final": 4,
+          "median_final_displacement_um": 0.674131024572341,
+          "max_displacement_um": 0.8071136299938841,
+          "qsp_groups": [
+            2
+          ],
+          "relative_scale": 0.8
+        },
+        "其他 T／ILC": {
+          "cells": 185,
+          "moving_cells_final": 185,
+          "median_final_displacement_um": 0.1776631770505096,
+          "max_displacement_um": 0.3293334510021672,
+          "qsp_groups": [
+            1
+          ],
+          "relative_scale": 0.45
+        },
+        "B／浆细胞": {
+          "cells": 7,
+          "moving_cells_final": 0,
+          "reason": "no explicit reduced-QSP counterpart"
+        },
+        "内皮细胞": {
+          "cells": 12,
+          "moving_cells_final": 0,
+          "reason": "no explicit reduced-QSP counterpart"
+        },
+        "周细胞": {
+          "cells": 1,
+          "moving_cells_final": 0,
+          "reason": "no explicit reduced-QSP counterpart"
+        },
+        "成纤维细胞": {
+          "cells": 100,
+          "moving_cells_final": 0,
+          "reason": "no explicit reduced-QSP counterpart"
+        },
+        "髓系细胞": {
+          "cells": 3,
+          "moving_cells_final": 3,
+          "median_final_displacement_um": 12.0,
+          "max_displacement_um": 12.000000000000002,
+          "qsp_groups": [
+            3,
+            4,
+            5
+          ],
+          "relative_scale": 0.75
+        }
+      }
+    },
+    "qsp_immune_low": {
+      "file": "qsp_immune_low_cell_motion.bin",
+      "shape": [
+        113,
+        654,
+        3
+      ],
+      "dtype": "float32-little-endian",
+      "layout": "frame,cell,xyz-display-offset",
+      "sha256": "6713b382892bbbdce4c7f76b044ac673f4ccb925269c2b969030160582074beb",
+      "source_agent_file": "drug_literature/qsp_immune_low_agents.bin",
+      "source_agent_sha256": "14bd8e0820f05d5525a186e3fb5ba97e39d57ab444a815b0ffb7580561c0dd7b",
+      "moving_cells_final": 240,
+      "max_displacement_um": 12.000000000000002,
+      "type_stats": {
+        "肿瘤细胞": {
+          "cells": 294,
+          "moving_cells_final": 0,
+          "reason": "no explicit reduced-QSP counterpart"
+        },
+        "CD8⁺ T": {
+          "cells": 10,
+          "moving_cells_final": 10,
+          "median_final_displacement_um": 9.36070045289464,
+          "max_displacement_um": 12.000000000000002,
+          "qsp_groups": [
+            1
+          ],
+          "relative_scale": 1.0
+        },
+        "CD4⁺ T": {
+          "cells": 38,
+          "moving_cells_final": 38,
+          "median_final_displacement_um": 5.528084959478672,
+          "max_displacement_um": 7.183542220819768,
+          "qsp_groups": [
+            1
+          ],
+          "relative_scale": 0.55
+        },
+        "Treg": {
+          "cells": 4,
+          "moving_cells_final": 4,
+          "median_final_displacement_um": 1.552201211138267,
+          "max_displacement_um": 2.0214458067711956,
+          "qsp_groups": [
+            2
+          ],
+          "relative_scale": 0.8
+        },
+        "其他 T／ILC": {
+          "cells": 185,
+          "moving_cells_final": 185,
+          "median_final_displacement_um": 3.8579988260278864,
+          "max_displacement_um": 6.445562733358716,
+          "qsp_groups": [
+            1
+          ],
+          "relative_scale": 0.45
+        },
+        "B／浆细胞": {
+          "cells": 7,
+          "moving_cells_final": 0,
+          "reason": "no explicit reduced-QSP counterpart"
+        },
+        "内皮细胞": {
+          "cells": 12,
+          "moving_cells_final": 0,
+          "reason": "no explicit reduced-QSP counterpart"
+        },
+        "周细胞": {
+          "cells": 1,
+          "moving_cells_final": 0,
+          "reason": "no explicit reduced-QSP counterpart"
+        },
+        "成纤维细胞": {
+          "cells": 100,
+          "moving_cells_final": 0,
+          "reason": "no explicit reduced-QSP counterpart"
+        },
+        "髓系细胞": {
+          "cells": 3,
+          "moving_cells_final": 3,
+          "median_final_displacement_um": 6.610876880959683,
+          "max_displacement_um": 6.920818280963459,
+          "qsp_groups": [
+            3,
+            4,
+            5
+          ],
+          "relative_scale": 0.75
+        }
+      }
+    },
+    "qsp_immune_high": {
+      "file": "qsp_immune_high_cell_motion.bin",
+      "shape": [
+        113,
+        654,
+        3
+      ],
+      "dtype": "float32-little-endian",
+      "layout": "frame,cell,xyz-display-offset",
+      "sha256": "7d9d1b4e6bee6a42445d09548487426c6f4b96f1c36be288dc280f2a09243638",
+      "source_agent_file": "drug_literature/qsp_immune_high_agents.bin",
+      "source_agent_sha256": "1a75d5deb38173eee2fdf61503be1f210cd39ad71d97c2d3b2031911cf27d54d",
+      "moving_cells_final": 240,
+      "max_displacement_um": 10.683558035441061,
+      "type_stats": {
+        "肿瘤细胞": {
+          "cells": 294,
+          "moving_cells_final": 0,
+          "reason": "no explicit reduced-QSP counterpart"
+        },
+        "CD8⁺ T": {
+          "cells": 10,
+          "moving_cells_final": 10,
+          "median_final_displacement_um": 4.336862638637827,
+          "max_displacement_um": 7.432721840755804,
+          "qsp_groups": [
+            1
+          ],
+          "relative_scale": 1.0
+        },
+        "CD4⁺ T": {
+          "cells": 38,
+          "moving_cells_final": 38,
+          "median_final_displacement_um": 2.341402336478338,
+          "max_displacement_um": 4.877878145769598,
+          "qsp_groups": [
+            1
+          ],
+          "relative_scale": 0.55
+        },
+        "Treg": {
+          "cells": 4,
+          "moving_cells_final": 4,
+          "median_final_displacement_um": 1.3229176411830776,
+          "max_displacement_um": 1.6827918985594128,
+          "qsp_groups": [
+            2
+          ],
+          "relative_scale": 0.8
+        },
+        "其他 T／ILC": {
+          "cells": 185,
+          "moving_cells_final": 185,
+          "median_final_displacement_um": 2.050716952769505,
+          "max_displacement_um": 4.606318650036957,
+          "qsp_groups": [
+            1
+          ],
+          "relative_scale": 0.45
+        },
+        "B／浆细胞": {
+          "cells": 7,
+          "moving_cells_final": 0,
+          "reason": "no explicit reduced-QSP counterpart"
+        },
+        "内皮细胞": {
+          "cells": 12,
+          "moving_cells_final": 0,
+          "reason": "no explicit reduced-QSP counterpart"
+        },
+        "周细胞": {
+          "cells": 1,
+          "moving_cells_final": 0,
+          "reason": "no explicit reduced-QSP counterpart"
+        },
+        "成纤维细胞": {
+          "cells": 100,
+          "moving_cells_final": 0,
+          "reason": "no explicit reduced-QSP counterpart"
+        },
+        "髓系细胞": {
+          "cells": 3,
+          "moving_cells_final": 3,
+          "median_final_displacement_um": 2.7516527427719057,
+          "max_displacement_um": 10.683558035441061,
+          "qsp_groups": [
+            3,
+            4,
+            5
+          ],
+          "relative_scale": 0.75
+        }
+      }
+    }
+  }
+}

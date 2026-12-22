@@ -342,11 +342,12 @@
           <tr><td>静态邻域指数</td><td>Sᵢ = 0.40×血管可达 + 0.25×增殖 + 0.25×免疫支持 + 0.10×(1−间质屏障)</td><td>显式探索公式，只适用于肿瘤细胞；未训练、未外部验证，不是临床药效预测</td></tr>
           <tr><td>到达后逐细胞响应</td><td>仅在有药物粒子且局部暴露 &gt; 0 时，Rᵢ(t) = max(0, 1−V(t))×Sᵢ/max(S)</td><td>V(t) 来自当前降阶 QSP 轨迹；未给药对照与无暴露状态严格为零，非肿瘤细胞不分配肿瘤响应</td></tr>
           <tr><td>三维显示</td><td>真实膜／核轮廓沿目标平面法线拉伸；细胞 5 µm、核 6.5 µm；可旋转、缩放、射线点选</td><td>厚度只是显示符号，不是实测体积、连续切片重建或三维细胞形态</td></tr>
+          <tr><td>QSP 免疫位移</td><td>服务器把三种 QSP 情景的同类代理轨迹映射到 240 个免疫细胞：4 个最近代理反距离加权，乘以 0.12 及类型系数，最大 12 µm；浏览器只插值</td><td>只覆盖 CD8⁺ T、CD4⁺ T、其他 T／ILC、Treg、髓系；不是实测细胞追踪或招募。未治疗对照可有基础运动，但暴露与药物响应仍为零</td></tr>
         </tbody>
       </table></div>
       <p>24 个基因为 NKX2-1、NAPSA、KRT8、EGFR、MKI67、UBE2C、ASPM、CD274、PDCD1、CD8A、GZMB、CXCL9、CXCL13、PECAM1、KDR、COL1A1、FAP、ACTA2、VIM、SPP1、TGFB1、CD44、ICAM1、PTPRC。点选细胞后，右栏同时列出原始坐标、面积、12-NN 组成、最近内皮距离、四项特征、邻域指数、当前模型响应及全部基因数值。</p>
-      <div class="callout danger"><strong>跨标本与未标定边界：</strong>人 LUAD_No3 到 MDA_lung2 使用均匀比例 0.46934049 和目标平面轴的强制显示映射，不是同标本配准，也不证明真实供血或药物递送。实测、邻域推断和显示厚度分开标注；邻域响应指数只能用于比较当前 ROI 内的探索性相对差异，不能解释为真实组织剂量、细胞死亡率或治疗建议。</div>
-      <p><a class="button primary" href="./drug_models.html">打开细胞级空间邻域查看器</a> · 可机读产物：<a href="./data/hybrid/spatial_cell_response/manifest.json" target="_blank">spatial_cell_response/manifest.json</a></p>
+      <div class="callout danger"><strong>跨标本与未标定边界：</strong>人 LUAD_No3 到 MDA_lung2 使用均匀比例 0.46934049 和目标平面轴的强制显示映射，不是同标本配准，也不证明真实供血或药物递送。实测、邻域推断、显示厚度与 QSP 位移分开标注；邻域响应指数只能用于比较当前 ROI 内的探索性相对差异，不能解释为真实组织剂量、细胞死亡率或治疗建议。</div>
+      <p><a class="button primary" href="./drug_models.html">打开细胞级空间邻域查看器</a> · 可机读产物：<a href="./data/hybrid/spatial_cell_response/manifest.json" target="_blank">细胞与邻域 manifest</a>、<a href="./data/hybrid/spatial_cell_response/qsp_cell_motion.json" target="_blank">QSP 显示位移 manifest</a></p>
     </section>
 
     <section class="step" id="virtual-cell" data-step>

@@ -103,6 +103,8 @@
   .cell-view-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 6px; }
   .cell-view-actions button { min-height: 40px; padding: 5px 7px; font-size: 12px; line-height: 1.35; }
   #cellViewScope { margin: 5px 0 10px; color: oklch(0.86 0.05 200); }
+  .cell-motion-toggle { display: flex; align-items: center; gap: 7px; min-height: 40px; cursor: pointer; font-size: 13px; }
+  #cellMotionNote { font-size: 11px; line-height: 1.5; }
   .cell-type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; margin: 8px 0; font-size: 11px; }
   .cell-type-grid i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; }
   .cell-readout { min-height: 80px; margin-top: 8px; padding: 9px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; font-size: 12px; }
@@ -176,6 +178,8 @@
       <div class="cell-source" id="cellSource"></div>
       <div class="cell-view-actions"><button id="cellFocusBtn">所选细胞 12-NN 特写</button><button id="cellAllBtn">查看全部 654 个细胞</button></div>
       <p class="status" id="cellViewScope">完整 ROI · 可旋转、缩放并点选细胞</p>
+      <label class="cell-motion-toggle"><input type="checkbox" id="cellMotionToggle" checked> QSP 免疫显示位移</label>
+      <p class="status" id="cellMotionNote">模型驱动：部分免疫细胞按服务器预计算 QSP 轨迹位移（≤12 µm）；不是实测细胞追踪，不改变原始坐标。</p>
       <label class="section-label" for="cellColorMode">细胞着色</label>
       <select id="cellColorMode"><option value="type">细胞类型</option><option value="gene">空间基因表达</option><option value="response">邻域响应指数（未标定）</option></select>
       <div id="geneSelectWrap" hidden><label class="section-label" for="geneSelect">实测基因</label><select id="geneSelect"></select></div>
@@ -222,7 +226,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const D = './data/hybrid/';
 const DD = D + 'dynamics/';
 const $ = id => document.getElementById(id);
-const state = { mode: null, variant: null, data: null, frame: 0, playing: false, started: false, loadToken: 0, lastChartFrame: -1, viewMode: 'tissue', arrivalSeen: false, selectedCell: 0, cellResponses: new Float32Array(0) };
+const state = { mode: null, variant: null, data: null, frame: 0, playing: false, started: false, loadToken: 0, lastChartFrame: -1, viewMode: 'tissue', arrivalSeen: false, selectedCell: 0, cellResponses: new Float32Array(0), cellOffsets: new Float32Array(0), cellMotionMax: 0 };
 const cache = new Map();
 let renderer, scene, camera, controls, root, lesion, vessel, routeLine, lung, particles, agentMesh;
 let lesionBox, routeBox, lungBox, localBox, fullBox, cellBox;
@@ -265,9 +269,9 @@ function meshGeometry(buffer) {
 function text(el, value) { el.textContent = value == null ? '' : String(value); }
 function escapeHTML(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-const [manifest, demo, cellData] = await Promise.all([
+const [manifest, demo, cellData, cellMotionManifest] = await Promise.all([
   fetchJSON(DD + 'drug_literature/manifest.json'), fetchJSON(DD + 'mda_demo.json'),
-  fetchJSON(D + 'spatial_cell_response/manifest.json')
+  fetchJSON(D + 'spatial_cell_response/manifest.json'), fetchJSON(D + 'spatial_cell_response/qsp_cell_motion.json')
 ]);
 text($('specimenInfo'), '');
 $('specimenInfo').innerHTML = `<b>标本：</b>${escapeHTML(manifest.geometry.specimen)}<br><b>数据集：</b>${escapeHTML(manifest.geometry.dataset)}<br><b>性质：</b>NSG 小鼠中的人源 MDA-MB-231 乳腺癌肺转移模型，不是人原发肺腺癌。<br><b>病灶：</b><code>${escapeHTML(manifest.geometry.target)}</code><br><b>路径：</b><code>${escapeHTML(manifest.geometry.path)}</code><br><b>长度：</b>${manifest.geometry.length_um.toFixed(2)} µm<br><b>坐标：</b>全 MDA 物理 xyz，µm<div class="evidence-key"><span class="tag">实测／分割几何</span><span class="tag">文献参数</span><span class="tag">降阶计算</span><span class="tag">跨标本 Xenium 细胞层</span></div>`;
@@ -414,7 +418,8 @@ function initCells() {
     new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: .66, transparent: true, opacity: .92, side: THREE.DoubleSide }));
   cellMesh.userData.evidence = '实测 Xenium 细胞边界；显示厚度非实测'; nucleusMesh.userData.evidence = '实测 Xenium 核边界；显示厚度非实测';
   cellRoot.add(cellMesh, nucleusMesh); root.add(cellRoot); cellBox = cellMesh.geometry.boundingBox.clone();
-  state.cellResponses = new Float32Array(cellData.n_cells);
+  for (const mesh of [cellMesh, nucleusMesh]) mesh.userData.basePositions = new Float32Array(mesh.geometry.attributes.position.array);
+  state.cellResponses = new Float32Array(cellData.n_cells); state.cellOffsets = new Float32Array(cellData.n_cells*3);
   let down = null;
   $('scene').addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
   $('scene').addEventListener('pointerup', e => {
@@ -453,7 +458,9 @@ function updateCellReadout() {
   const i = state.selectedCell, n = cellData.neighbourhood, applicable = n.response_applicable[i];
   const counts = n.composition_counts[i].map((count, j) => ({label: cellData.type_labels[j], count})).filter(x => x.count).sort((a,b) => b.count-a.count);
   const genes = cellData.genes.map(gene => `<span>${gene} <b>${cellData.expression[gene][i].toFixed(3)}</b></span>`).join('');
-  $('cellReadout').innerHTML = `<b>细胞 ${escapeHTML(cellData.cell_ids[i])} · ${escapeHTML(cellData.type_labels[cellData.type_index[i]])}</b><br>细粒度注释：${escapeHTML(cellData.cell_types_fine[i])}；原始坐标：${cellData.source_centers_um[i].map(x => x.toFixed(1)).join(', ')} µm<br>细胞／核面积：${cellData.cell_area_um2[i].toFixed(1)}／${cellData.nucleus_area_um2[i].toFixed(1)} µm²；12-NN 平均距离：${n.mean_distance_um[i].toFixed(1)} µm<br>邻域：${counts.map(x => `${escapeHTML(x.label)} ${x.count}`).join('；')}<br>最近内皮细胞：${n.endothelial_distance_um[i].toFixed(1)} µm（不是实测管腔）${featureRow('血管可达', n.vascular_access[i])}${featureRow('增殖', n.proliferation[i])}${featureRow('免疫支持', n.immune_support[i])}${featureRow('间质屏障', n.stromal_barrier[i])}${applicable ? featureRow('邻域响应', n.response_score[i]) + featureRow('当前模型响应', state.cellResponses[i] || 0) : '<p class="status">邻域响应仅对肿瘤细胞计算；此细胞保留类型与实测表达。</p>'}<div class="gene-strip">${genes}</div>`;
+  const displacement = state.cellOffsets.length ? Math.hypot(state.cellOffsets[i*3], state.cellOffsets[i*3+1], state.cellOffsets[i*3+2]) : 0;
+  const motionText = displacement > .001 ? `<br>QSP 显示位移：${displacement.toFixed(2)} µm（模型轨迹，不是实测追踪）` : '';
+  $('cellReadout').innerHTML = `<b>细胞 ${escapeHTML(cellData.cell_ids[i])} · ${escapeHTML(cellData.type_labels[cellData.type_index[i]])}</b><br>细粒度注释：${escapeHTML(cellData.cell_types_fine[i])}；原始坐标：${cellData.source_centers_um[i].map(x => x.toFixed(1)).join(', ')} µm<br>细胞／核面积：${cellData.cell_area_um2[i].toFixed(1)}／${cellData.nucleus_area_um2[i].toFixed(1)} µm²；12-NN 平均距离：${n.mean_distance_um[i].toFixed(1)} µm<br>邻域：${counts.map(x => `${escapeHTML(x.label)} ${x.count}`).join('；')}<br>最近内皮细胞：${n.endothelial_distance_um[i].toFixed(1)} µm（不是实测管腔）${motionText}${featureRow('血管可达', n.vascular_access[i])}${featureRow('增殖', n.proliferation[i])}${featureRow('免疫支持', n.immune_support[i])}${featureRow('间质屏障', n.stromal_barrier[i])}${applicable ? featureRow('邻域响应', n.response_score[i]) + featureRow('当前模型响应', state.cellResponses[i] || 0) : '<p class="status">邻域响应仅对肿瘤细胞计算；此细胞保留类型与实测表达。</p>'}<div class="gene-strip">${genes}</div>`;
 }
 function updateCellResponses() {
   if (!state.variant || !state.data || !state.cellResponses.length) return;
@@ -462,6 +469,29 @@ function updateCellResponses() {
   let maxScore = 0;
   for (let i = 0; i < cellData.n_cells; i++) if (cellData.neighbourhood.response_applicable[i]) maxScore = Math.max(maxScore, cellData.neighbourhood.response_score[i]);
   for (let i = 0; i < cellData.n_cells; i++) state.cellResponses[i] = cellData.neighbourhood.response_applicable[i] ? globalResponse * cellData.neighbourhood.response_score[i] / Math.max(maxScore, 1e-6) : 0;
+}
+function updateCellMotionFromState() {
+  if (!cellMesh || !nucleusMesh || !state.cellOffsets.length) return;
+  const active = state.viewMode === 'cells' && state.started && state.variant && state.variant.mode === 'qsp' && state.data && state.data.cellMotion && $('cellMotionToggle').checked;
+  if (!active && state.cellMotionMax === 0) return;
+  const offsets = state.cellOffsets; offsets.fill(0); state.cellMotionMax = 0;
+  if (active) {
+    const motion = state.data.cellMotion, N = cellData.n_cells, F = state.variant.n_frames;
+    const f0 = Math.floor(state.frame), f1 = Math.min(f0+1, F-1), u = state.frame-f0;
+    for (let i = 0; i < N; i++) for (let c = 0; c < 3; c++) {
+      const a = motion[(f0*N+i)*3+c], b = motion[(f1*N+i)*3+c];
+      offsets[i*3+c] = a+(b-a)*u;
+    }
+    for (let i = 0; i < N; i++) state.cellMotionMax = Math.max(state.cellMotionMax, Math.hypot(offsets[i*3], offsets[i*3+1], offsets[i*3+2]));
+  }
+  for (const mesh of [cellMesh, nucleusMesh]) {
+    const positions = mesh.geometry.attributes.position.array, base = mesh.userData.basePositions, vertexCells = mesh.userData.vertexCells;
+    for (let v = 0; v < vertexCells.length; v++) {
+      const i = vertexCells[v];
+      positions[v*3] = base[v*3]+offsets[i*3]; positions[v*3+1] = base[v*3+1]+offsets[i*3+1]; positions[v*3+2] = base[v*3+2]+offsets[i*3+2];
+    }
+    mesh.geometry.attributes.position.needsUpdate = true; mesh.geometry.computeBoundingBox(); mesh.geometry.computeBoundingSphere();
+  }
 }
 function updateCellColors() {
   if (!cellMesh || !state.variant) return;
@@ -507,7 +537,7 @@ function enterCellView(focusNeighbourhood = false) {
     fitBox(cellBox, cellViewDirection());
     text($('cellViewScope'), `完整 ROI · 全部 ${cellData.n_cells} 个实测细胞`);
   }
-  updateCellColors(); updateCellReadout();
+  updateCellMotionFromState(); updateCellColors(); updateCellReadout();
 }
 function focusCellNeighbourhood(index = state.selectedCell) {
   if (state.viewMode !== 'cells') enterCellView(false);
@@ -534,6 +564,7 @@ function exitCellView() {
   $('cellPanel').hidden = true;
   lesion.material.transparent = false; lesion.material.opacity = 1; lesion.material.depthWrite = true; lesion.material.needsUpdate = true;
   vessel.material.opacity = .92; routeLine.material.opacity = .5;
+  updateCellMotionFromState();
   updateAgents(Math.floor(state.frame), Math.min(Math.floor(state.frame)+1, state.variant.n_frames-1), 0);
 }
 function worldBox(box) { root.updateMatrixWorld(true); return box.clone().applyMatrix4(root.matrixWorld); }
@@ -559,11 +590,21 @@ async function loadData(v) {
     const requests = [fetchBuffer(DD + v.field_file)];
     if (v.n_particles) requests.push(fetchBuffer(DD + v.particle_file), fetchBuffer(DD + v.particle_state_file));
     if (v.n_agents) requests.push(fetchBuffer(DD + v.agent_file), fetchBuffer(DD + v.agent_state_file));
+    const motion = cellMotionManifest.variants[v.id];
+    if (v.mode === 'qsp') {
+      if (!motion) throw new Error(`${v.id}: 缺少服务器预计算细胞位移`);
+      requests.push(fetchBuffer(D + 'spatial_cell_response/' + motion.file));
+    }
     const buffers = await Promise.all(requests);
     const data = { field: new Uint8Array(buffers[0]) };
     let i = 1;
     if (v.n_particles) { data.particles = new Float32Array(buffers[i++]); data.particleStates = new Uint8Array(buffers[i++]); }
     if (v.n_agents) { data.agents = new Float32Array(buffers[i++]); data.agentStates = new Uint8Array(buffers[i++]); }
+    if (motion) {
+      data.cellMotion = new Float32Array(buffers[i++]);
+      const expectedMotion = v.n_frames*cellData.n_cells*3;
+      if (data.cellMotion.length !== expectedMotion) throw new Error(`${v.id}: 细胞位移长度 ${data.cellMotion.length} ≠ ${expectedMotion}`);
+    }
     const expected = 2*v.n_frames*v.n_vertices;
     if (data.field.length !== expected) throw new Error(`${v.id}: 场数据长度 ${data.field.length} ≠ ${expected}`);
     return data;
@@ -642,6 +683,7 @@ function setFrame(value, force = false) {
     state.arrivalSeen = true;
     if ($('autoCellToggle').checked) enterCellView(true);
   }
+  updateCellMotionFromState();
   if (state.viewMode === 'cells' && (force || Math.abs(f-state.lastChartFrame)>=1)) { updateCellColors(); updateCellReadout(); }
   const time = v.times[f0]+(v.times[f1]-v.times[f0])*u;
   text($('timeLabel'), `${time.toFixed(v.time_unit==='day' && (v.mode==='spac'||v.mode==='qsp')?1:2)} ${unitNames[v.time_unit]||v.time_unit} · ${f0+1}/${F} 帧`);
@@ -728,6 +770,7 @@ $('localBtn').addEventListener('click',()=>{if(state.viewMode==='cells')exitCell
 $('cellViewBtn').addEventListener('click',()=>enterCellView(false));
 $('cellFocusBtn').addEventListener('click',()=>focusCellNeighbourhood());
 $('cellAllBtn').addEventListener('click',showAllCells);
+$('cellMotionToggle').addEventListener('change',()=>{updateCellMotionFromState();updateCellReadout();});
 $('overviewBtn').addEventListener('click',()=>{if(state.viewMode==='cells')exitCellView();lung.visible=true;$('lungToggle').checked=true;fitBox(fullBox);});
 $('resetViewBtn').addEventListener('click',()=>state.viewMode==='cells'?showAllCells():fitBox($('lungToggle').checked?fullBox:lesionBox));
 $('routeToggle').addEventListener('change',e=>{routeLine.visible=e.target.checked;vessel.visible=e.target.checked;});
@@ -747,10 +790,10 @@ function animate(now){
 }
 window.__drugModels={
   manifest,cellManifest:cellData,
-  getState:()=>({mode:state.mode&&state.mode.id,variant:state.variant&&state.variant.id,frame:state.frame,playing:state.playing,started:state.started,exposureMean:state.exposureMean,viabilityMean:state.viabilityMean,visibleParticles:state.visibleParticles||0,particlesVisible:particles&&particles.visible,agentsVisible:agentMesh&&agentMesh.visible,visibleAgents:state.visibleAgents||0,viewMode:state.viewMode,arrivalSeen:state.arrivalSeen,cellVisible:cellRoot&&cellRoot.visible,cellPanelVisible:!$('cellPanel').hidden,cellCount:cellData.n_cells,selectedCell:state.selectedCell,selectedCellId:cellData.cell_ids[state.selectedCell],selectedCellResponse:state.cellResponses[state.selectedCell]||0,cellColorMode:$('cellColorMode').value,gene:$('geneSelect').value,cellViewScope:$('cellViewScope').textContent,lesionOpacity:lesion&&lesion.material.opacity,vesselOpacity:vessel&&vessel.material.opacity,cameraDistance:camera&&controls?camera.position.distanceTo(controls.target):0,cellVertices:cellMesh?cellMesh.geometry.attributes.position.count:0,errors:window.__drugErrors.slice()}),
+  getState:()=>({mode:state.mode&&state.mode.id,variant:state.variant&&state.variant.id,frame:state.frame,playing:state.playing,started:state.started,exposureMean:state.exposureMean,viabilityMean:state.viabilityMean,visibleParticles:state.visibleParticles||0,particlesVisible:particles&&particles.visible,agentsVisible:agentMesh&&agentMesh.visible,visibleAgents:state.visibleAgents||0,viewMode:state.viewMode,arrivalSeen:state.arrivalSeen,cellVisible:cellRoot&&cellRoot.visible,cellPanelVisible:!$('cellPanel').hidden,cellCount:cellData.n_cells,selectedCell:state.selectedCell,selectedCellId:cellData.cell_ids[state.selectedCell],selectedCellResponse:state.cellResponses[state.selectedCell]||0,selectedCellDisplacement:state.cellOffsets.length?Math.hypot(state.cellOffsets[state.selectedCell*3],state.cellOffsets[state.selectedCell*3+1],state.cellOffsets[state.selectedCell*3+2]):0,cellMotionMax:state.cellMotionMax,cellMotionLoaded:!!(state.data&&state.data.cellMotion),cellMotionEnabled:$('cellMotionToggle').checked,cellColorMode:$('cellColorMode').value,gene:$('geneSelect').value,cellViewScope:$('cellViewScope').textContent,lesionOpacity:lesion&&lesion.material.opacity,vesselOpacity:vessel&&vessel.material.opacity,cameraDistance:camera&&controls?camera.position.distanceTo(controls.target):0,cellVertices:cellMesh?cellMesh.geometry.attributes.position.count:0,errors:window.__drugErrors.slice()}),
   selectMode,loadVariant,play,pause,enterCellView,exitCellView,selectCell,focusCellNeighbourhood,showAllCells,
   setCellColor:(mode,gene)=>{$('cellColorMode').value=mode;$('geneSelectWrap').hidden=mode!=='gene';if(gene)$('geneSelect').value=gene;updateCellColors();},
-  cellScreenPosition:i=>{const p=new THREE.Vector3(...cellData.positions_um[i]);root.localToWorld(p);p.project(camera);const r=$('scene').getBoundingClientRect();return{x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2};},
+  cellScreenPosition:i=>{const p=new THREE.Vector3(...cellData.positions_um[i]);if(state.cellOffsets.length){p.x+=state.cellOffsets[i*3];p.y+=state.cellOffsets[i*3+1];p.z+=state.cellOffsets[i*3+2];}root.localToWorld(p);p.project(camera);const r=$('scene').getBoundingClientRect();return{x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2};},
   seek:f=>{pause();state.started=true;setFrame(THREE.MathUtils.clamp(f,0,1)*(state.variant.n_frames-1),true);},
   reset:()=>$('resetBtn').click(),
   fitLocal:()=>{if(state.viewMode==='cells')exitCellView();fitBox(lesionBox);},fitOverview:()=>{if(state.viewMode==='cells')exitCellView();fitBox(fullBox);}
