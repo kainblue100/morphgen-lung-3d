@@ -264,6 +264,18 @@ async def main():
         await page.locator('#interactionPlayBtn').click()
         check(not (await state(page))['playing'], 'the same guided button pauses playback')
 
+        # Starting QSP from a wide view automatically focuses the changing pair.
+        await page.evaluate("window.__drugModels.loadVariant('qsp_immune_high')")
+        await page.evaluate('window.__drugModels.fitOverview()')
+        qsp_overview_distance = (await state(page))['cameraDistance']
+        await page.evaluate('window.__drugModels.play()')
+        await page.wait_for_timeout(180)
+        auto_focus = await state(page)
+        check(auto_focus['playing'] and auto_focus['interactionFocus'] and auto_focus['viewMode'] == 'cells', 'QSP playback automatically enters the changing CD8-tumour pair')
+        check(auto_focus['cameraDistance'] < qsp_overview_distance*.1 and auto_focus['interactionGuideVisible'], 'QSP automatic focus produces a substantial camera zoom', {'before': qsp_overview_distance, 'after': auto_focus['cameraDistance']})
+        await shot(page, 'qsp_auto_focus_playback')
+        await page.evaluate('window.__drugModels.pause()')
+
         # Returning to measured mode must clear every dynamic and model-only layer.
         await page.locator('#measuredModeBtn').click()
         returned = await state(page)

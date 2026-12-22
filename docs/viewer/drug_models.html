@@ -57,9 +57,9 @@
   .scene-title strong { display: block; font-size: 14px; }
   .scene-title small { color: var(--muted); font-size: 12px; }
   .scene-status { padding: 6px 9px; border-radius: 5px; background: oklch(0.17 0.018 210 / .88); color: oklch(0.85 0.09 200); font-size: 12px; text-align: right; }
-  .scene-tools { position: absolute; left: 16px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .scene-tools { position: absolute; left: 16px; right: 180px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
   .scene-tools button { background: oklch(0.19 0.02 210 / .92); min-height: 38px; font-size: 13px; }
-  .legend { position: absolute; right: 16px; bottom: 16px; width: 150px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: oklch(0.17 0.018 210 / .9); font-size: 11px; color: var(--muted); }
+  .legend { position: absolute; right: 16px; bottom: 16px; width: 150px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: oklch(0.17 0.018 210 / .9); font-size: 11px; color: var(--muted); pointer-events: none; }
   .legend-bar { height: 7px; margin: 5px 0 2px; border-radius: 3px; background: linear-gradient(90deg, #895c68, #459db9, #7ce0e4); }
   .legend-labels { display: flex; justify-content: space-between; }
   .timeline-panel { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 14px; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--panel); }
@@ -203,6 +203,7 @@
         <button id="cellViewBtn">细胞级病灶</button>
         <button id="interactionViewBtn" class="simulation-only">免疫互作（非实测）</button>
         <button id="cellContextBtn" class="simulation-only">血管—细胞同屏</button>
+        <button id="focusChangeBtn" class="simulation-only" title="放大当前模型中发生变化的位置">聚焦变化</button>
         <button id="overviewBtn">全肺位置</button>
         <button id="resetViewBtn">重置视角</button>
       </div>
@@ -215,6 +216,7 @@
         <div class="transport-row"><button id="playBtn" disabled>播放</button><button id="resetBtn">重置</button><select id="speed" aria-label="播放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
         <label for="timeline" class="sr-only">模型时间</label><input id="timeline" type="range" min="0" max="1000" step="1" value="0">
         <div id="timeLabel">0 / 0</div>
+        <label class="cell-motion-toggle" title="QSP 聚焦 CD8—肿瘤细胞对，其他模型聚焦病灶响应区"><input type="checkbox" id="autoFocusChange" checked> 播放时自动聚焦变化</label>
       </div>
     </div>
   </section>
@@ -779,6 +781,14 @@ function focusInteraction() {
   text($('cellViewScope'), `CD8—肿瘤互作特写 · ${cellData.cell_ids[pair.immune_cell]} ↔ ${cellData.cell_ids[pair.tumour_cell]} · 其他细胞压暗`);
   updateSpatialRelations(); updateCellColors();
 }
+function focusChanges() {
+  if (state.evidenceMode !== 'model' || !state.variant) return;
+  if (state.variant.mode === 'qsp') { focusInteraction(); return; }
+  if (state.viewMode === 'cells') exitCellView();
+  lung.visible = false; $('lungToggle').checked = false;
+  fitBox(lesionBox);
+  text($('sceneStatus'), '变化聚焦 · 病灶响应区（非实测）');
+}
 function showAllCells() {
   if (state.viewMode !== 'cells') enterCellView(false);
   state.interactionFocus = false;
@@ -921,6 +931,7 @@ function pause() { state.playing = false; text($('playBtn'), '播放'); }
 function play() {
   if (state.evidenceMode !== 'model' || !state.data) return;
   if (state.frame >= state.variant.n_frames-1) { state.frame = 0; state.arrivalSeen = false; }
+  if ($('autoFocusChange').checked) focusChanges();
   state.playing = true; state.started = true; playStamp = performance.now(); playFrame = state.frame;
   text($('playBtn'), '暂停');
 }
@@ -1059,6 +1070,7 @@ $('timeline').addEventListener('input',e=>{if(state.evidenceMode!=='model')retur
 $('localBtn').addEventListener('click',()=>{if(state.viewMode==='cells')exitCellView();fitBox(lesionBox);});
 $('cellViewBtn').addEventListener('click',()=>enterCellView(false));
 $('interactionViewBtn').addEventListener('click',focusInteraction);
+$('focusChangeBtn').addEventListener('click',focusChanges);
 $('cellContextBtn').addEventListener('click',()=>{if(state.evidenceMode!=='model')return;enterCellView(false);fitBox(cellBox.clone().union(routeBox),cellViewDirection());text($('cellViewScope'),`血管—细胞同屏 · ${cellData.n_cells} 个细胞与单一路径；血流为示意`);});
 $('cellFocusBtn').addEventListener('click',()=>focusCellNeighbourhood());
 $('cellAllBtn').addEventListener('click',showAllCells);
@@ -1096,9 +1108,9 @@ window.__drugModels={
     visibleParticles:state.visibleParticles||0,particlesVisible:particles&&particles.visible,agentsVisible:agentMesh&&agentMesh.visible,visibleAgents:state.visibleAgents||0,vesselVisible:vessel&&vessel.visible,routeVisible:routeLine&&routeLine.visible,
     viewMode:state.viewMode,arrivalSeen:state.arrivalSeen,cellVisible:cellRoot&&cellRoot.visible,cellPanelVisible:!$('cellPanel').hidden,cellCount:cellData.n_cells,selectedCell:state.selectedCell,selectedCellId:cellData.cell_ids[state.selectedCell],selectedCellResponse:state.cellResponses[state.selectedCell]||0,selectedCellDisplacement:state.cellOffsets.length?Math.hypot(state.cellOffsets[state.selectedCell*3],state.cellOffsets[state.selectedCell*3+1],state.cellOffsets[state.selectedCell*3+2]):0,cellMotionMax:state.cellMotionMax,cellMotionLoaded:!!(state.data&&state.data.cellMotion),cellMotionEnabled:$('cellMotionToggle').checked,cellColorMode:$('cellColorMode').value,gene:$('geneSelect').value,cellViewScope:$('cellViewScope').textContent,
     lesionOpacity:lesion&&lesion.material.opacity,vesselOpacity:vessel&&vessel.material.opacity,cameraDistance:camera&&controls?camera.position.distanceTo(controls.target):0,cellVertices:cellMesh?cellMesh.geometry.attributes.position.count:0,trailSegments:state.trailSegments||0,interactionEdges:state.interactionEdges||0,interactionFocus:state.interactionFocus,interactionRingsVisible:interactionRings&&interactionRings.visible,interactionRingCount:interactionRings?interactionRings.children.length:0,interactionGuideVisible:!$('interactionGuide').hidden,interactionNarrative:$('interactionNarrative').textContent,distanceLabel:$('distanceAnchor').textContent,interactionDistance:state.interactionDistance,cd8Relative:state.cd8Relative,ifngRelative:state.ifngRelative,flowParticles:state.flowParticles||0,flowVisible:flowPoints&&flowPoints.visible,flowPositions:flowPoints&&flowPoints.visible?Array.from(flowPoints.geometry.attributes.position.array):[],
-    hemoPanelVisible:!$('hemoPanel').hidden&&getComputedStyle($('hemoPanel')).display!=='none',measuredSourceVisible:getComputedStyle($('measuredSource')).display!=='none',modelDetailsVisible:getComputedStyle($('modelDetails')).display!=='none',qspControlsVisible:getComputedStyle($('qspCellControls')).display!=='none',responseOptionDisabled:$('responseColorOption').disabled,playDisabled:$('playBtn').disabled,sceneStatus:$('sceneStatus').textContent,lymphGap:$('lymphGap').textContent,focusPair:interactionData.pairs[interactionData.focus_pair],errors:window.__drugErrors.slice()
+    hemoPanelVisible:!$('hemoPanel').hidden&&getComputedStyle($('hemoPanel')).display!=='none',measuredSourceVisible:getComputedStyle($('measuredSource')).display!=='none',modelDetailsVisible:getComputedStyle($('modelDetails')).display!=='none',qspControlsVisible:getComputedStyle($('qspCellControls')).display!=='none',responseOptionDisabled:$('responseColorOption').disabled,playDisabled:$('playBtn').disabled,autoFocusChange:$('autoFocusChange').checked,sceneStatus:$('sceneStatus').textContent,lymphGap:$('lymphGap').textContent,focusPair:interactionData.pairs[interactionData.focus_pair],errors:window.__drugErrors.slice()
   }),
-  selectMode,loadVariant,play,pause,setEvidenceMode,enterCellView,exitCellView,selectCell,focusCellNeighbourhood,focusInteraction,showAllCells,
+  selectMode,loadVariant,play,pause,setEvidenceMode,enterCellView,exitCellView,selectCell,focusCellNeighbourhood,focusInteraction,focusChanges,showAllCells,
   setCellColor:(mode,gene)=>{$('cellColorMode').value=mode;$('geneSelectWrap').hidden=mode!=='gene';if(gene)$('geneSelect').value=gene;updateCellColors();},
   cellScreenPosition:i=>{const p=new THREE.Vector3(...cellData.positions_um[i]);if(state.cellOffsets.length){p.x+=state.cellOffsets[i*3];p.y+=state.cellOffsets[i*3+1];p.z+=state.cellOffsets[i*3+2];}root.localToWorld(p);p.project(camera);const r=$('scene').getBoundingClientRect();return{x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2};},
   seek:f=>{if(state.evidenceMode!=='model')return;pause();state.started=true;setFrame(THREE.MathUtils.clamp(f,0,1)*(state.variant.n_frames-1),true);},

@@ -328,7 +328,7 @@
       </table></div>
       <div class="callout danger"><strong>QSP 外推边界：</strong>MDA_lung2 是 NSG 小鼠中的人源 MDA-MB-231 乳腺癌肺转移模型，不具备支持该人 NSCLC QSP 模型的完整免疫系统。这里只把同一 ROI 作为空间背景；所有免疫动态均为跨模型机制外推，不是本标本免疫实测。暴露是任意单位，区室均匀与峰值归一只是显示假设。</div>
       <p><a class="button primary" href="./drug_models.html">打开六类文献方法三维查看器</a> · 可机读产物：<a href="./data/hybrid/dynamics/drug_literature/manifest.json" target="_blank">manifest.json</a></p>
-      <div class="callout warning" id="evidence-separation"><strong>查看器按证据分层：</strong>首次打开默认进入“实测数据”，显示全部 654 个实测细胞的静态 ROI；不运行药物递送、免疫位移、血流或药效预测，也不显示示意血管和合成代理。只有手动点击“模型演示（非实测）”或具体模型方法后，才显示六类模型、时间轴、邻域推断和动态层；进入模型模式仍保持暂停，需另行点击播放。切回实测会停止并清零模型状态。</div>
+      <div class="callout warning" id="evidence-separation"><strong>查看器按证据分层：</strong>首次打开默认进入“实测数据”，显示全部 654 个实测细胞的静态 ROI；不运行药物递送、免疫位移、血流或药效预测，也不显示示意血管和合成代理。只有手动点击“模型演示（非实测）”或具体模型方法后，才显示六类模型、时间轴、邻域推断和动态层；进入模型模式仍保持暂停，需另行点击播放。切回实测会停止并清零模型状态。模型播放默认勾选“播放时自动聚焦变化”：QSP 拉近到固定 CD8—肿瘤细胞对，其他模型拉近到病灶响应区；也可点击“聚焦变化”重新对准，或关闭自动聚焦保留自由视角。</div>
       <h3 id="spatial-cell-response">7.5 单细胞空间组学与邻域响应：实测轮廓、表达和逐细胞依据</h3>
       <p>细胞层使用 Takano et al. 的人原发肺腺癌 <strong>Xenium_LUAD_No3</strong>（切片 0003418；实验 UUID ec653ebc-689f-4c46-ba68-a373a5417cd7；Nature Communications 2024，<a href="https://doi.org/10.1038/s41467-024-54671-7" target="_blank" rel="noopener">DOI</a>）。原标本有 150,055 个细胞；从既有 20,000 细胞处理子集固定选择一个混合肿瘤—免疫—间质连续 ROI，保留其中全部 <strong>654 个实测细胞</strong>，组合为 10 个显示类型，不生成新细胞。处理细胞通过既有 H&amp;E 正向变换回查原始 <span class="mono">cells.parquet</span>，最大身份映射误差为 0.000542 个 H&amp;E 显示像素。</p>
       <div class="figure-grid">
