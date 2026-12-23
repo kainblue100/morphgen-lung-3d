@@ -107,6 +107,34 @@
     }
   ],
   "focus_pair": 7,
+  "playback_focus": {
+    "tumour_cell": 224,
+    "cell_ids": [
+      224,
+      220,
+      223,
+      221,
+      262,
+      261,
+      236,
+      222,
+      260,
+      232,
+      386,
+      229,
+      258
+    ],
+    "moving_type_count": 4,
+    "moving_types": [
+      "CD4⁺ T",
+      "CD8⁺ T",
+      "Treg",
+      "其他 T／ILC"
+    ],
+    "moving_cell_count": 11,
+    "selection_rule": "Among measured tumour-cell 12-NN neighbourhoods, maximise the number of QSP-mapped immune types, then mapped immune-cell count, then cell index.",
+    "status": "FIXED_MEASURED_12NN_PLAYBACK_WINDOW; positions and neighbourhood are not resampled over time"
+  },
   "variants": {
     "qsp_control": {
       "distance_file": "qsp_control_interaction_distances.bin",

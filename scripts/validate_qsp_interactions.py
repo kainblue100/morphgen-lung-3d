@@ -46,6 +46,20 @@ for j, pair in enumerate(data["pairs"]):
     nearest = np.linalg.norm(positions[types == 0] - positions[immune], axis=1).min()
     check(abs(pair["initial_distance_um"]-nearest) < 1e-6, f"pair {j} initial distance equals measured nearest-neighbour distance")
 check(data["focus_pair"] == 7 and data["pairs"][7]["immune_cell"] == 412 and data["pairs"][7]["tumour_cell"] == 411, "stable documented focus pair")
+focus = data["playback_focus"]
+moving_labels = set(motion_manifest["type_mapping"])
+candidates = []
+for cell_i in np.flatnonzero(types == 0):
+    ids = [int(cell_i)] + [int(j) for j in cells["neighbourhood"]["neighbor_ids_local"][cell_i]]
+    cell_types = {cells["type_labels"][int(types[j])] for j in ids}
+    moving_types = sorted(cell_types & moving_labels)
+    immune_count = sum(cells["type_labels"][int(types[j])] in moving_labels for j in ids)
+    candidates.append((len(moving_types), immune_count, int(cell_i), ids, moving_types))
+expected = max(candidates)
+check(focus["tumour_cell"] == expected[2] and focus["cell_ids"] == expected[3], "playback focus reproduces the deterministic measured 12-NN selection")
+check(expected[:3] == (4, 11, 224), "stable playback neighbourhood has four mapped immune types and eleven moving cells around tumour 224", expected[:3])
+check(focus["moving_type_count"] == len(expected[4]) == 4 and focus["moving_types"] == expected[4], "playback focus retains the four QSP-mapped immune types")
+check(len(focus["cell_ids"]) == len(set(focus["cell_ids"])) == 13 and focus["moving_cell_count"] == 11, "playback focus contains thirteen unique measured cells and eleven moving immune cells")
 check(data["blood_flow"]["particle_count"] == len(data["blood_flow"]["phases"]) == 64, "64 precomputed flow phases")
 phases = np.asarray(data["blood_flow"]["phases"])
 check(np.all((phases >= 0) & (phases < 1)), "flow phases lie in the unit interval")

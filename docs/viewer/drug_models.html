@@ -217,7 +217,7 @@
         <div class="transport-row"><button id="playBtn" disabled>播放</button><button id="resetBtn">重置</button><select id="speed" aria-label="播放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
         <label for="timeline" class="sr-only">模型时间</label><input id="timeline" type="range" min="0" max="1000" step="1" value="0">
         <div id="timeLabel">0 / 0</div>
-        <label class="cell-motion-toggle" title="QSP 聚焦 CD8—肿瘤细胞对，其他模型聚焦病灶响应区"><input type="checkbox" id="autoFocusChange" checked> 播放时自动聚焦变化</label>
+        <label class="cell-motion-toggle" title="QSP 播放进入肿瘤内部，显示全部细胞及多类型免疫轨迹；其他模型聚焦病灶响应区"><input type="checkbox" id="autoFocusChange" checked> 播放时自动聚焦变化</label>
       </div>
     </div>
   </section>
@@ -665,7 +665,7 @@ function updateInteractionOverlay() {
 function updateSpatialRelations() {
   if (!trailLines || !interactionLines || !flowPoints || !state.variant) return;
   trailLines.visible = false; interactionLines.visible = false;
-  trailLines.geometry.setDrawRange(0,0); state.trailSegments = 0; state.interactionEdges = 0;
+  trailLines.geometry.setDrawRange(0,0); state.trailSegments = 0; state.trailCellCount = 0; state.trailCellTypes = []; state.trailEndpointMaxError = 0;
   const qsp = state.evidenceMode === 'model' && state.variant.mode === 'qsp' && state.data && state.data.cellMotion && state.data.interactionDistances;
   const inCells = state.viewMode === 'cells';
   interactionRings.visible = !!(qsp && inCells && state.interactionFocus);
@@ -685,6 +685,41 @@ function updateSpatialRelations() {
     state.cd8Relative = driver.cd8_relative_to_initial[f0]+(driver.cd8_relative_to_initial[f1]-driver.cd8_relative_to_initial[f0])*u;
     state.ifngRelative = driver.ifng_relative_to_initial[f0]+(driver.ifng_relative_to_initial[f1]-driver.ifng_relative_to_initial[f0])*u;
     updateInteractionReadout();
+  }
+  const showTrails = !!(qsp && inCells && !state.interactionFocus && state.started && state.frame > 0 && $('cellMotionToggle').checked);
+  if (showTrails) {
+    const positions = trailLines.geometry.attributes.position.array, colors = trailLines.geometry.attributes.color.array;
+    const start = Math.max(0,state.frame-TRAIL_FRAME_SPAN), previous = new THREE.Vector3(), current = new THREE.Vector3(), expected = new THREE.Vector3();
+    const types = new Set(); let vertex = 0, segments = 0, trailCells = 0;
+    for (let i=0;i<cellData.n_cells;i++) {
+      const displacement = Math.hypot(state.cellOffsets[i*3],state.cellOffsets[i*3+1],state.cellOffsets[i*3+2]);
+      if (displacement < .02) continue;
+      const baseColor = new THREE.Color(cellData.type_colors[cellData.type_index[i]]).lerp(new THREE.Color(0xe8fff8),.30);
+      for (let step=0;step<TRAIL_STEPS;step++) {
+        const frame = start+(state.frame-start)*step/(TRAIL_STEPS-1);
+        motionPosition(i,frame,current);
+        if (step>0) {
+          const fade = .32+.68*step/(TRAIL_STEPS-1);
+          for (const point of [previous,current]) {
+            positions[vertex*3]=point.x; positions[vertex*3+1]=point.y; positions[vertex*3+2]=point.z;
+            colors[vertex*3]=baseColor.r*fade; colors[vertex*3+1]=baseColor.g*fade; colors[vertex*3+2]=baseColor.b*fade; vertex++;
+          }
+          segments++;
+        }
+        previous.copy(current);
+      }
+      expected.set(...cellData.positions_um[i]); expected.x+=state.cellOffsets[i*3]; expected.y+=state.cellOffsets[i*3+1]; expected.z+=state.cellOffsets[i*3+2];
+      state.trailEndpointMaxError = Math.max(state.trailEndpointMaxError,current.distanceTo(expected));
+      trailCells++; types.add(cellData.type_labels[cellData.type_index[i]]);
+    }
+    trailLines.geometry.attributes.position.needsUpdate = true; trailLines.geometry.attributes.color.needsUpdate = true;
+    trailLines.geometry.setDrawRange(0,vertex); trailLines.visible = segments>0;
+    state.trailSegments = segments; state.trailCellCount = trailCells; state.trailCellTypes = [...types];
+  }
+  if (qsp) {
+    text($('cellMotionNote'), showTrails
+      ? `原坐标保持不变；当前 ${state.trailCellCount} 个细胞显示最近 ${TRAIL_FRAME_SPAN} 帧的 QSP 位移轨迹，最大位移 ${state.cellMotionMax.toFixed(2)} µm。轨迹非实测。`
+      : '模型驱动：部分免疫细胞按服务器预计算 QSP 轨迹位移（≤12 µm）；不是实测细胞追踪，不改变原始坐标。');
   }
   const flowActive = state.evidenceMode === 'model' && state.mode && state.mode.id === 'qsp' && $('bloodFlowToggle').checked && $('routeToggle').checked;
   flowPoints.visible = !!flowActive;
@@ -785,9 +820,36 @@ function focusInteraction() {
   text($('cellViewScope'), `CD8—肿瘤互作特写 · ${cellData.cell_ids[pair.immune_cell]} ↔ ${cellData.cell_ids[pair.tumour_cell]} · 其他细胞压暗`);
   updateSpatialRelations(); updateCellColors();
 }
+function focusQspPlayback() {
+  if (state.evidenceMode !== 'model' || !state.variant || state.variant.mode !== 'qsp') return;
+  if (state.viewMode !== 'cells') enterCellView(false);
+  state.interactionFocus = false;
+  const focus = interactionData.playback_focus;
+  if (focus) {
+    selectCell(focus.tumour_cell);
+    const box = new THREE.Box3(), normal = new THREE.Vector3(...cellData.mapping.target_normal);
+    for (const id of focus.cell_ids) for (const point of cellData.cell_outlines_um[id]) {
+      const p = new THREE.Vector3(...point);
+      box.expandByPoint(p.clone().addScaledVector(normal,-cellData.mapping.cell_display_height_um*.5));
+      box.expandByPoint(p.addScaledVector(normal,cellData.mapping.cell_display_height_um*.5));
+    }
+    if (state.data && state.data.cellMotion) for (const id of focus.cell_ids) for (let step=0;step<12;step++) {
+      const p = motionPosition(id,(state.variant.n_frames-1)*step/11,new THREE.Vector3());
+      box.expandByPoint(p.clone().addScaledVector(normal,-cellData.mapping.cell_display_height_um*.5));
+      box.expandByPoint(p.addScaledVector(normal,cellData.mapping.cell_display_height_um*.5));
+    }
+    box.expandByScalar(6);
+    fitBox(box,cellViewDirection(),.0001);
+    text($('cellViewScope'),`肿瘤内部动态 · 实测 12-NN 邻域 ${focus.cell_ids.length} 个细胞 · ${focus.moving_type_count} 类免疫轨迹 · 全部 ${cellData.n_cells} 个位置保留`);
+  } else {
+    showAllCells();
+  }
+  text($('sceneStatus'),'QSP 肿瘤内部 · 保留原始空间邻域，显示模型位移轨迹');
+  updateCellMotionFromState(); updateSpatialRelations(); updateCellColors();
+}
 function focusChanges() {
   if (state.evidenceMode !== 'model' || !state.variant) return;
-  if (state.variant.mode === 'qsp') { focusInteraction(); return; }
+  if (state.variant.mode === 'qsp') { focusQspPlayback(); return; }
   if (state.viewMode === 'cells') exitCellView();
   lung.visible = false; $('lungToggle').checked = false;
   fitBox(lesionBox);
@@ -932,10 +994,10 @@ async function loadVariant(id) {
   }
 }
 function pause() { state.playing = false; text($('playBtn'), '播放'); }
-function play() {
+function play(applyAutoFocus = true) {
   if (state.evidenceMode !== 'model' || !state.data) return;
   if (state.frame >= state.variant.n_frames-1) { state.frame = 0; state.arrivalSeen = false; }
-  if ($('autoFocusChange').checked) focusChanges();
+  if (applyAutoFocus && $('autoFocusChange').checked) focusChanges();
   state.playing = true; state.started = true; playStamp = performance.now(); playFrame = state.frame;
   text($('playBtn'), '暂停');
 }
@@ -981,7 +1043,10 @@ function setFrame(value, force = false) {
   updateCellResponses();
   if (state.started && !state.arrivalSeen && v.n_particles && v.mode !== 'spac' && state.exposureMean > .02) {
     state.arrivalSeen = true;
-    if ($('autoCellToggle').checked) { if (v.mode === 'qsp') focusInteraction(); else enterCellView(true); }
+    if ($('autoCellToggle').checked) {
+      if (v.mode === 'qsp') { if (state.viewMode !== 'cells') focusQspPlayback(); }
+      else enterCellView(true);
+    }
   }
   updateCellMotionFromState(); updateSpatialRelations();
   if (state.viewMode === 'cells' && (force || Math.abs(f-state.lastChartFrame)>=1)) { updateCellColors(); updateCellReadout(); }
@@ -1084,7 +1149,7 @@ $('interactionPlayBtn').addEventListener('click',()=>{
   focusInteraction();
   if (state.playing) { pause(); return; }
   if (state.frame >= state.variant.n_frames-1) { state.started=false; state.arrivalSeen=false; setFrame(0,true); focusInteraction(); }
-  play();
+  play(false);
 });
 $('cellMotionToggle').addEventListener('change',()=>{updateCellMotionFromState();updateSpatialRelations();updateCellReadout();});
 $('bloodFlowToggle').addEventListener('change',updateSpatialRelations);
@@ -1111,8 +1176,8 @@ window.__drugModels={
     evidenceMode:state.evidenceMode,mode:state.mode&&state.mode.id,variant:state.variant&&state.variant.id,frame:state.frame,playing:state.playing,started:state.started,exposureMean:state.exposureMean,viabilityMean:state.viabilityMean,
     visibleParticles:state.visibleParticles||0,particlesVisible:particles&&particles.visible,agentsVisible:agentMesh&&agentMesh.visible,visibleAgents:state.visibleAgents||0,vesselVisible:vessel&&vessel.visible,routeVisible:routeLine&&routeLine.visible,
     viewMode:state.viewMode,arrivalSeen:state.arrivalSeen,cellVisible:cellRoot&&cellRoot.visible,cellPanelVisible:!$('cellPanel').hidden,cellCount:cellData.n_cells,selectedCell:state.selectedCell,selectedCellId:cellData.cell_ids[state.selectedCell],selectedCellResponse:state.cellResponses[state.selectedCell]||0,selectedCellDisplacement:state.cellOffsets.length?Math.hypot(state.cellOffsets[state.selectedCell*3],state.cellOffsets[state.selectedCell*3+1],state.cellOffsets[state.selectedCell*3+2]):0,cellMotionMax:state.cellMotionMax,cellMotionLoaded:!!(state.data&&state.data.cellMotion),cellMotionEnabled:$('cellMotionToggle').checked,cellColorMode:$('cellColorMode').value,gene:$('geneSelect').value,cellViewScope:$('cellViewScope').textContent,
-    lesionOpacity:lesion&&lesion.material.opacity,vesselOpacity:vessel&&vessel.material.opacity,cameraDistance:camera&&controls?camera.position.distanceTo(controls.target):0,cellVertices:cellMesh?cellMesh.geometry.attributes.position.count:0,trailSegments:state.trailSegments||0,interactionEdges:state.interactionEdges||0,interactionFocus:state.interactionFocus,interactionRingsVisible:interactionRings&&interactionRings.visible,interactionRingCount:interactionRings?interactionRings.children.length:0,interactionGuideVisible:!$('interactionGuide').hidden,interactionNarrative:$('interactionNarrative').textContent,distanceLabel:$('distanceAnchor').textContent,interactionDistance:state.interactionDistance,cd8Relative:state.cd8Relative,ifngRelative:state.ifngRelative,flowParticles:state.flowParticles||0,flowVisible:flowPoints&&flowPoints.visible,flowPositions:flowPoints&&flowPoints.visible?Array.from(flowPoints.geometry.attributes.position.array):[],
-    hemoPanelVisible:!$('hemoPanel').hidden&&getComputedStyle($('hemoPanel')).display!=='none',measuredSourceVisible:getComputedStyle($('measuredSource')).display!=='none',modelDetailsVisible:getComputedStyle($('modelDetails')).display!=='none',qspControlsVisible:getComputedStyle($('qspCellControls')).display!=='none',responseOptionDisabled:$('responseColorOption').disabled,playDisabled:$('playBtn').disabled,autoFocusChange:$('autoFocusChange').checked,sceneStatus:$('sceneStatus').textContent,lymphGap:$('lymphGap').textContent,focusPair:interactionData.pairs[interactionData.focus_pair],errors:window.__drugErrors.slice()
+    lesionOpacity:lesion&&lesion.material.opacity,vesselOpacity:vessel&&vessel.material.opacity,cameraDistance:camera&&controls?camera.position.distanceTo(controls.target):0,cellVertices:cellMesh?cellMesh.geometry.attributes.position.count:0,trailSegments:state.trailSegments||0,trailCellCount:state.trailCellCount||0,trailCellTypes:state.trailCellTypes||[],trailVisible:trailLines&&trailLines.visible,trailEndpointMaxError:state.trailEndpointMaxError||0,interactionEdges:state.interactionEdges||0,interactionFocus:state.interactionFocus,interactionRingsVisible:interactionRings&&interactionRings.visible,interactionRingCount:interactionRings?interactionRings.children.length:0,interactionGuideVisible:!$('interactionGuide').hidden,interactionNarrative:$('interactionNarrative').textContent,distanceLabel:$('distanceAnchor').textContent,interactionDistance:state.interactionDistance,cd8Relative:state.cd8Relative,ifngRelative:state.ifngRelative,flowParticles:state.flowParticles||0,flowVisible:flowPoints&&flowPoints.visible,flowPositions:flowPoints&&flowPoints.visible?Array.from(flowPoints.geometry.attributes.position.array):[],
+    hemoPanelVisible:!$('hemoPanel').hidden&&getComputedStyle($('hemoPanel')).display!=='none',measuredSourceVisible:getComputedStyle($('measuredSource')).display!=='none',modelDetailsVisible:getComputedStyle($('modelDetails')).display!=='none',qspControlsVisible:getComputedStyle($('qspCellControls')).display!=='none',responseOptionDisabled:$('responseColorOption').disabled,playDisabled:$('playBtn').disabled,autoFocusChange:$('autoFocusChange').checked,sceneStatus:$('sceneStatus').textContent,lymphGap:$('lymphGap').textContent,focusPair:interactionData.pairs[interactionData.focus_pair],playbackFocus:interactionData.playback_focus,errors:window.__drugErrors.slice()
   }),
   selectMode,loadVariant,play,pause,setEvidenceMode,enterCellView,exitCellView,selectCell,focusCellNeighbourhood,focusInteraction,focusChanges,showAllCells,
   setCellColor:(mode,gene)=>{$('cellColorMode').value=mode;$('geneSelectWrap').hidden=mode!=='gene';if(gene)$('geneSelect').value=gene;updateCellColors();},

@@ -35,6 +35,23 @@ def main():
                 "immune_type": label, "initial_nearest": True,
                 "initial_distance_um": float(distances[nearest]),
             })
+    moving_labels = set(motion_manifest["type_mapping"])
+    neighbourhood = cells["neighbourhood"]
+    candidates = []
+    for cell_i in tumour:
+        ids = [int(cell_i)] + [int(j) for j in neighbourhood["neighbor_ids_local"][cell_i]]
+        cell_types = {cells["type_labels"][int(types[j])] for j in ids}
+        moving_types = sorted(cell_types & moving_labels)
+        immune_count = sum(cells["type_labels"][int(types[j])] in moving_labels for j in ids)
+        candidates.append((len(moving_types), immune_count, int(cell_i), ids, moving_types))
+    _, _, playback_cell, playback_ids, playback_types = max(candidates)
+    playback_focus = {
+        "tumour_cell": playback_cell, "cell_ids": playback_ids,
+        "moving_type_count": len(playback_types), "moving_types": playback_types,
+        "moving_cell_count": sum(cells["type_labels"][int(types[j])] in moving_labels for j in playback_ids),
+        "selection_rule": "Among measured tumour-cell 12-NN neighbourhoods, maximise the number of QSP-mapped immune types, then mapped immune-cell count, then cell index.",
+        "status": "FIXED_MEASURED_12NN_PLAYBACK_WINDOW; positions and neighbourhood are not resampled over time",
+    }
     output = {
         "schema": "morphgen.qsp-cell-neighbourhood-and-haemodynamic-reference.v1",
         "generated_by": "scripts/build_qsp_interactions.py",
@@ -45,6 +62,7 @@ def main():
         "distance_status": "Distance between mapped display centroids after model-driven display offsets; not cell-surface contact or an immune synapse.",
         "pairs": pairs,
         "focus_pair": None,
+        "playback_focus": playback_focus,
         "variants": {},
         "blood_flow": {
             "status": "SCHEMATIC_TRACER_ON_EXISTING_SPECIMEN_PATH_NOT_MEASURED_FLOW",
