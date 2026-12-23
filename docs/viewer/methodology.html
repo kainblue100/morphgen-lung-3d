@@ -368,6 +368,7 @@
         <li><strong>三图对照：</strong>左图为非靶向对照，中图为目标 sgRNA，右图只在与中图相同的扰动位置上绘制局部 25-NN 组间差；表达与差值色标分开，不把局部差值当作配对变化。</li>
         <li><strong>显示与统计分离：</strong>服务器每组最多抽样 4,000 个位置，本次四组均未触发抽样上限；均值和 Δ 始终使用全部合格位置。浏览器三图共用合并坐标的 1%–99% 稳健显示窗，窗外远端点仅不绘制，不从数据或统计中删除。</li>
         <li><strong>可追溯产物：</strong>轻量 JSON 保存样本、平台、坐标、16 基因表达、局部差值、质控规则、统计和 4 个源文件 SHA-256；大型原始矩阵仅保留在服务器，不进入 GitHub。</li>
+        <li><strong>中心肿瘤播放特写：</strong>服务器从现有三维合成代理中选取最靠近肿瘤显示质心的 72 个固定代理确定 ROI；播放自动放大进入该区域，病灶转为半透明，并为全部移动免疫代理绘制最近 24 帧、12 个采样点的轨迹。41 帧 × 240 个代理的源坐标不改动，浏览器只做帧间插值；外围轨迹可缩小查看。镜头 ROI 与源文件哈希保存在 <a href="./data/hybrid/dynamics/spac_perturbation/playback_focus.json" target="_blank">playback_focus.json</a>。</li>
       </ol>
       <div class="callout warning"><strong>证据边界：</strong>该实测面板与上方 MDA_lung2 三维代理严格分离；SPAC-seq 两组数据均不是 MDA_lung2，也不是同标本配准层。当前只报告描述性组间差，不计算 P 值、FDR、显著性或因果效应；Cd44 结果不得表述为已验证敲除效率。三维动画、肿瘤趋势和药物响应仍是非实测模型。</div>
       <p><a class="button primary" href="./drug_models.html">打开实测扰动空间表达面板</a> · 可机读产物：<a href="./data/hybrid/dynamics/spac_perturbation/spatial_expression.json" target="_blank">spatial_expression.json</a></p>

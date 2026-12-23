@@ -217,7 +217,7 @@
         <div class="transport-row"><button id="playBtn" disabled>播放</button><button id="resetBtn">重置</button><select id="speed" aria-label="播放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
         <label for="timeline" class="sr-only">模型时间</label><input id="timeline" type="range" min="0" max="1000" step="1" value="0">
         <div id="timeLabel">0 / 0</div>
-        <label class="cell-motion-toggle" title="QSP 播放进入肿瘤内部，显示全部细胞及多类型免疫轨迹；其他模型聚焦病灶响应区"><input type="checkbox" id="autoFocusChange" checked> 播放时自动聚焦变化</label>
+        <label class="cell-motion-toggle" title="QSP 播放进入实测细胞邻域；SPAC 播放进入中心肿瘤 ROI 并显示非实测代理轨迹；其他模型聚焦病灶响应区"><input type="checkbox" id="autoFocusChange" checked> 播放时自动聚焦变化</label>
       </div>
     </div>
   </section>
@@ -296,6 +296,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { initSpacPerturbationPanel, updateSpacPerturbationPanel } from './spac_perturbation.js';
+import { createSpacPlayback } from './spac_playback.js';
 
 const D = './data/hybrid/';
 const DD = D + 'dynamics/';
@@ -305,7 +306,7 @@ const cache = new Map();
 let renderer, scene, camera, controls, root, lesion, vessel, routeLine, lung, particles, agentMesh;
 let lesionBox, routeBox, lungBox, localBox, fullBox, cellBox;
 let cellRoot, cellMesh, nucleusMesh, cellFaceCells, trailLines, interactionLines, flowPoints, interactionRings;
-let particleAlpha, particleKind;
+let particleAlpha, particleKind, spacPlayback;
 const TRAIL_STEPS = 12;
 const TRAIL_FRAME_SPAN = 24;
 const agentDummy = new THREE.Object3D();
@@ -345,10 +346,10 @@ function meshGeometry(buffer) {
 function text(el, value) { el.textContent = value == null ? '' : String(value); }
 function escapeHTML(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-const [manifest, demo, cellData, cellMotionManifest, interactionData] = await Promise.all([
+const [manifest, demo, cellData, cellMotionManifest, interactionData, spacFocusData] = await Promise.all([
   fetchJSON(DD + 'drug_literature/manifest.json'), fetchJSON(DD + 'mda_demo.json'),
   fetchJSON(D + 'spatial_cell_response/manifest.json'), fetchJSON(D + 'spatial_cell_response/qsp_cell_motion.json'),
-  fetchJSON(D + 'spatial_cell_response/qsp_interaction_reference.json')
+  fetchJSON(D + 'spatial_cell_response/qsp_interaction_reference.json'), fetchJSON(DD + 'spac_perturbation/playback_focus.json')
 ]);
 text($('specimenInfo'), '');
 $('specimenInfo').innerHTML = `<b>标本：</b>${escapeHTML(manifest.geometry.specimen)}<br><b>数据集：</b>${escapeHTML(manifest.geometry.dataset)}<br><b>性质：</b>NSG 小鼠中的人源 MDA-MB-231 乳腺癌肺转移模型，不是人原发肺腺癌。<br><b>病灶：</b><code>${escapeHTML(manifest.geometry.target)}</code><br><b>路径：</b><code>${escapeHTML(manifest.geometry.path)}</code><br><b>长度：</b>${manifest.geometry.length_um.toFixed(2)} µm<br><b>坐标：</b>全 MDA 物理 xyz，µm<div class="evidence-key"><span class="tag">实测／分割几何</span><span class="tag">文献参数</span><span class="tag">降阶计算</span><span class="tag">跨标本 Xenium 细胞层</span></div>`;
@@ -439,6 +440,7 @@ async function loadGeometry() {
   root.scale.setScalar(scale); root.position.copy(center).multiplyScalar(-scale);
   root.updateMatrixWorld(true);
   initParticles(); initAgents(); initCells(); initInteractionLayers(); initBloodFlow();
+  spacPlayback = createSpacPlayback({ THREE, root, focusData: spacFocusData, getContext: () => ({ state, lesion, vessel, routeLine, lung }), fitBox });
 }
 function initParticles() {
   const g = new THREE.BufferGeometry();
@@ -664,6 +666,7 @@ function updateInteractionOverlay() {
 }
 function updateSpatialRelations() {
   if (!trailLines || !interactionLines || !flowPoints || !state.variant) return;
+  spacPlayback.update();
   trailLines.visible = false; interactionLines.visible = false;
   trailLines.geometry.setDrawRange(0,0); state.trailSegments = 0; state.trailCellCount = 0; state.trailCellTypes = []; state.trailEndpointMaxError = 0;
   const qsp = state.evidenceMode === 'model' && state.variant.mode === 'qsp' && state.data && state.data.cellMotion && state.data.interactionDistances;
@@ -851,6 +854,12 @@ function focusChanges() {
   if (state.evidenceMode !== 'model' || !state.variant) return;
   if (state.variant.mode === 'qsp') { focusQspPlayback(); return; }
   if (state.viewMode === 'cells') exitCellView();
+  if (state.variant.mode === 'spac') {
+    spacPlayback.focus();
+    text($('sceneStatus'), 'SPAC 中心肿瘤 ROI · 保留源轨迹 · 非实测细胞迁移');
+    return;
+  }
+  spacPlayback.clear();
   lung.visible = false; $('lungToggle').checked = false;
   fitBox(lesionBox);
   text($('sceneStatus'), '变化聚焦 · 病灶响应区（非实测）');
@@ -962,6 +971,7 @@ async function selectMode(id) {
   if (state.evidenceMode) setEvidenceMode('model');
   if (state.mode && state.mode.id === id && state.variant) return;
   pause(); state.mode = manifest.modes.find(m => m.id === id);
+  if (id !== 'spac') $('spacPanel').hidden = true;
   const select = $('variantSelect'); select.innerHTML = '';
   for (const vid of state.mode.variants) {
     const v = manifest.variants.find(x => x.id === vid);
