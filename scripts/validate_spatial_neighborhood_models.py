@@ -85,9 +85,26 @@ for vid, row in rows.items():
     if not has_drug:
         check(vid+'_no_drug_no_delivery', not row['has_drug_tracers'] and np.all(decoded[:,:,0]==0) and np.all(tracer_states==3) and np.all(tracers==0), 'zero exposure, zero tracer positions, hidden tracer state')
     else:
-        check(vid+'_drug_tracer_declaration', row['has_drug_tracers'] and T==48 and np.any(tracer_states<3), {'tracers':T,'active_states':int(np.sum(tracer_states<3))})
-        xyz = tracers.reshape(-1,3)[tracer_states<3]
-        check(vid+'_interpolation_bounds', len(xyz)>0 and np.all(xyz>=np.minimum(site,positions.min(axis=0))-1e-3) and np.all(xyz<=np.maximum(site,positions.max(axis=0))+1e-3), 'active display points lie within the site-to-ROI coordinate bounds; inactive slots are zero')
+        check(vid+'_drug_tracer_declaration', row['has_drug_tracers'] and T==48 and np.any(tracer_states<3) and np.any(tracer_states==2), {'tracers':T,'active_states':int(np.sum(tracer_states<3)),'arrived_states':int(np.sum(tracer_states==2))})
+        particle_indices = np.asarray(row['tracer_source_particle_indices'],dtype=int)
+        source_pos = np.fromfile(DYN/v['particle_file'],dtype='<f4').reshape(F,v['n_particles'],3)
+        source_state = np.fromfile(DYN/v['particle_state_file'],dtype=np.uint8).reshape(F,v['n_particles'])
+        expected_pos = np.zeros((F,T,3),dtype=np.float32); expected_state = np.full((F,T),3,dtype=np.uint8)
+        for j,particle_index in enumerate(particle_indices):
+            active = (source_state[:,particle_index]==1)|(source_state[:,particle_index]==2)
+            expected_pos[:,j,:] = np.where(active[:,None],source_pos[:,particle_index,:],0.0)
+            expected_state[:,j] = np.where(active,source_state[:,particle_index],3)
+        reshaped = tracers.reshape(F,T,3)
+        reshaped_states = tracer_states.reshape(F,T)
+        position_equal = np.array_equal(reshaped,expected_pos)
+        state_equal = np.array_equal(reshaped_states,expected_state)
+        difference_indices = np.argwhere(reshaped_states!=expected_state)
+        difference_examples = [{'frame_tracer':index.tolist(),'actual':int(reshaped_states[tuple(index)]),'expected':int(expected_state[tuple(index)]),'particle':int(particle_indices[index[1]])} for index in difference_indices[:6]]
+        check(vid+'_exact_original_path_subset', position_equal and state_equal, {'position_equal':bool(position_equal),'state_equal':bool(state_equal),'max_position_error':float(np.abs(reshaped-expected_pos).max()),'state_differences':int(np.sum(reshaped_states!=expected_state)),'examples':difference_examples,'note':'local tracers exactly reuse original method particle coordinates and c3-to-cell states; no straight-line interpolation'})
+        arrived = reshaped_states==2
+        target = np.broadcast_to(positions[np.asarray(row['tracer_target_cell_indices'],dtype=int)][None,:,:],(F,T,3))
+        arrival_error = float(np.linalg.norm(reshaped[arrived]-target[arrived],axis=1).max()) if arrived.any() else None
+        check(vid+'_arrival_at_declared_cell', arrived.any() and arrival_error<=.002, {'max_error_um':arrival_error,'target_cell_indices':row['tracer_target_cell_indices']})
     if mode=='spac': check(vid+'_spac_not_drug', v['n_particles']==0 and np.all(decoded[:,:,0]==0), 'spatial CRISPR has no drug delivery')
     if vid=='qsp_control': check(vid+'_control_no_response_or_activation', np.all(decoded==0), 'control has no exposure, response, or immune activation')
     if vid=='qsp_immune_low': check(vid+'_no_invented_tumour_kill', float(decoded[:,:,1].max())==0 and act[-1]>1, {'activity_last':float(act[-1]),'response_max':float(decoded[:,:,1].max())})

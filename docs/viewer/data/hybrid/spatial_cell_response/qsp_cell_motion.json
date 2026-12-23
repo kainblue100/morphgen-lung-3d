@@ -53,11 +53,11 @@
       ],
       "dtype": "float32-little-endian",
       "layout": "frame,cell,xyz-display-offset",
-      "sha256": "d656d97551e71421b2bab0108b9aef440c571cc40466888fcc646cf10ad9771d",
+      "sha256": "3a8263a4285b46350c6fecaf5891623e7f4be8b6b69607687800de34b26f0835",
       "source_agent_file": "drug_literature/qsp_control_agents.bin",
-      "source_agent_sha256": "a734decbf0ef13b3af3bd259dc963858159cd71f6a70001079e1e2b6d74c0742",
+      "source_agent_sha256": "4da581c8bc190959b13550d658c1fde672a5467a12bf16589764ac5c006e998e",
       "moving_cells_final": 240,
-      "max_displacement_um": 12.000000000000002,
+      "max_displacement_um": 11.484283890972362,
       "type_stats": {
         "肿瘤细胞": {
           "cells": 294,
@@ -67,8 +67,8 @@
         "CD8⁺ T": {
           "cells": 10,
           "moving_cells_final": 10,
-          "median_final_displacement_um": 0.36592195336689737,
-          "max_displacement_um": 0.6094049243545289,
+          "median_final_displacement_um": 0.35346667809586085,
+          "max_displacement_um": 0.5871503650699424,
           "qsp_groups": [
             1
           ],
@@ -77,8 +77,8 @@
         "CD4⁺ T": {
           "cells": 38,
           "moving_cells_final": 38,
-          "median_final_displacement_um": 0.19781677783228324,
-          "max_displacement_um": 0.32073792062021,
+          "median_final_displacement_um": 0.23758137215132086,
+          "max_displacement_um": 0.35861374682639174,
           "qsp_groups": [
             1
           ],
@@ -87,8 +87,8 @@
         "Treg": {
           "cells": 4,
           "moving_cells_final": 4,
-          "median_final_displacement_um": 0.674131024572341,
-          "max_displacement_um": 0.8071136299938841,
+          "median_final_displacement_um": 0.4056746211886765,
+          "max_displacement_um": 0.8268133420175456,
           "qsp_groups": [
             2
           ],
@@ -97,8 +97,8 @@
         "其他 T／ILC": {
           "cells": 185,
           "moving_cells_final": 185,
-          "median_final_displacement_um": 0.1776631770505096,
-          "max_displacement_um": 0.3293334510021672,
+          "median_final_displacement_um": 0.19782572196178877,
+          "max_displacement_um": 0.2954572817667427,
           "qsp_groups": [
             1
           ],
@@ -127,8 +127,8 @@
         "髓系细胞": {
           "cells": 3,
           "moving_cells_final": 3,
-          "median_final_displacement_um": 12.0,
-          "max_displacement_um": 12.000000000000002,
+          "median_final_displacement_um": 3.086626136670102,
+          "max_displacement_um": 11.484283890972362,
           "qsp_groups": [
             3,
             4,
@@ -147,11 +147,11 @@
       ],
       "dtype": "float32-little-endian",
       "layout": "frame,cell,xyz-display-offset",
-      "sha256": "6713b382892bbbdce4c7f76b044ac673f4ccb925269c2b969030160582074beb",
+      "sha256": "ac934dcc2a9689518be57bc77d7ebfb26aff3c6bbd32485894d4b20acfe98815",
       "source_agent_file": "drug_literature/qsp_immune_low_agents.bin",
       "source_agent_sha256": "14bd8e0820f05d5525a186e3fb5ba97e39d57ab444a815b0ffb7580561c0dd7b",
       "moving_cells_final": 240,
-      "max_displacement_um": 12.000000000000002,
+      "max_displacement_um": 11.40889670258154,
       "type_stats": {
         "肿瘤细胞": {
           "cells": 294,
@@ -161,8 +161,8 @@
         "CD8⁺ T": {
           "cells": 10,
           "moving_cells_final": 10,
-          "median_final_displacement_um": 9.36070045289464,
-          "max_displacement_um": 12.000000000000002,
+          "median_final_displacement_um": 8.826502626799869,
+          "max_displacement_um": 11.40889670258154,
           "qsp_groups": [
             1
           ],
@@ -171,8 +171,8 @@
         "CD4⁺ T": {
           "cells": 38,
           "moving_cells_final": 38,
-          "median_final_displacement_um": 5.528084959478672,
-          "max_displacement_um": 7.183542220819768,
+          "median_final_displacement_um": 5.311075915947429,
+          "max_displacement_um": 6.2832314679307535,
           "qsp_groups": [
             1
           ],
@@ -181,8 +181,8 @@
         "Treg": {
           "cells": 4,
           "moving_cells_final": 4,
-          "median_final_displacement_um": 1.552201211138267,
-          "max_displacement_um": 2.0214458067711956,
+          "median_final_displacement_um": 0.8016430023137268,
+          "max_displacement_um": 1.7537542326033142,
           "qsp_groups": [
             2
           ],
@@ -191,8 +191,8 @@
         "其他 T／ILC": {
           "cells": 185,
           "moving_cells_final": 185,
-          "median_final_displacement_um": 3.8579988260278864,
-          "max_displacement_um": 6.445562733358716,
+          "median_final_displacement_um": 4.29843785921005,
+          "max_displacement_um": 5.147737552925347,
           "qsp_groups": [
             1
           ],
@@ -221,8 +221,8 @@
         "髓系细胞": {
           "cells": 3,
           "moving_cells_final": 3,
-          "median_final_displacement_um": 6.610876880959683,
-          "max_displacement_um": 6.920818280963459,
+          "median_final_displacement_um": 7.312019515737119,
+          "max_displacement_um": 8.435288168622828,
           "qsp_groups": [
             3,
             4,
@@ -241,11 +241,11 @@
       ],
       "dtype": "float32-little-endian",
       "layout": "frame,cell,xyz-display-offset",
-      "sha256": "7d9d1b4e6bee6a42445d09548487426c6f4b96f1c36be288dc280f2a09243638",
+      "sha256": "62957d0f51ae632f49a3cb10bc230360bbd6c836488b8041e03a766ac4c293d5",
       "source_agent_file": "drug_literature/qsp_immune_high_agents.bin",
       "source_agent_sha256": "1a75d5deb38173eee2fdf61503be1f210cd39ad71d97c2d3b2031911cf27d54d",
       "moving_cells_final": 240,
-      "max_displacement_um": 10.683558035441061,
+      "max_displacement_um": 7.364701933099158,
       "type_stats": {
         "肿瘤细胞": {
           "cells": 294,
@@ -255,8 +255,8 @@
         "CD8⁺ T": {
           "cells": 10,
           "moving_cells_final": 10,
-          "median_final_displacement_um": 4.336862638637827,
-          "max_displacement_um": 7.432721840755804,
+          "median_final_displacement_um": 4.3923303966865355,
+          "max_displacement_um": 7.364701933099158,
           "qsp_groups": [
             1
           ],
@@ -265,8 +265,8 @@
         "CD4⁺ T": {
           "cells": 38,
           "moving_cells_final": 38,
-          "median_final_displacement_um": 2.341402336478338,
-          "max_displacement_um": 4.877878145769598,
+          "median_final_displacement_um": 2.530705461148047,
+          "max_displacement_um": 3.980904828456509,
           "qsp_groups": [
             1
           ],
@@ -275,8 +275,8 @@
         "Treg": {
           "cells": 4,
           "moving_cells_final": 4,
-          "median_final_displacement_um": 1.3229176411830776,
-          "max_displacement_um": 1.6827918985594128,
+          "median_final_displacement_um": 1.3571798232121777,
+          "max_displacement_um": 1.686544551687967,
           "qsp_groups": [
             2
           ],
@@ -285,8 +285,8 @@
         "其他 T／ILC": {
           "cells": 185,
           "moving_cells_final": 185,
-          "median_final_displacement_um": 2.050716952769505,
-          "max_displacement_um": 4.606318650036957,
+          "median_final_displacement_um": 2.347900107416038,
+          "max_displacement_um": 4.154861057433619,
           "qsp_groups": [
             1
           ],
@@ -315,8 +315,8 @@
         "髓系细胞": {
           "cells": 3,
           "moving_cells_final": 3,
-          "median_final_displacement_um": 2.7516527427719057,
-          "max_displacement_um": 10.683558035441061,
+          "median_final_displacement_um": 4.500097580249034,
+          "max_displacement_um": 6.9288027417788705,
           "qsp_groups": [
             3,
             4,

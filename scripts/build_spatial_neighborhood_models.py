@@ -113,7 +113,16 @@ def sha256(path):
 tumour_indices = np.flatnonzero(tumour)
 if not len(tumour_indices):
     raise RuntimeError('No tumour cells in the measured ROI')
-tracer_targets = tumour_indices[np.linspace(0, len(tumour_indices)-1, min(48, len(tumour_indices)), dtype=int)]
+path_targets = np.asarray(demo.get('diffusion_path_targets', []), dtype=int)
+path_segments = demo.get('diffusion_path_segments', [])
+if len(path_targets) != 240 or len(path_segments) != len(path_targets):
+    raise RuntimeError('Expected 240 versioned c3-to-cell delivery paths')
+if not np.all(np.isin(path_targets, tumour_indices)):
+    raise RuntimeError('A delivery path target is not an existing measured tumour cell')
+# Use a deterministic subset of the exact original method particles. The local
+# close-up therefore cannot take a different route or jump directly to a cell.
+tracer_particle_indices = np.linspace(0, len(path_targets)-1, min(48, len(path_targets)), dtype=int)
+tracer_targets = path_targets[tracer_particle_indices]
 variant_records = []
 for variant in models['variants']:
     mode = variant['mode']
@@ -145,17 +154,21 @@ for variant in models['variants']:
     tracer_positions = np.zeros((F, len(tracer_targets), 3), dtype=np.float32)
     tracer_states = np.full((F, len(tracer_targets)), 3, dtype=np.uint8)
     if has_drug:
-        cumulative = np.maximum.accumulate(local_exposure[:, tracer_targets], axis=0)
-        progress = np.clip((cumulative-.005)/.12, 0, 1)
-        targets = positions[tracer_targets]
-        for fi in range(F):
-            moving = global_exposure[fi] > .02
-            for j in range(len(tracer_targets)):
-                if not moving:
-                    continue
-                u = float(progress[fi, j])
-                tracer_positions[fi, j] = site+(targets[j]-site)*u
-                tracer_states[fi, j] = 2 if u >= .999 else 1
+        particle_positions = np.fromfile(DYN/variant['particle_file'], dtype='<f4').reshape(F, len(path_targets), 3)
+        particle_states = np.fromfile(DYN/variant['particle_state_file'], dtype=np.uint8).reshape(F, len(path_targets))
+        for j, particle_index in enumerate(tracer_particle_indices):
+            states_for_particle = particle_states[:, particle_index]
+            active = (states_for_particle == 1) | (states_for_particle == 2)
+            # Whole-column np.where avoids a NumPy 2.3.5 mixed boolean/scalar
+            # advanced-assignment defect observed on the authorized server.
+            tracer_positions[:, j, :] = np.where(active[:, None], particle_positions[:, particle_index, :], 0.0)
+            tracer_states[:, j] = np.where(active, states_for_particle, 3)
+        arrived = tracer_states == 2
+        if arrived.any():
+            expected = np.broadcast_to(positions[tracer_targets][None, :, :], tracer_positions.shape)
+            error = np.linalg.norm(tracer_positions[arrived]-expected[arrived], axis=1)
+            if float(error.max()) > .002:
+                raise RuntimeError(f'{variant["id"]}: arrival state does not coincide with target cell; max {error.max()}')
     tracer_path = OUT/f'{variant["id"]}_local_tracers.f32'
     tracer_state_path = OUT/f'{variant["id"]}_local_tracer_states.u8'
     tracer_positions.tofile(tracer_path)
@@ -165,6 +178,9 @@ for variant in models['variants']:
         'cell_state_file': f'neighborhood_models/{state_path.name}', 'cell_state_layout': 'uint8 [exposure,response,immune_activation], frame-major then cell',
         'local_tracer_file': f'neighborhood_models/{tracer_path.name}', 'local_tracer_state_file': f'neighborhood_models/{tracer_state_path.name}',
         'n_tracers': len(tracer_targets), 'tracer_target_cell_indices': tracer_targets.tolist(),
+        'tracer_source_particle_indices': tracer_particle_indices.tolist(),
+        'tracer_geometry': 'Exact subset of the original method particle arrays; state 1 follows the c3-plus-lesion path, state 2 is at the mapped target cell, state 3 is hidden',
+        'arrived_tracer_frames': int(np.sum(tracer_states == 2)),
         'has_drug_tracers': has_drug, 'activity_source': activity_key,
         'global_exposure_range': [float(global_exposure.min()), float(global_exposure.max())],
         'local_exposure_range': [float(local_exposure.min()), float(local_exposure.max())],
@@ -173,11 +189,12 @@ for variant in models['variants']:
     })
 
 manifest = {
-    'schema': 'morphgen.spatial-neighborhood-models.v1',
+    'schema': 'morphgen.spatial-neighborhood-models.v2',
     'status': 'UNCALIBRATED_EXPLORATORY_COUPLING_NOT_MEASURED_DRUG_RESPONSE',
     'source': {
         'spatial_manifest': 'spatial_cell_response/manifest.json', 'spatial_manifest_sha256': sha256(CELL/'manifest.json'),
         'method_manifest': 'dynamics/drug_literature/manifest.json', 'method_manifest_sha256': sha256(DYN/'drug_literature/manifest.json'),
+        'demo_manifest': 'dynamics/mda_demo.json', 'demo_manifest_sha256': sha256(DYN/'mda_demo.json'),
         'cell_count': n, 'neighbourhood': neigh['method'],
         'feature_provenance': 'Measured source-XY-derived 12-NN composition and log1p expression features; existing cell-type annotations are composite display annotations.',
     },
@@ -186,13 +203,13 @@ manifest = {
         'local_exposure': 'method global mean exposure * neighbourhood transport; zero for SPAC and variants without drug particles',
         'local_response': 'method global relative activity change * neighbourhood response gain; tumour cells only, clipped to [0,1]',
         'immune_activation': 'QSP exposure or SPAC playback progress * immune support; display state only',
-        'local_tracers': '48 deterministic tumour targets; cumulative local exposure drives interpolation from the existing display site to mapped cell positions',
-        'local_tracer_warning': 'Cross-specimen display interpolation, not a measured vessel connection, perfusion path, tissue concentration or pharmacological dose.',
+        'local_tracers': '48 exact particle subsets from the six-method arrays; each follows the same c3 vascular-mask segment and lesion-mask tissue segment as the original particle, then reaches its declared measured tumour-cell ID',
+        'local_tracer_warning': 'The c3 segment does not establish perfusion or flow direction; the tissue segment is not a capillary. Cross-specimen cell mapping and response weights remain uncalibrated display hypotheses, not tissue concentration or dose.',
     },
     'limitations': [
-        'Human LUAD_No3 Xenium is forcibly mapped into the MDA_lung2 display frame; the specimens and disease models differ.',
+        'Human LUAD_No3 Xenium is forcibly mapped inside the MDA_lung2 lesion for display; the specimens and disease models differ.',
         'Weights are explicit uncalibrated hypotheses, not fitted or externally validated response parameters.',
-        'Endothelial-cell distance is not a measured perfused vessel lumen; local tracer segments are not anatomical supply routes.',
+        'Endothelial-cell distance is not a measured perfused vessel lumen; c3-mask paths do not prove anatomical supply and lesion-mask tissue paths are not capillaries.',
         'SPAC-seq is spatial CRISPR, not drug delivery; QSP is a reduced literature mechanism, not a complete QSP-IO execution.',
     ],
     'variants': variant_records,

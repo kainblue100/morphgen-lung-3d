@@ -177,17 +177,19 @@ stromal_barrier = np.clip(.55 * fibro_mask[neighbor_ids].mean(axis=1) + .25 * no
 response_score = np.clip(.40 * access + .25 * proliferation + .25 * immune_support + .10 * (1 - stromal_barrier), 0, 1)
 response_score[~tumour_mask] = 0
 
-# Similarity-only cross-specimen display mapping into the existing target lesion.
-spatial_index = json.loads((ROOT / 'docs/viewer/data/hybrid/dynamics/spatial_overlay_index.json').read_text())
-target_map = spatial_index['slices']['S5']['mapping']
+# Versioned cross-specimen display mapping wholly inside the segmented lesion.
+# The server geometry build has already checked every transcript and cell/nucleus
+# display vertex against the physical target mask. Source measurements are unchanged.
+target_map = json.loads((OUT / 'intratumoral_mapping.json').read_text())
 target_center = np.asarray(target_map['target_center_um'], dtype=float)
-axis_u = np.asarray(target_map['target_plane_axes_rows'][0], dtype=float)
-axis_v = np.asarray(target_map['target_plane_axes_rows'][1], dtype=float)
-normal = np.cross(axis_u, axis_v)
+axis_u = np.asarray(target_map['target_axis_u'], dtype=float)
+axis_v = np.asarray(target_map['target_axis_v'], dtype=float)
+normal = np.asarray(target_map['target_normal'], dtype=float)
 normal /= np.linalg.norm(normal)
-source_center = np.asarray(roi_selection['center_um'], dtype=float)
-span = np.ptp(xy, axis=0)
-display_scale = min(500 / max(span[0], 1), 390 / max(span[1], 1))
+source_center = np.asarray(target_map['source_center_um'], dtype=float)
+if not np.allclose(source_center, np.asarray(roi_selection['center_um'], dtype=float), atol=1e-6):
+    raise RuntimeError('Intratumoral mapping source center does not match the selected measured ROI')
+display_scale = float(target_map['uniform_target_um_per_source_um'])
 
 def map_points(points):
     delta = (np.asarray(points) - source_center) * display_scale
@@ -216,7 +218,7 @@ for cid, center in zip(cell_ids, positions):
     nucleus_outlines.append(np.round(map_points(npoly), 4).tolist())
 
 manifest = {
-    'schema': 'morphgen.spatial-cell-response.v1',
+    'schema': 'morphgen.spatial-cell-response.v2',
     'title': 'LUAD_No3 单细胞空间邻域与药物响应探索',
     'n_cells': len(roi_ids),
     'source': {
@@ -236,7 +238,9 @@ manifest = {
     },
     'roi': {**roi_selection, 'selection': 'Deterministic mixed tumour–immune–stroma ROI; all measured cells inside radius retained; no cell synthesis.'},
     'mapping': {
-        'status': 'FORCED_CROSS_SPECIMEN_SINGLE_CELL_DISPLAY_MAPPING',
+        'status': target_map['status'],
+        'display_mapping_schema': target_map['schema'],
+        'display_mapping_file': 'spatial_cell_response/intratumoral_mapping.json',
         'target_roi_id': target_map['target_roi_id'],
         'source_specimen': 'Human LUAD_No3', 'target_specimen': 'MDA_lung2 NSG mouse / MDA-MB-231 lung metastasis',
         'source_units': 'µm (Xenium cell table and boundaries)',
@@ -244,9 +248,12 @@ manifest = {
         'uniform_target_um_per_source_um': float(display_scale),
         'source_center_um': source_center.tolist(), 'target_center_um': target_center.tolist(),
         'target_axis_u': axis_u.tolist(), 'target_axis_v': axis_v.tolist(), 'target_normal': normal.tolist(),
-        'z_status': 'DISPLAY_EXTRUSION_ONLY_NOT_MEASURED_VOLUME',
+        'source_z_reference_um': target_map['source_z_reference_um'],
+        'supported_transcript_z_stretch': target_map['supported_transcript_z_stretch'],
+        'containment': target_map['containment'],
+        'z_status': 'MEASURED_XYZ_FOR_TRANSCRIPTS; DISPLAY_EXTRUSION_ONLY_FOR_CELL_AND_NUCLEUS_XY_BOUNDARIES',
         'cell_display_height_um': 5.0, 'nucleus_display_height_um': 6.5,
-        'warning': 'Xenium is a measured two-dimensional section. The 3D extrusion is a glyph for interactive display, not a volumetric reconstruction or same-specimen registration.'
+        'warning': target_map['warning'] + ' Cell/nucleus thickness is a display glyph; measured transcript Z is retained separately in transcript_xyz_um.f32.'
     },
     'type_labels': type_labels, 'type_colors': type_colors,
     'type_index': type_index.tolist(), 'cell_types_coarse': roi_coarse.tolist(), 'cell_types_fine': roi_fine.tolist(),

@@ -61,9 +61,9 @@ async def main():
         await page.evaluate('window.__drugModels.fitOverview()')
         overview_distance = await page.evaluate('window.__drugModels.getState().cameraDistance')
         await page.locator('#playBtn').click()
-        await page.wait_for_timeout(180)
+        await page.wait_for_function("window.__drugModels.getState().viewMode==='transcriptResponse' && window.__drugModels.transcriptState().active && document.getElementById('loading').hidden")
         focused = await page.evaluate('window.__drugModels.getState()')
-        check(focused['playing'] and focused['cameraDistance'] < overview_distance*.5, 'playback automatically zooms to the changing lesion', {'before': overview_distance, 'after': focused['cameraDistance']})
+        check(focused['playing'] and focused['transcript']['pointCount'] == 100163 and focused['cameraDistance'] < overview_distance*.5, 'playback automatically zooms to the lesion-level 3D transcript response', {'before': overview_distance, 'after': focused['cameraDistance'], 'viewMode': focused['viewMode']})
         shot = SHOTS / 'auto_focus_reanimate.png'
         await page.screenshot(path=str(shot), full_page=True)
         report['screenshots'].append(str(shot))
@@ -239,7 +239,7 @@ async def main():
         spatial_heading = page.locator('#spatial-cell-response')
         await spatial_heading.scroll_into_view_if_needed()
         check(await spatial_heading.count() == 1, 'methodology contains spatial cell response section')
-        check('654 个实测细胞' in dynamics_text and '12-NN' in dynamics_text and '0.46934049' in dynamics_text and '未训练、未外部验证' in dynamics_text,
+        check('654 个实测细胞' in dynamics_text and '12-NN' in dynamics_text and '0.22' in dynamics_text and '未训练、未外部验证' in dynamics_text,
               'methodology states cell data, neighbourhood method and mapping limitations')
         await page.wait_for_function("Array.from(document.querySelectorAll('img[src*=\"spatial_cell_\"]')).every(img => img.complete && img.naturalWidth > 0)")
         check(await page.locator('img[src*="spatial_cell_"]').count() == 2, 'methodology spatial cell figures load')

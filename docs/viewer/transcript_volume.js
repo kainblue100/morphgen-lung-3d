@@ -94,7 +94,8 @@ export function createTranscriptVolume({ THREE, root, cellData, renderer, fitBox
       fragmentShader: `varying float vAlpha;varying float vKind;void main(){if(vAlpha<.01)discard;float d=length(gl_PointCoord-vec2(.5));if(d>.5)discard;float edge=smoothstep(.5,.24,d);vec3 color=mix(vec3(.24,.67,1.0),vec3(.57,.86,1.0),step(1.5,vKind));gl_FragColor=vec4(color,vAlpha*edge);}`,
     });
     tracerPoints = new THREE.Points(tracerGeometry, tracerMaterial);
-    tracerPoints.name = 'cross-specimen-local-display-tracers-not-anatomical-route';
+    tracerPoints.renderOrder = 3;
+    tracerPoints.name = 'c3-vessel-and-intratumoral-tissue-display-tracers';
     tracerPoints.frustumCulled = false; tracerPoints.visible = false; group.add(tracerPoints);
   }
   function updateLocalTracers() {
@@ -130,8 +131,8 @@ export function createTranscriptVolume({ THREE, root, cellData, renderer, fitBox
     for(let i=0;i<cellData.n_cells;i++)if(cellData.neighbourhood.response_applicable[i]){tumourCount++;responseSum+=response[i]||0;responseMax=Math.max(responseMax,response[i]||0);if((response[i]||0)>.005)changed++;}
     const noDrug=!state.modelRecord.has_drug_tracers,colorScale=responseColorScale();
     const colorNote=colorScale>0?`按本方案最大原始指数 ${colorScale.toFixed(4)} 归一；不可跨方法比较`:'本方案无正响应，不着色';
-    text('transcriptResponseSummary',`${state.modelVariantLabel} · 第 ${(state.modelFrame+1).toFixed(1)} / ${state.modelRecord.n_frames} 帧\n654 个细胞保留实测空间位置；${tumourCount} 个肿瘤细胞参与邻域响应映射\n局部显示示踪 ${state.localTracerCount} / ${state.modelRecord.n_tracers}；到达显示状态 ${state.arrivedTracerCount}\n肿瘤响应显示指数：均值 ${(responseSum/Math.max(1,tumourCount)).toFixed(4)}，最大 ${responseMax.toFixed(4)}；>0.005 的细胞 ${changed}\n响应颜色：${colorNote}`);
-    const tracerStatus=state.localTracerCount?'蓝色点为跨标本显示插值，不是血管内的实测粒子或解剖供血路径。':state.modelFrame>=state.modelRecord.n_frames-1?'局部示踪已按本方案时间序列淡出；不生成新的送达信号。':'当前帧尚未达到局部示踪显示阈值；不产生提前送达信号。';
+    text('transcriptResponseSummary',`${state.modelVariantLabel} · 第 ${(state.modelFrame+1).toFixed(1)} / ${state.modelRecord.n_frames} 帧\n654 个细胞保留原始 XYZ、轮廓与 ID；${tumourCount} 个肿瘤细胞参与邻域响应映射\n局部显示示踪 ${state.localTracerCount} / ${state.modelRecord.n_tracers}；到达显示状态 ${state.arrivedTracerCount}\n肿瘤响应显示指数：均值 ${(responseSum/Math.max(1,tumourCount)).toFixed(4)}，最大 ${responseMax.toFixed(4)}；>0.005 的细胞 ${changed}\n响应颜色：${colorNote}`);
+    const tracerStatus=state.localTracerCount?'蓝色点复用原方法粒子：先沿 c3 血管段，再经病灶内组织段到目标细胞；非实测供血、流向或剂量。':state.modelFrame>=state.modelRecord.n_frames-1?'局部示踪已按本方案时间序列淡出；不生成新的送达信号。':'当前帧尚未进入病灶内路径；不生成提前送达信号。';
     text('transcriptResponseStatus',noDrug?(state.modelMode==='spac'?'空间 CRISPR：无药物、无 PK；仅显示定性扰动与免疫支持邻域。':'无药对照：不生成示踪或送达信号；仅观察对照状态。'):tracerStatus);
     if(state.selectedCell!==null&&idWords&&pointQV)renderTranscriptReadout(state.selectedTranscriptIndex??state.selectedCell,false);
   }
@@ -192,11 +193,12 @@ export function createTranscriptVolume({ THREE, root, cellData, renderer, fitBox
         void main(){
           if(vAlpha<0.01) discard;
           float d=length(gl_PointCoord-vec2(0.5)); if(d>0.5) discard;
-          float edge=smoothstep(0.5,0.30,d); float core=smoothstep(0.32,0.0,d);
-          gl_FragColor=vec4(vColor+core*0.16,vAlpha*edge);
+          float edge=smoothstep(0.5,0.30,d);
+          gl_FragColor=vec4(vColor,vAlpha*edge);
         }`,
     });
     points = new THREE.Points(geometry, material);
+    points.renderOrder = 2;
     points.name = 'measured-transcripts-xyz';
     points.frustumCulled = false;
     group.add(points);

@@ -44,6 +44,16 @@ async def select(page, mode, vid):
     await page.wait_for_function("vid=>window.__drugModels.getState().variant===vid&&document.getElementById('loading').hidden", arg=vid, timeout=90000)
 
 
+async def delivery_probe(page):
+    latest = None
+    for sample in (.65, .8, .9, .95, .5, .35, .2, .12, .02, 1.0):
+        await page.evaluate('sample=>window.__drugModels.seek(sample)', sample)
+        latest = await transcript(page)
+        if latest['localTracerCount'] > 0 and max(latest['modelExposure']) > 0:
+            return sample, latest
+    return .65, latest
+
+
 async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True, args=['--no-sandbox', '--disable-dev-shm-usage'])
@@ -57,21 +67,35 @@ async def main():
         await page.wait_for_function("window.__drugModels&&window.__drugModels.getState().cellCount===654&&document.getElementById('loading').hidden", timeout=90000)
         initial = await state(page)
         check('online_cold_start_measured', initial['evidenceMode'] == 'measured' and initial['viewMode'] == 'cells' and not initial['started'])
+        asset_urls = {
+            'cells': BASE + 'data/hybrid/spatial_cell_response/manifest.json',
+            'mapping': BASE + 'data/hybrid/spatial_cell_response/intratumoral_mapping.json',
+            'demo': BASE + 'data/hybrid/dynamics/mda_demo.json',
+        }
+        asset_responses = {name: await context.request.get(url) for name, url in asset_urls.items()}
+        assets = {name: await response.json() if response.ok else {} for name, response in asset_responses.items()}
+        check('online_v2_intratumoral_assets', all(response.ok for response in asset_responses.values()) and assets['cells'].get('schema') == 'morphgen.spatial-cell-response.v2' and abs(assets['mapping'].get('uniform_target_um_per_source_um', 0) - .22) < 1e-12 and assets['demo'].get('schema') == 'kimi-drug-demo-roi-v2-intratumoral-cell-targets' and len(assets['demo'].get('diffusion_path_targets', [])) == 240 and assets['demo'].get('intratumoral_vessel', {}).get('n_mask_voxels') == 2656 and assets['demo'].get('intratumoral_vessel', {}).get('display_smoothing', {}).get('iterations') == 12, {name: response.status for name, response in asset_responses.items()})
         for mode, vid in REPRESENTATIVES:
             try:
                 await select(page, mode, vid)
                 await page.locator('#playBtn').click()
                 await page.wait_for_function("vid=>window.__drugModels.getState().viewMode==='transcriptResponse'&&window.__drugModels.transcriptState().modelVariant===vid&&document.getElementById('loading').hidden", arg=vid, timeout=90000)
-                await page.evaluate('window.__drugModels.seek(.65)')
-                probe = await transcript(page)
-                sample = 1.0 if vid == 'reanimate_oxi4503' else .65
-                await page.evaluate('sample=>window.__drugModels.seek(sample)', sample)
+                entered = await state(page)
+                check(vid + '_online_intratumoral_c3_cast', entered['microvesselVisible'] and entered['microvesselVertices'] > 0 and entered['microvesselMaskVoxels'] == 2656 and abs(entered['lesionOpacity'] - .12) < 1e-9)
+                if mode == 'spac':
+                    sample = .65
+                    await page.evaluate('sample=>window.__drugModels.seek(sample)', sample)
+                    probe = await transcript(page)
+                else:
+                    probe_sample, probe = await delivery_probe(page)
+                    sample = 1.0 if vid == 'reanimate_oxi4503' else .65
+                    await page.evaluate('sample=>window.__drugModels.seek(sample)', sample)
                 ts = await transcript(page)
                 check(vid + '_online_real_xyz_response', ts['active'] and ts['modelActive'] and ts['pointCount'] == 100163 and ts['outlineCellCount'] == 654 and max(ts['modelResponses']) > 0 and ts['modelResponseColorScale'] > 0)
                 if mode == 'spac':
                     check(vid + '_online_no_drug_signal', ts['localTracerCount'] == 0 and max(ts['modelExposure']) == 0 and max(ts['modelImmune']) > 0 and '空间 CRISPR' in ts['responseStatus'])
                 else:
-                    check(vid + '_online_local_tracers_and_raw_readout', probe['localTracerCount'] > 0 and max(probe['modelExposure']) > 0 and '不可跨方法比较' in ts['responseSummary'], {'tracersAt65Percent': probe['localTracerCount'], 'responseMax': max(ts['modelResponses']), 'responseSample': sample})
+                    check(vid + '_online_local_tracers_and_raw_readout', probe['localTracerCount'] > 0 and max(probe['modelExposure']) > 0 and '不可跨方法比较' in ts['responseSummary'], {'deliveryProbeSample': probe_sample, 'tracersAtProbe': probe['localTracerCount'], 'responseMax': max(ts['modelResponses']), 'responseSample': sample})
                 if vid in ('reanimate_oxi4503', 'qsp_immune_high'):
                     path = SHOTS / (vid + '_online.png')
                     await page.screenshot(path=str(path), full_page=False)
@@ -88,7 +112,7 @@ async def main():
         await methods.goto(BASE + 'methodology.html', wait_until='domcontentloaded')
         section = methods.locator('#xenium-neighborhood-response')
         body_text = await methods.locator('body').inner_text()
-        check('online_methodology_neighborhood_section', await section.count() == 1 and '响应颜色按方案分别归一' in body_text)
+        check('online_methodology_neighborhood_section', await section.count() == 1 and '响应颜色按方案分别归一' in body_text and '240 条“c3 血管段 → 病灶内组织段 → 目标细胞”连续路径' in body_text and '均匀比例 0.22' in body_text and '12 次 Taubin 显示平滑' in body_text)
         check('online_no_javascript_errors', not report['page_errors'], report['page_errors'])
         check('online_no_console_errors', not report['console_errors'], report['console_errors'])
         check('online_no_404', not report['http_404'], report['http_404'])

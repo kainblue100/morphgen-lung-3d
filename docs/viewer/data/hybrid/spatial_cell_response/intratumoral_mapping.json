@@ -1,0 +1,129 @@
+{
+  "schema": "morphgen.intratumoral-display-mapping.v1",
+  "status": "FORCED_CROSS_SPECIMEN_INTRATUMORAL_DISPLAY_MAPPING_NOT_REGISTRATION",
+  "source_specimen": "Human LUAD_No3 Xenium",
+  "target_specimen": "MDA_lung2 NSG mouse / MDA-MB-231 lung metastasis",
+  "target_roi_id": "MDA_lung2:ROI01:c2:label-4",
+  "uniform_target_um_per_source_um": 0.22,
+  "source_center_um": [
+    6368.5067138671875,
+    2223.1171020507813
+  ],
+  "source_z_reference_um": 18.9368839263916,
+  "target_center_um": [
+    6981.16,
+    7705.62,
+    508.08
+  ],
+  "target_axis_u": [
+    -0.7220885,
+    0.06536604,
+    0.68870566
+  ],
+  "target_axis_v": [
+    -0.49660882,
+    0.64410623,
+    -0.58181341
+  ],
+  "target_normal": [
+    -0.48163044323146154,
+    -0.7621380750493394,
+    -0.43264034799444373
+  ],
+  "cell_display_height_um": 5.0,
+  "nucleus_display_height_um": 6.5,
+  "supported_transcript_z_stretch": [
+    1,
+    8
+  ],
+  "default_transcript_z_stretch": 4,
+  "source_data_policy": "All 100,163 source XYZ coordinates, IDs, QV, 654 cell IDs, outlines and expression values remain unchanged; only display coordinates are transformed.",
+  "containment": {
+    "definition": "Every mapped point is assigned to its containing physical ROI voxel; voxel centers and spacing follow mda_demo.json. All source points are tested without sampling.",
+    "transcripts_by_z_stretch": {
+      "1": {
+        "n": 100163,
+        "inside": 100163,
+        "fraction": 1.0,
+        "all_inside": true,
+        "min_clearance_um": 32.93,
+        "p01_clearance_um": 32.93,
+        "median_clearance_um": 76.4180482608657
+      },
+      "2": {
+        "n": 100163,
+        "inside": 100163,
+        "fraction": 1.0,
+        "all_inside": true,
+        "min_clearance_um": 32.93,
+        "p01_clearance_um": 32.93,
+        "median_clearance_um": 76.4180482608657
+      },
+      "3": {
+        "n": 100163,
+        "inside": 100163,
+        "fraction": 1.0,
+        "all_inside": true,
+        "min_clearance_um": 32.93,
+        "p01_clearance_um": 32.93,
+        "median_clearance_um": 76.4180482608657
+      },
+      "4": {
+        "n": 100163,
+        "inside": 100163,
+        "fraction": 1.0,
+        "all_inside": true,
+        "min_clearance_um": 32.93,
+        "p01_clearance_um": 32.93,
+        "median_clearance_um": 76.4180482608657
+      },
+      "5": {
+        "n": 100163,
+        "inside": 100163,
+        "fraction": 1.0,
+        "all_inside": true,
+        "min_clearance_um": 32.93,
+        "p01_clearance_um": 32.93,
+        "median_clearance_um": 76.4180482608657
+      },
+      "6": {
+        "n": 100163,
+        "inside": 100163,
+        "fraction": 1.0,
+        "all_inside": true,
+        "min_clearance_um": 32.93,
+        "p01_clearance_um": 32.93,
+        "median_clearance_um": 76.4180482608657
+      },
+      "7": {
+        "n": 100163,
+        "inside": 100163,
+        "fraction": 1.0,
+        "all_inside": true,
+        "min_clearance_um": 32.93,
+        "p01_clearance_um": 32.93,
+        "median_clearance_um": 76.4180482608657
+      },
+      "8": {
+        "n": 100163,
+        "inside": 100163,
+        "fraction": 1.0,
+        "all_inside": true,
+        "min_clearance_um": 32.93,
+        "p01_clearance_um": 32.93,
+        "median_clearance_um": 76.4180482608657
+      }
+    },
+    "cell_and_nucleus_display_extrema": {
+      "n": 17004,
+      "inside": 17004,
+      "fraction": 1.0,
+      "all_inside": true,
+      "min_clearance_um": 32.93,
+      "p01_clearance_um": 32.93,
+      "median_clearance_um": 75.06719989449454
+    },
+    "motion_policy": "QSP display offsets are rebuilt after mapping and every moved cell/nucleus vertex is checked against the same lesion mask."
+  },
+  "warning": "This is a forced cross-specimen display mapping, not same-specimen registration, measured cell location, true perfusion, or anatomical supply."
+}

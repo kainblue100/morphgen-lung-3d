@@ -350,9 +350,9 @@
         </tbody>
       </table></div>
       <p>24 个基因为 NKX2-1、NAPSA、KRT8、EGFR、MKI67、UBE2C、ASPM、CD274、PDCD1、CD8A、GZMB、CXCL9、CXCL13、PECAM1、KDR、COL1A1、FAP、ACTA2、VIM、SPP1、TGFB1、CD44、ICAM1、PTPRC。<strong>实测模式</strong>点选细胞只列出原始 ID、既有类型、原始坐标、细胞／核面积和全部基因数值；<strong>模型演示模式</strong>才追加 12-NN 组成、最近内皮距离、四项特征、邻域指数、当前模型响应与 QSP 位移。</p>
-      <div class="callout danger"><strong>跨标本与未标定边界：</strong>人 LUAD_No3 到 MDA_lung2 使用均匀比例 0.46934049 和目标平面轴的强制显示映射，不是同标本配准，也不证明真实供血或药物递送。实测、邻域推断、显示厚度与 QSP 位移分开标注；邻域响应指数只能用于比较当前 ROI 内的探索性相对差异，不能解释为真实组织剂量、细胞死亡率或治疗建议。</div>
+      <div class="callout danger"><strong>跨标本与未标定边界：</strong>当前版本以均匀比例 <strong>0.22</strong>、目标平面轴及分割病灶掩膜，将 LUAD_No3 的全部 100,163 条转录本和 654 个细胞／核显示轮廓约束在 MDA_lung2 病灶内部；1–8 倍 Z 显示拉伸均逐点通过掩膜包含检查。这只是跨标本强制显示映射，不是同标本配准，也不证明真实供血或药物递送。实测、邻域推断、显示厚度与 QSP 位移分开标注；邻域响应指数只能用于比较当前 ROI 内的探索性相对差异，不能解释为真实组织剂量、细胞死亡率或治疗建议。</div>
       <p>血流与血压来源：Mattson 1998（<a href="https://doi.org/10.1152/ajpregu.1998.274.2.R564" target="_blank" rel="noopener">MAP／心率</a>）、Zanotelli &amp; Reinhart‑King 2018（<a href="https://doi.org/10.1007/978-3-319-95294-9_6" target="_blank" rel="noopener">微血管压力综述</a>）、Guevara‑Torres et al. 2016（<a href="https://doi.org/10.1364/BOE.7.004228" target="_blank" rel="noopener">RBC 速度</a>）；淋巴机制参考 Padera et al. 2016（<a href="https://doi.org/10.1146/annurev-bioeng-112315-031200" target="_blank" rel="noopener">DOI</a>）。这些来源不提供当前标本的动态实测曲线。</p>
-      <p><a class="button primary" href="./drug_models.html">打开细胞级空间邻域查看器</a> · 可机读产物：<a href="./data/hybrid/spatial_cell_response/manifest.json" target="_blank">细胞与邻域 manifest</a>、<a href="./data/hybrid/spatial_cell_response/qsp_cell_motion.json" target="_blank">QSP 显示位移 manifest</a>、<a href="./data/hybrid/spatial_cell_response/qsp_interaction_reference.json" target="_blank">邻距与血流血压参考 manifest</a></p>
+      <p><a class="button primary" href="./drug_models.html">打开细胞级空间邻域查看器</a> · 可机读产物：<a href="./data/hybrid/spatial_cell_response/manifest.json" target="_blank">细胞与邻域 manifest</a>、<a href="./data/hybrid/spatial_cell_response/intratumoral_mapping.json" target="_blank">病灶内映射与包含检查</a>、<a href="./data/hybrid/spatial_cell_response/qsp_cell_motion.json" target="_blank">QSP 显示位移 manifest</a>、<a href="./data/hybrid/spatial_cell_response/qsp_interaction_reference.json" target="_blank">邻距与血流血压参考 manifest</a></p>
       <h3 id="spac-perturbation-expression">7.6 SPAC-seq／TARDIS：实测扰动与对照空间转录组</h3>
       <p>数据来自 Zhang et al., <cite>Cell</cite> 2026 的 <a href="https://spac.pku-genomics.org/#/download" target="_blank" rel="noopener">SPAC-seq 官方下载页</a>。服务器分别读取原始 RNA 与 sgRNA AnnData，以原始 XY 精确交集匹配，再按主导 sgRNA、UMI 和纯度筛选。这里的“对照／扰动”是不同空间位置的独立组，不是同一细胞给药或编辑前后的纵向追踪。</p>
       <div class="table-wrap"><table>
@@ -414,12 +414,12 @@
         <li><strong>主时钟与静态 Z 分离：</strong>六方法播放后进入原送药局部构图，保留病灶、血管路径和原方法示踪，主时间轴同时驱动路径粒子与邻域状态；独立 Z 播放按钮在药效特写中禁用，但侧视、真实 Z 剖切、旋转、缩放和点选仍可使用。“3D 转录组”按钮仍是独立静态 Z 浏览。</li>
         <li><strong>响应颜色按方案分别归一：</strong>肿瘤响应颜色的插值权重除以本方案全时段最大原始指数，只改善低响应可见性；服务器三通道数组和点选原始读数不变。颜色强弱不可跨方法比较，无正响应方案不补色。</li>
         <li><strong>按需回查与源帧着色：</strong>三维显示首次只读取 XYZ、基因／细胞索引和轮廓；原始 64 位转录本 ID 与 QV 在点选回查时加载。响应颜色按服务器源帧更新，主时钟、数值读数和局部示踪仍做帧间插值；不减少转录本、细胞或表达数据。</li>
-        <li><strong>两层示踪分开标注：</strong>原血管路径粒子继续读取各方法既有二进制位置与状态；另有每个有药方案固定选择的 48 个肿瘤细胞目标，由累计局部暴露驱动从现有显示入口到映射细胞位置的确定性插值。状态栏分别报告“路径示踪”和“细胞间局部示踪”。后者不是实测粒子，不绘制线段，也不证明血管连通、供血方向或组织剂量。DHCD 保留原脉冲送药时间窗，无粒子帧不补画。</li>
+        <li><strong>血管段与病灶内组织段衔接：</strong>服务器保留原主送药路径，并从 294 个实测肿瘤细胞中确定选择 240 个唯一目标，构建 <strong>240 条“c3 血管段 → 病灶内组织段 → 目标细胞”连续路径</strong>。每个有药方案的 48 个局部示踪是原方法 240 颗粒子的精确子集，位置和到达状态逐帧一致，不再从血管末端向细胞做直线插值。连续与脉冲模型均使用跨阈值到达检测，避免粗帧率漏掉到达事件；DHCD 无粒子帧不补画。c3 段来自同标本分割，表面只做 12 次 Taubin 显示平滑，原始掩膜与路径不变；它不证明灌注或流向，也不是新的实测管腔。组织段只是确定性显示路径，不是实测毛细血管、组织剂量或疗效。</li>
         <li><strong>对照不补造效果：</strong>SPAC 没有药物与 PK；QSP 未治疗对照没有示踪、暴露、肿瘤响应或免疫激活。低免疫 QSP 情景的肿瘤相对数上升，因此响应显示保持 0，不伪造缩瘤或杀伤。</li>
         <li><strong>旧细胞符号不叠加：</strong>组合特写隐藏旧二维细胞轮廓、合成细胞代理和代理轨迹；保留原路径药物粒子，QSP 血流示踪仍按原开关运行。手动“细胞级病灶／免疫互作”保留原轮廓和 QSP 位移视图，便于对照。透明病灶采用单通道双面绘制以减少重复渲染，不减少任何数据点。</li>
       </ol>
       <div class="callout danger"><strong>未标定探索耦合：</strong>上述权重是显式显示假设，未拟合、未外部验证。人 LUAD_No3 与 MDA_lung2 不是同一供体、物种疾病模型或配准标本；E、R 和免疫通道都不是实测组织剂量、基因表达变化、细胞命运或临床疗效。数值公式通过不等于生物有效性通过。</div>
-      <p><a class="button primary" href="./drug_models.html">打开六方法统一细胞级查看器</a> · 可机读产物：<a href="./data/hybrid/spatial_cell_response/neighborhood_models.json" target="_blank">13 方案邻域状态、公式、哈希与限制 manifest</a></p>
+      <p><a class="button primary" href="./drug_models.html">打开六方法统一细胞级查看器</a> · 可机读产物：<a href="./data/hybrid/spatial_cell_response/neighborhood_models.json" target="_blank">13 方案邻域状态、公式、哈希与限制 manifest</a>、<a href="./data/hybrid/spatial_cell_response/intratumoral_mapping.json" target="_blank">病灶内映射</a>、<a href="./data/hybrid/dynamics/mda_demo.json" target="_blank">240 条连续送药路径与病灶内 c3 网格</a></p>
     </section>
 
     <section class="step" id="virtual-cell" data-step>

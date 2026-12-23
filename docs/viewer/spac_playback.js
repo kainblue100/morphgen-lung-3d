@@ -135,11 +135,14 @@ export function createSpacPlayback({ THREE, root, focusData, getContext, fitBox 
       ? `${time.toFixed(1)} 天 · ${metrics.movingAgents} 个移动代理 · ${metrics.trailTypes.join('／')} · 当前最大显示位移 ${maxDisplacement.toFixed(1)} µm（沿用 MDA 显示坐标，非实测迁移）。`
       : `中心肿瘤 ROI 已入镜；${config.trail_agent_ids.length} 条源轨迹保留。播放后显示最近 24 帧，外围轨迹可缩小查看。`;
   }
-  for (const id of ['resetBtn','localBtn','overviewBtn','cellViewBtn','cellContextBtn','interactionViewBtn','resetViewBtn','measuredModeBtn']) {
-    document.getElementById(id)?.addEventListener('click', clear);
+  // Event objects are truthy: passing clear directly as a listener accidentally
+  // enabled preserveScene and left the tumour translucent after Reset.
+  document.getElementById('resetBtn')?.addEventListener('click', () => clear());
+  for (const id of ['localBtn','overviewBtn','cellViewBtn','cellContextBtn','interactionViewBtn','resetViewBtn','measuredModeBtn']) {
+    document.getElementById(id)?.addEventListener('click', () => clear(true));
   }
-  document.getElementById('variantSelect')?.addEventListener('change', clear);
-  document.getElementById('lungToggle')?.addEventListener('change', clear);
+  document.getElementById('variantSelect')?.addEventListener('change', () => clear(true));
+  document.getElementById('lungToggle')?.addEventListener('change', () => clear(true));
   const api = { focus, update, clear, getState: () => ({...metrics,active,trailVisible:lines.visible,guideVisible:!guide.hidden}) };
   window.__spacPlayback = api;
   return api;

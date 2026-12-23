@@ -37,6 +37,17 @@ async def select(page,mode,vid):
 async def play_enter(page,vid):
     await page.locator('#playBtn').click()
     await page.wait_for_function("vid=>window.__drugModels.getState().viewMode==='transcriptResponse'&&window.__drugModels.transcriptState().modelVariant===vid&&document.getElementById('loading').hidden",arg=vid,timeout=90000)
+async def delivery_probe(page,require_response=True):
+    # Delivery windows changed when the longer c3-plus-tissue paths replaced direct interpolation.
+    # Find a real active frame instead of assuming every method is active at 65 percent.
+    latest=None
+    for sample in (.65,.8,.9,.95,.5,.35,.2,.12,.02,1.0):
+        await page.evaluate('sample=>window.__drugModels.seek(sample)',sample)
+        latest=await transcript(page)
+        response_ok=max(latest['modelResponses'])>0 if require_response else True
+        if latest['localTracerCount']>0 and max(latest['modelExposure'])>0 and response_ok:
+            return sample,latest
+    return .65,latest
 async def screenshot(page,name):
     path=SHOTS/f'{name}.png';await page.screenshot(path=str(path),full_page=True);report['screenshots'].append(str(path))
 
@@ -68,7 +79,8 @@ async def main():
                 check(vid+'_play_enters_real_xyz_response',entered['viewMode']=='transcriptResponse' and ts['active'] and ts['modelActive'] and ts['modelStarted'] and ts['pointCount']==100163 and ts['outlineCellCount']==654)
                 check(vid+'_main_clock_owns_response',entered['playing'] and ts['zPlayDisabled'] and not ts['playing'] and ts['responsePanelVisible'])
                 check(vid+'_legacy_cell_symbols_and_agents_disabled',not entered['agentsVisible'] and not entered['cellVisible'] and not entered['cellPanelVisible'] and not entered['trailVisible'])
-                check(vid+'_lesion_vessel_and_real_xyz_share_scene',entered['vesselVisible'] and entered['routeVisible'] and abs(entered['lesionOpacity']-.08)<1e-9 and ts['groupVisible'])
+                check(vid+'_lesion_vessel_and_real_xyz_share_scene',entered['vesselVisible'] and entered['routeVisible'] and abs(entered['lesionOpacity']-.12)<1e-9 and ts['groupVisible'],{'lesionOpacity':entered['lesionOpacity']})
+                check(vid+'_intratumoral_c3_cast_loaded',entered['microvesselVisible'] and entered['microvesselVertices']>0 and entered['microvesselMaskVoxels']==2656,{'visible':entered['microvesselVisible'],'vertices':entered['microvesselVertices'],'maskVoxels':entered['microvesselMaskVoxels']})
                 if mode=='spac':
                     check(vid+'_spac_original_drug_particles_disabled',not entered['particlesVisible'] and entered['visibleParticles']==0)
                 else:
@@ -79,11 +91,14 @@ async def main():
                 start=await state(page)
                 check(vid+'_flow_layer_matches_method',start['flowVisible']==(mode=='qsp') and (start['flowParticles']>0)==(mode=='qsp'),{'flowVisible':start['flowVisible'],'flowParticles':start['flowParticles']})
                 await screenshot(page,vid+'_delivery_start')
-                tracer_sample=.65
-                sample=1.0 if vid=='reanimate_oxi4503' else .65
-                await page.evaluate('sample=>window.__drugModels.seek(sample)',tracer_sample)
-                tracer_probe=await transcript(page)
-                await page.evaluate('sample=>window.__drugModels.seek(sample)',sample)
+                if mode=='spac':
+                    tracer_sample=.65;tracer_probe=await transcript(page);sample=.65
+                    await page.evaluate('sample=>window.__drugModels.seek(sample)',sample)
+                else:
+                    tracer_sample,tracer_probe=await delivery_probe(page,require_response=False)
+                    await screenshot(page,vid+'_delivery_active')
+                    sample=1.0 if vid=='reanimate_oxi4503' else .65
+                    await page.evaluate('sample=>window.__drugModels.seek(sample)',sample)
                 mid=await state(page);mt=mid['transcript'];F=mid['transcript']['modelFrame']
                 if mode!='spac':
                     check(vid+'_original_path_particles_visible_during_delivery',(start['particlesVisible'] and start['visibleParticles']>0) or (mid['particlesVisible'] and mid['visibleParticles']>0),{'at12Percent':start['visibleParticles'],'atResponseSample':mid['visibleParticles']})
@@ -97,7 +112,7 @@ async def main():
                 if mode=='spac':
                     check(vid+'_spac_no_drug_but_perturbation_visible',mt['localTracerCount']==0 and max(mt['modelExposure'])==0 and max(mt['modelResponses'])>0 and max(mt['modelImmune'])>0 and '空间 CRISPR' in mt['responseStatus'])
                 else:
-                    check(vid+'_local_tracers_and_neighbourhood_response',tracer_probe['localTracerCount']>0 and max(tracer_probe['modelExposure'])>0 and max(mt['modelResponses'])>0 and len(set(round(x,5) for x in mt['modelResponses']))>1 and mt['modelResponseColorScale']>0 and '不可跨方法比较' in mt['responseSummary'],{'tracersAt65Percent':tracer_probe['localTracerCount'],'responseMax':max(mt['modelResponses']),'responseColorScale':mt['modelResponseColorScale'],'responseSample':sample})
+                    check(vid+'_local_tracers_and_neighbourhood_response',tracer_probe['localTracerCount']>0 and max(tracer_probe['modelExposure'])>0 and max(mt['modelResponses'])>0 and len(set(round(x,5) for x in mt['modelResponses']))>1 and mt['modelResponseColorScale']>0 and '不可跨方法比较' in mt['responseSummary'],{'deliveryProbeSample':tracer_sample,'tracersAtProbe':tracer_probe['localTracerCount'],'responseMax':max(mt['modelResponses']),'responseColorScale':mt['modelResponseColorScale'],'responseSample':sample})
                 await page.evaluate('window.__drugModels.selectTranscriptPoint(50000)')
                 selected=await transcript(page)
                 check(vid+'_point_readout_has_neighbourhood_and_evidence',selected['selectedCellId'] is not None and selected['highlightedOutlineVertices']>0 and '12-NN' in selected['readout'] and '非实测' in selected['readout'])
@@ -117,11 +132,13 @@ async def main():
         # Dedicated no-drug control and no-invented-efficacy checks.
         for vid,expect in [('qsp_control','control'),('qsp_immune_low','no_kill')]:
             try:
-                await select(page,'qsp',vid);await play_enter(page,vid);await page.evaluate('window.__drugModels.seek(.8)');ts=await transcript(page)
+                await select(page,'qsp',vid);await play_enter(page,vid)
                 if expect=='control':
+                    await page.evaluate('window.__drugModels.seek(.8)');ts=await transcript(page)
                     check('qsp_control_zero_delivery_response_activation',ts['localTracerCount']==0 and max(ts['modelExposure'])==0 and max(ts['modelResponses'])==0 and max(ts['modelImmune'])==0 and '无药对照' in ts['responseStatus'])
                 else:
-                    check('qsp_low_exposure_without_invented_tumour_kill',ts['localTracerCount']>0 and max(ts['modelExposure'])>0 and max(ts['modelResponses'])==0,{'tracers':ts['localTracerCount'],'responseMax':max(ts['modelResponses'])})
+                    probe_sample,ts=await delivery_probe(page,require_response=False)
+                    check('qsp_low_exposure_without_invented_tumour_kill',ts['localTracerCount']>0 and max(ts['modelExposure'])>0 and max(ts['modelResponses'])==0,{'deliveryProbeSample':probe_sample,'tracers':ts['localTracerCount'],'responseMax':max(ts['modelResponses'])})
                 await page.locator('#resetBtn').click()
             except Exception as error:check(vid+'_control_workflow',False,str(error))
         # Static mode must remain independent of the response clock.
@@ -136,10 +153,20 @@ async def main():
         except Exception as error:check('static_regression_exception',False,str(error))
         # Frame-rate counter is observational in the headless software-rendered server browser.
         try:
+            async def fps_probe():
+                return await page.evaluate('''()=>new Promise(resolve=>{let n=0;const t=performance.now();function tick(){n++;if(performance.now()-t>=1500)resolve(n*1000/(performance.now()-t));else requestAnimationFrame(tick)}requestAnimationFrame(tick)})''')
             await select(page,'qsp','qsp_immune_high');await play_enter(page,'qsp_immune_high');await page.evaluate('window.__drugModels.seek(.65)')
-            fps=await page.evaluate('''()=>new Promise(resolve=>{let n=0;const t=performance.now();function tick(){n++;if(performance.now()-t>=1500)resolve(n*1000/(performance.now()-t));else requestAnimationFrame(tick)}requestAnimationFrame(tick)})''')
+            fps=await fps_probe()
             report['performance']['headless_response_fps']=fps
-            check('response_render_loop_alive',fps>5,fps)
+            if fps<=5:
+                await page.locator('#routeToggle').uncheck();report['performance']['without_vessel_fps']=await fps_probe()
+                await page.locator('#routeToggle').check()
+                await page.evaluate('window.__drugModels.setTranscriptOutlines(false)');report['performance']['without_outlines_fps']=await fps_probe()
+                await page.evaluate('window.__drugModels.setTranscriptOutlines(true)')
+                await page.locator('#routeToggle').uncheck();await page.evaluate('window.__drugModels.setTranscriptOutlines(false)');report['performance']['without_vessel_and_outlines_fps']=await fps_probe()
+                await page.locator('#routeToggle').check();await page.evaluate('window.__drugModels.setTranscriptOutlines(true)')
+            report['performance']['resources']=await page.evaluate("({count:performance.getEntriesByType('resource').length,encodedBytes:performance.getEntriesByType('resource').reduce((s,e)=>s+(e.encodedBodySize||0),0)})")
+            check('response_render_loop_alive',fps>5,report['performance'])
         except Exception as error:check('performance_probe',False,str(error))
         final=await state(page)
         check('no_javascript_errors',not report['page_errors'] and not final['errors'],{'page':report['page_errors'],'window':final['errors']})

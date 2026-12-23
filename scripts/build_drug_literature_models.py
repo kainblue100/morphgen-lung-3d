@@ -95,9 +95,36 @@ def delivery_particles(times, dose_times, dose_amplitudes, travel, spread, conti
                 state[fi, j] = 0
             else:
                 dp, da = diffs[particle_diff_index[j]]
-                f = np.clip((age-travel)/spread, 0, 1)
+                # Reserve the final 2% of the diffusion window at the exact cell
+                # target. Arrival is therefore a position/state coincidence, not
+                # a signal emitted before the tracer reaches the target.
+                f = np.clip((age-travel)/(spread*.98), 0, 1)
                 pos[fi, j] = sample_arc(dp, da, np.asarray(f*da[-1]))
-                state[fi, j] = 1 if f < 0.98 else 2
+                state[fi, j] = 1 if f < 1 else 2
+        if fi > 0:
+            # Cross-threshold event detection for coarse method time grids. If a
+            # cohort crossed the exact-target threshold between two frames, retain
+            # one arrival state at the first sampled frame after that crossing.
+            arrival_age = travel+spread*.98
+            if continuous:
+                total = travel+spread
+                phases = np.arange(P)/P*total
+                current_age = (t+phases)%total
+                previous_age = (times[fi-1]+phases)%total
+                crossed = (previous_age < arrival_age) & ((current_age >= arrival_age) | (current_age < previous_age))
+            elif len(past):
+                di = past[-1]
+                if dose_amplitudes[di] <= 0:
+                    continue
+                current_age = t-dose_times[di]-particle_offsets*travel
+                previous_age = times[fi-1]-dose_times[di]-particle_offsets*travel
+                crossed = (state[fi] == 3) & (current_age > travel+spread) & (previous_age <= travel+spread)
+            else:
+                continue
+            for j in np.flatnonzero(crossed):
+                dp, da = diffs[particle_diff_index[j]]
+                pos[fi, j] = dp[-1]
+                state[fi, j] = 2
     return pos, state
 
 def base_record(variant_id, mode, label, times, unit, exposure, viability,
