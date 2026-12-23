@@ -15,7 +15,7 @@ export function createTranscriptVolume({ THREE, root, cellData, renderer, fitBox
     modelStarted: false, modelVariantLabel: '', modelMode: '', localTracerCount: 0,
     arrivedTracerCount: 0, modelColorFrame: -1, modelStatus: '',
   };
-  let manifest, sourceXYZ, idWords, pointCells, pointGenes, pointQV;
+  let manifest, sourceXYZ, idWords, pointCells, pointGenes, pointQV, readoutLoading = null;
   let outlineManifest, outlineXY, outlineEdges, outlineVertexCells, outlineOffsets;
   let points, geometry, material, scanPlane, scanOutline, eligible = new Uint32Array(0);
   let outlineMesh, outlineGeometry, outlineMaterial, outlineSource, outlineCells, highlightedOutlineVertices = 0;
@@ -133,7 +133,7 @@ export function createTranscriptVolume({ THREE, root, cellData, renderer, fitBox
     text('transcriptResponseSummary',`${state.modelVariantLabel} · 第 ${(state.modelFrame+1).toFixed(1)} / ${state.modelRecord.n_frames} 帧\n654 个细胞保留实测空间位置；${tumourCount} 个肿瘤细胞参与邻域响应映射\n局部显示示踪 ${state.localTracerCount} / ${state.modelRecord.n_tracers}；到达显示状态 ${state.arrivedTracerCount}\n肿瘤响应显示指数：均值 ${(responseSum/Math.max(1,tumourCount)).toFixed(4)}，最大 ${responseMax.toFixed(4)}；>0.005 的细胞 ${changed}\n响应颜色：${colorNote}`);
     const tracerStatus=state.localTracerCount?'蓝色点为跨标本显示插值，不是血管内的实测粒子或解剖供血路径。':state.modelFrame>=state.modelRecord.n_frames-1?'局部示踪已按本方案时间序列淡出；不生成新的送达信号。':'当前帧尚未达到局部示踪显示阈值；不产生提前送达信号。';
     text('transcriptResponseStatus',noDrug?(state.modelMode==='spac'?'空间 CRISPR：无药物、无 PK；仅显示定性扰动与免疫支持邻域。':'无药对照：不生成示踪或送达信号；仅观察对照状态。'):tracerStatus);
-    if(state.selectedCell!==null)selectTranscript(state.selectedTranscriptIndex??state.selectedCell,true);
+    if(state.selectedCell!==null&&idWords&&pointQV)renderTranscriptReadout(state.selectedTranscriptIndex??state.selectedCell,false);
   }
   function setModelState(input) {
     if(!state.loaded||!input||!input.record)return;
@@ -143,7 +143,7 @@ export function createTranscriptVolume({ THREE, root, cellData, renderer, fitBox
     state.modelTracers=input.tracers;state.modelTracerStates=input.tracerStates;state.modelStarted=input.started;
     state.modelVariantLabel=input.variantLabel;state.modelMode=input.mode;
     pause();updateLocalTracers();
-    const integerFrame=Math.round(state.modelFrame*1000);
+    const integerFrame=Math.round(state.modelFrame);
     if(state.modelColorFrame!==integerFrame){state.modelColorFrame=integerFrame;updateColors();}
     updateModelReadout();syncViewControls();
   }
@@ -409,16 +409,27 @@ export function createTranscriptVolume({ THREE, root, cellData, renderer, fitBox
     if(next>=1){setProgress(1,true);pause();setStatus('实测 XYZ 转录本 · 完整体积 · Z 轴浏览结束');}
     else setProgress(next);
   }
+  async function ensureReadoutData() {
+    if(idWords&&pointQV)return;
+    if(readoutLoading)return readoutLoading;
+    readoutLoading=(async()=>{
+      const buffers=await Promise.all(['transcript_id_words.u32','transcript_qv.f32'].map(name=>fetchBuffer(BASE+name)));
+      const nextIdWords=new Uint32Array(buffers[0]),nextPointQV=new Float32Array(buffers[1]);
+      if(nextIdWords.length!==manifest.n_transcripts*2||nextPointQV.length!==manifest.n_transcripts)throw new Error('点选回查二进制长度与清单不一致');
+      idWords=nextIdWords;pointQV=nextPointQV;
+    })().catch(error=>{readoutLoading=null;throw error;});
+    return readoutLoading;
+  }
   async function load() {
     if(state.loaded)return;
     if(state.loading)return state.loading;
     state.loading=(async()=>{
       [manifest,outlineManifest]=await Promise.all([fetchJSON(BASE+'manifest.json'),fetchJSON(BASE+'cell_outline_manifest.json')]);
-      const names=['transcript_xyz_um.f32','transcript_id_words.u32','transcript_cell_index.u16','transcript_gene_index.u16','transcript_qv.f32','cell_outline_xy_um.f32','cell_outline_edges.u32','cell_outline_vertex_cell_index.u16','cell_outline_offsets.u32'];
+      const names=['transcript_xyz_um.f32','transcript_cell_index.u16','transcript_gene_index.u16','cell_outline_xy_um.f32','cell_outline_edges.u32','cell_outline_vertex_cell_index.u16','cell_outline_offsets.u32'];
       const buffers=await Promise.all(names.map(name=>fetchBuffer(BASE+name)));
-      sourceXYZ=new Float32Array(buffers[0]);idWords=new Uint32Array(buffers[1]);pointCells=new Uint16Array(buffers[2]);pointGenes=new Uint16Array(buffers[3]);pointQV=new Float32Array(buffers[4]);
-      outlineXY=new Float32Array(buffers[5]);outlineEdges=new Uint32Array(buffers[6]);outlineVertexCells=new Uint16Array(buffers[7]);outlineOffsets=new Uint32Array(buffers[8]);
-      if(sourceXYZ.length!==manifest.n_transcripts*3||idWords.length!==manifest.n_transcripts*2||pointCells.length!==manifest.n_transcripts||pointGenes.length!==manifest.n_transcripts||pointQV.length!==manifest.n_transcripts)throw new Error('转录本二进制长度与清单不一致');
+      sourceXYZ=new Float32Array(buffers[0]);pointCells=new Uint16Array(buffers[1]);pointGenes=new Uint16Array(buffers[2]);
+      outlineXY=new Float32Array(buffers[3]);outlineEdges=new Uint32Array(buffers[4]);outlineVertexCells=new Uint16Array(buffers[5]);outlineOffsets=new Uint32Array(buffers[6]);
+      if(sourceXYZ.length!==manifest.n_transcripts*3||pointCells.length!==manifest.n_transcripts||pointGenes.length!==manifest.n_transcripts)throw new Error('转录本二进制长度与清单不一致');
       if(outlineManifest.source_has_z||!outlineManifest.display_only_extrusion)throw new Error('轮廓证据标记不符合实测 XY／显示拉伸约定');
       if(outlineManifest.n_cells!==cellData.cell_ids.length||outlineManifest.cell_ids.some((id,index)=>id!==cellData.cell_ids[index]))throw new Error('轮廓细胞 ID 顺序与现有 ROI 不一致');
       if(outlineXY.length!==outlineManifest.n_vertices*2||outlineVertexCells.length!==outlineManifest.n_vertices||outlineOffsets.length!==outlineManifest.n_cells+1||outlineEdges.length!==outlineManifest.n_edges*2)throw new Error('轮廓二进制长度与清单不一致');
@@ -445,16 +456,21 @@ export function createTranscriptVolume({ THREE, root, cellData, renderer, fitBox
     const p=mappedPosition(index);root.localToWorld(p);p.project(getCamera());const rect=$('scene').getBoundingClientRect();
     return{x:rect.left+(p.x+1)*rect.width/2,y:rect.top+(1-p.y)*rect.height/2};
   }
-  function selectTranscript(index) {
-    if(!state.loaded||index<0||index>=manifest.n_transcripts)return;
+  function renderTranscriptReadout(index,updateSelection=true) {
+    if(!idWords||!pointQV)return;
     const i=index,cell=pointCells[i],gene=manifest.genes[pointGenes[i]],id=transcriptId(i).toString();
-    state.selectedTranscript=id;state.selectedTranscriptIndex=i;state.selectedCell=cell;updateOutlineColors();
+    if(updateSelection){state.selectedTranscript=id;state.selectedTranscriptIndex=i;state.selectedCell=cell;updateOutlineColors();}
     let modelText='';
     if(state.modelActive&&state.modelRecord){
       const n=cellData.neighbourhood;
       modelText=`<br><b>当前帧邻域显示状态（非实测）</b><br>局部暴露 ${(state.modelExposure?.[cell]||0).toFixed(4)} · 肿瘤响应 ${(state.modelResponse?.[cell]||0).toFixed(4)} · 免疫激活 ${(state.modelImmune?.[cell]||0).toFixed(4)}<br>12-NN 血管可达 ${n.vascular_access[cell].toFixed(3)} · 间质屏障 ${n.stromal_barrier[cell].toFixed(3)} · 增殖 ${n.proliferation[cell].toFixed(3)} · 免疫支持 ${n.immune_support[cell].toFixed(3)}`;
     }
     $('transcriptReadout').innerHTML=`<b>${gene} · 转录本 ${id}</b><br>细胞 ${cellData.cell_ids[cell]} · ${cellData.type_labels[cellData.type_index[cell]]}<br>原始 XYZ：${sourceXYZ[i*3].toFixed(3)}, ${sourceXYZ[i*3+1].toFixed(3)}, ${sourceXYZ[i*3+2].toFixed(3)} µm<br>QV：${pointQV[i].toFixed(2)}${modelText}<br><span class="status">坐标与 ID 直接来自 transcripts.parquet；高亮边界来自 cell_boundaries.parquet。厚度仅为显示参考。邻域状态不是组织剂量、细胞命运或实测疗效。</span>`;
+  }
+  async function selectTranscript(index) {
+    if(!state.loaded||index<0||index>=manifest.n_transcripts)return;
+    await ensureReadoutData();
+    renderTranscriptReadout(index,true);
   }
   let down=null;
   $('scene').addEventListener('pointerdown',event=>{if(state.active)down=[event.clientX,event.clientY];});
@@ -464,7 +480,10 @@ export function createTranscriptVolume({ THREE, root, cellData, renderer, fitBox
     raycaster.setFromCamera(pointer,getCamera());raycaster.params.Points.threshold=Math.max(.00001,getCamera().position.distanceTo(getControls().target)*.004);
     const hits=raycaster.intersectObject(points,false);
     const hit=hits.find(row=>{const i=row.index;return (!state.section||sourceXYZ[i*3+2]<=state.zCurrent+1e-6)&&(state.geneIndex<0||pointGenes[i]===state.geneIndex)&&(state.typeIndex<0||cellData.type_index[pointCells[i]]===state.typeIndex);});
-    if(hit)selectTranscript(hit.index);
+    if(hit)selectTranscript(hit.index).catch(error=>{
+      text('transcriptReadout','原始 ID／QV 回查载入失败，请再次点击。'+String(error.message||error));
+      setStatus('点选回查数据载入失败；三维实测坐标与表达显示不受影响');
+    });
   });
   $('transcriptPlayBtn').addEventListener('click',()=>state.playing?pause():play());
   $('transcriptResetBtn').addEventListener('click',reset);
