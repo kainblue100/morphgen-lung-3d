@@ -328,7 +328,7 @@
       </table></div>
       <div class="callout danger"><strong>QSP 外推边界：</strong>MDA_lung2 是 NSG 小鼠中的人源 MDA-MB-231 乳腺癌肺转移模型，不具备支持该人 NSCLC QSP 模型的完整免疫系统。这里只把同一 ROI 作为空间背景；所有免疫动态均为跨模型机制外推，不是本标本免疫实测。暴露是任意单位，区室均匀与峰值归一只是显示假设。</div>
       <p><a class="button primary" href="./drug_models.html">打开六类文献方法三维查看器</a> · 可机读产物：<a href="./data/hybrid/dynamics/drug_literature/manifest.json" target="_blank">manifest.json</a></p>
-      <div class="callout warning" id="evidence-separation"><strong>查看器按证据分层：</strong>首次打开默认进入“实测数据”，显示全部 654 个实测细胞的静态 ROI；不运行药物递送、免疫位移、血流或药效预测，也不显示示意血管和合成代理。只有手动点击“模型演示（非实测）”或具体模型方法后，才显示六类模型、时间轴、邻域推断和动态层；进入模型模式仍保持暂停，需另行点击播放。切回实测会停止并清零模型状态。模型播放默认勾选“播放时自动聚焦变化”：QSP 主播放进入一个固定的实测肿瘤 12-NN 多细胞邻域，保留全部 654 个细胞的原始位置并显示多类型免疫轨迹；独立“免疫互作”按钮仍打开固定 CD8—肿瘤细胞对，其他模型拉近到病灶响应区。也可点击“聚焦变化”重新对准，或关闭自动聚焦保留自由视角。</div>
+      <div class="callout warning" id="evidence-separation"><strong>查看器按证据分层：</strong>首次打开默认进入“实测数据”，显示全部 654 个实测细胞的静态 ROI；不运行药物递送、免疫位移、血流或药效预测，也不显示示意血管和合成代理。只有手动点击“模型演示（非实测）”或具体模型方法后，才显示六类模型、时间轴、邻域推断和动态层；进入模型模式仍保持暂停，需另行点击播放。切回实测会停止并清零模型状态。六类方法的主播放默认进入同一个 LUAD_No3 真实 XYZ 转录组特写：100,163 条转录本和 654 个实测 XY 轮廓保持原始位置，颜色叠加服务器预计算的邻域显示状态。SPAC 进入空间 CRISPR 对照／扰动视图而不生成药物；QSP 对照也无送达信号。独立“免疫互作”按钮仍保留固定 CD8—肿瘤细胞对；“3D 转录组”按钮仍是独立静态 Z 浏览，不与药效时钟联动。</div>
       <h3 id="spatial-cell-response">7.5 单细胞空间组学与邻域响应：实测轮廓、表达和逐细胞依据</h3>
       <p>细胞层使用 Takano et al. 的人原发肺腺癌 <strong>Xenium_LUAD_No3</strong>（切片 0003418；实验 UUID ec653ebc-689f-4c46-ba68-a373a5417cd7；Nature Communications 2024，<a href="https://doi.org/10.1038/s41467-024-54671-7" target="_blank" rel="noopener">DOI</a>）。原标本有 150,055 个细胞；从既有 20,000 细胞处理子集固定选择一个混合肿瘤—免疫—间质连续 ROI，保留其中全部 <strong>654 个实测细胞</strong>，组合为 10 个显示类型，不生成新细胞。处理细胞通过既有 H&amp;E 正向变换回查原始 <span class="mono">cells.parquet</span>，最大身份映射误差为 0.000542 个 H&amp;E 显示像素。</p>
       <div class="figure-grid">
@@ -341,9 +341,9 @@
           <tr><td>细胞与表达</td><td>654 个细胞的原始 ID、XY、面积、膜／核轮廓；24 个基因；12-NN 邻域</td><td>Xenium 实测二维切片；类型为既有 scClassify／LUAD 参考注释的组合，不是新的病理标注</td></tr>
           <tr><td>邻域特征</td><td>血管可达、增殖、免疫支持、间质屏障；最近内皮细胞距离和 12-NN 类型组成</td><td>内皮距离是到注释细胞的距离，不是实测灌注管腔；邻域为欧氏 12-NN 推断</td></tr>
           <tr><td>静态邻域指数</td><td>Sᵢ = 0.40×血管可达 + 0.25×增殖 + 0.25×免疫支持 + 0.10×(1−间质屏障)</td><td>显式探索公式，只适用于肿瘤细胞；未训练、未外部验证，不是临床药效预测</td></tr>
-          <tr><td>到达后逐细胞响应</td><td>仅在有药物粒子且局部暴露 &gt; 0 时，Rᵢ(t) = max(0, 1−V(t))×Sᵢ/max(S)</td><td>V(t) 来自当前降阶 QSP 轨迹；未给药对照与无暴露状态严格为零，非肿瘤细胞不分配肿瘤响应</td></tr>
+          <tr><td>旧二维轮廓视图中的模型响应</td><td>保留手动“细胞级病灶”视图用于轮廓、表达和邻域回查；六方法主播放统一改用 7.8 的服务器逐帧邻域状态，不再使用早期单一 Rᵢ(t) = max(0, 1−V(t))×Sᵢ/max(S) 公式</td><td>实测表达不随播放改写；所有响应通道均为未标定显示状态，非肿瘤细胞不分配肿瘤响应</td></tr>
           <tr><td>三维显示</td><td>真实膜／核轮廓沿目标平面法线拉伸；细胞 5 µm、核 6.5 µm；可旋转、缩放、射线点选</td><td>厚度只是显示符号，不是实测体积、连续切片重建或三维细胞形态</td></tr>
-          <tr><td>QSP 免疫位移与多细胞轨迹</td><td>服务器把三种 QSP 情景的同类代理轨迹映射到 240 个免疫细胞：4 个最近代理反距离加权，乘以 0.12 及类型系数，最大 12 µm；浏览器只插值。主播放进入固定的肿瘤 12-NN 邻域，显示最近 24 帧、12 个采样点的多细胞轨迹，并逐细胞校验“轨迹终点＝实测原坐标＋当前服务器位移”</td><td>只覆盖 CD8⁺ T、CD4⁺ T、其他 T／ILC、Treg、髓系；原始位置不变，位移与轨迹都不是实测细胞追踪或招募。未治疗对照可有基础运动，但暴露与药物响应仍为零</td></tr>
+          <tr><td>QSP 免疫位移与多细胞轨迹（独立二维轮廓视图）</td><td>服务器把三种 QSP 情景的同类代理轨迹映射到 240 个免疫细胞：4 个最近代理反距离加权，乘以 0.12 及类型系数，最大 12 µm；浏览器只插值。手动“细胞级病灶／免疫互作”视图保留最近 24 帧、12 个采样点的多细胞轨迹，并逐细胞校验“轨迹终点＝实测原坐标＋当前服务器位移”</td><td>只覆盖 CD8⁺ T、CD4⁺ T、其他 T／ILC、Treg、髓系；原始位置不变，位移与轨迹都不是实测细胞追踪或招募。六方法主播放不再叠加这套代理轨迹，而显示真实 XYZ 点云上的邻域状态；未治疗对照暴露与药物响应仍为零</td></tr>
           <tr><td>肿瘤—免疫邻距与单细胞对（仅文字）</td><td>对每个 CD8⁺ T 和 Treg 固定选择初始最近的肿瘤细胞，服务器预计算 113 帧的显示质心距离；浏览器不绘制邻距连线，多细胞 QSP 轨迹见上行。独立“免疫互作”按钮打开的 CD8—肿瘤特写保留全部实测轮廓，仅将非配对细胞压暗至 12%，用两个显示环和细胞旁名称标记焦点配对；当前距离及相对初始值的增减仅以文字报告，可用同一按钮播放或暂停 18 秒演示</td><td>主播放不进入单细胞对模式。距离数值不证明接触、免疫突触、杀伤或供血；CD8 和 IFNγ 只显示各自相对初始值的倍数，未合成“互作强度”</td></tr>
           <tr><td>血流与血压参考层</td><td>64 个固定相位示踪点沿 MDA_lung2 现有路径按弧长循环；列出清醒 Swiss‑Webster 小鼠 MAP 116±1 mmHg、正常组织微血管压力约 15–25 mmHg、MCaIV 肿瘤 5.5–34 mmHg及正常小鼠视网膜毛细血管 RBC 速度 0.73–0.99 mm/s</td><td>血流为路径示意；压力与速度来自其他动物／血管床，不是本标本测量，不与 QSP 天数共用生理时钟</td></tr>
           <tr><td>淋巴数据缺口</td><td>列出同标本 LYVE‑1／PROX1 管网、直径与瓣膜、淋巴流量、同步压力和免疫细胞迁移等待采数据；不绘制淋巴管或淋巴流粒子</td><td>Padera et al. 2016 只支持压力梯度和集合淋巴管泵送等机制解释，不支持本标本的几何或动态响应</td></tr>
@@ -368,7 +368,7 @@
         <li><strong>三图对照：</strong>左图为非靶向对照，中图为目标 sgRNA，右图只在与中图相同的扰动位置上绘制局部 25-NN 组间差；表达与差值色标分开，不把局部差值当作配对变化。</li>
         <li><strong>显示与统计分离：</strong>服务器每组最多抽样 4,000 个位置，本次四组均未触发抽样上限；均值和 Δ 始终使用全部合格位置。浏览器三图共用合并坐标的 1%–99% 稳健显示窗，窗外远端点仅不绘制，不从数据或统计中删除。</li>
         <li><strong>可追溯产物：</strong>轻量 JSON 保存样本、平台、坐标、16 基因表达、局部差值、质控规则、统计和 4 个源文件 SHA-256；大型原始矩阵仅保留在服务器，不进入 GitHub。</li>
-        <li><strong>中心肿瘤播放特写：</strong>服务器从现有三维合成代理中选取最靠近肿瘤显示质心的 72 个固定代理确定 ROI；播放自动放大进入该区域，病灶转为半透明，并为全部移动免疫代理绘制最近 24 帧、12 个采样点的轨迹。41 帧 × 240 个代理的源坐标不改动，浏览器只做帧间插值；外围轨迹可缩小查看。镜头 ROI 与源文件哈希保存在 <a href="./data/hybrid/dynamics/spac_perturbation/playback_focus.json" target="_blank">playback_focus.json</a>。</li>
+        <li><strong>统一三维扰动特写：</strong>SPAC 主播放与其他五类方法一样进入 LUAD_No3 真实 XYZ 转录组，但局部暴露恒为零、没有药物粒子，也不计算 PK。肿瘤趋势只按定性归一化序列和免疫支持邻域生成显示状态；实测 SPAC 三图仍独立展示，不把两组空间位置当成同一细胞纵向追踪。</li>
       </ol>
       <div class="callout warning"><strong>证据边界：</strong>该实测面板与上方 MDA_lung2 三维代理严格分离；SPAC-seq 两组数据均不是 MDA_lung2，也不是同标本配准层。当前只报告描述性组间差，不计算 P 值、FDR、显著性或因果效应；Cd44 结果不得表述为已验证敲除效率。三维动画、肿瘤趋势和药物响应仍是非实测模型。</div>
       <p><a class="button primary" href="./drug_models.html">打开实测扰动空间表达面板</a> · 可机读产物：<a href="./data/hybrid/dynamics/spac_perturbation/spatial_expression.json" target="_blank">spatial_expression.json</a></p>
@@ -389,12 +389,36 @@
         <figure class="figure-card"><a href="./methodology/xenium_transcript_mid_z.png" target="_blank"><img src="./methodology/xenium_transcript_mid_z.png" alt="沿真实Z轴播放到中间位置时累计显示的转录本体" loading="lazy"></a><figcaption><span class="figure-tag raw">真实 Z 浏览 · 非时间动画</span><strong>由低 Z 到高 Z 累计揭示</strong>青色框是当前 Z 参考面；播放只改变可见坐标范围，不模拟表达变化、细胞迁移或药效。</figcaption></figure>
       </div>
       <ol>
-        <li><strong>立体显示：</strong>可按 296 个基因和 10 类细胞筛选。为便于观察 16.72 µm 的 Z 厚度，默认仅将显示坐标沿 Z 拉伸 4 倍（可调 1–8 倍）；源文件始终保持物理 µm。</li>
+        <li><strong>立体显示：</strong>可按 296 个基因和 10 类细胞筛选。为便于观察 16.72 µm 的 Z 厚度，默认仅将显示坐标沿 Z 拉伸 4 倍（可调 1–8 倍）；源文件始终保持物理 µm。“侧视厚度”沿显示平面的 U 轴观察，“剖切”按真实 Z 阈值隐藏高层转录本。</li>
+        <li><strong>实测细胞轮廓：</strong>另行读取原始 <span class="mono">cell_boundaries.parquet</span> 的 <span class="mono">cell_id / vertex_x / vertex_y</span>。654 个 ROI 细胞全部精确匹配，保留 8,502 个原始顶点与 654 个闭合边界；文件不含 Z。上下参考框与每细胞一条竖向导线仅是显示拉伸，点选转录本会高亮其所属细胞轮廓，不生成新细胞或三维膜面。</li>
         <li><strong>播放：</strong>12 秒内按真实 Z 单调揭示，跳帧直接按阈值计算，不依赖窄帧窗口；起点零点、终点全体积，拖动时间轴可复查任意 Z。</li>
-        <li><strong>验收：</strong>源数据检查、二进制长度、Z 排序、全部 654 细胞覆盖及 16 个原始 ID 回查通过；浏览器 34 项检查通过，含筛选数量、早／中／晚 Z、重置、单点回查、零脚本错误与零 404。</li>
+        <li><strong>验收：</strong>源数据检查、二进制长度、Z 排序、全部 654 细胞覆盖及 16 个原始 ID 回查；浏览器检查覆盖筛选数量、侧视、剖切、轮廓开关、点选高亮、早／中／晚 Z、重置、单点回查、零脚本错误与零 404。最新计数以服务器验收报告为准。</li>
       </ol>
-      <div class="callout warning"><strong>仍不是同标本三维药效：</strong>转录本 XYZ 是 LUAD_No3 的实测值，但放入当前肺模型仍使用跨标本显示映射；Z 拉伸只是视觉操作。该视图不与药物时间轴联动，也不证明三维细胞／核膜形貌、药物递送或疗效。</div>
+      <div class="callout warning"><strong>静态视图仍不是同标本三维药效：</strong>转录本 XYZ 是 LUAD_No3 的实测值，但放入当前肺模型仍使用跨标本显示映射；Z 拉伸只是视觉操作。独立“3D 转录组”按钮不与药物时间轴联动，也不证明三维细胞／核膜形貌、药物递送或疗效。六方法主播放的联动视图见下一节，响应颜色另行标注为未标定模型。</div>
       <p><a class="button primary" href="./drug_models.html">打开“3D 转录组”</a> · 可机读产物：<a href="./data/hybrid/spatial_cell_response/transcript_volume/manifest.json" target="_blank">实测 XYZ 转录本 manifest</a></p>
+      <h3 id="xenium-neighborhood-response">7.8 六方法统一细胞级特写：真实 XYZ 点云 × 12-NN 探索状态</h3>
+      <p>六类文献方法、13 个方案共用一条服务器数据流：<strong>各方法既有时间序列与暴露场 → LUAD_No3 源 XY 的 12-NN 特征 → 654 个细胞逐帧三通道状态 → 100,163 条实测 XYZ 转录本及轮廓颜色</strong>。所有数组在服务器生成并校验；浏览器只做帧间插值、旋转、剖切和点选，不改写原始转录本坐标或实测表达值。</p>
+      <div class="formula">E<sub>i</sub>(t) = E<sub>method</sub>(t) × T<sub>i</sub>（无药方案恒为 0）<br>R<sub>i</sub>(t) = max(0, 1 − A<sub>method</sub>(t)) × G<sub>i</sub>（仅肿瘤细胞）<br>免疫显示：QSP = E<sub>method</sub>(t) × (0.20 + 0.80 × 免疫支持)；SPAC = 播放进度 × (0.15 + 0.85 × 免疫支持)</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>方法</th><th>邻域输运 T<sub>i</sub>（均截断到 [0,1]）</th><th>肿瘤响应增益 G<sub>i</sub></th></tr></thead>
+        <tbody>
+          <tr><td>REANIMATE</td><td>0.15 + 0.75×血管可达 + 0.25×(1−间质屏障)</td><td>T<sub>i</sub>×[0.55 + 0.45×(1−间质屏障)]</td></tr>
+          <tr><td>PhysiSpatial</td><td>0.20 + 0.55×血管可达 + 0.25×(1−间质屏障)</td><td>T<sub>i</sub>×(0.35 + 0.65×增殖)</td></tr>
+          <tr><td>DHCD</td><td>0.20 + 0.65×血管可达 + 0.20×(1−间质屏障) + 0.10×增殖</td><td>0.50×T<sub>i</sub> + 0.50×增殖</td></tr>
+          <tr><td>MRI twin</td><td>0.20 + 0.60×血管可达 + 0.20×(1−间质屏障)</td><td>T<sub>i</sub>×(0.25 + 0.75×增殖)</td></tr>
+          <tr><td>SPAC</td><td>恒为 0：空间 CRISPR 不是送药</td><td>0.30 + 0.70×免疫支持；A 为定性肿瘤趋势</td></tr>
+          <tr><td>QSP</td><td>0.25 + 0.50×血管可达 + 0.25×(1−间质屏障)</td><td>T<sub>i</sub>×(0.25 + 0.75×免疫支持)</td></tr>
+        </tbody>
+      </table></div>
+      <ol>
+        <li><strong>主时钟与静态 Z 分离：</strong>六方法播放后自动放大肿瘤内部，主时间轴驱动邻域状态；独立 Z 播放按钮在药效特写中禁用，但侧视、真实 Z 剖切、旋转、缩放和点选仍可使用。</li>
+        <li><strong>响应颜色按方案分别归一：</strong>肿瘤响应颜色的插值权重除以本方案全时段最大原始指数，只改善低响应可见性；服务器三通道数组和点选原始读数不变。颜色强弱不可跨方法比较，无正响应方案不补色。</li>
+        <li><strong>局部示踪：</strong>每个有药方案固定选择 48 个肿瘤细胞目标，累计局部暴露驱动从现有显示入口到映射细胞位置的确定性插值。蓝色点不是实测粒子，线段不绘制；它们不证明血管连通、供血方向或组织剂量。</li>
+        <li><strong>对照不补造效果：</strong>SPAC 没有药物与 PK；QSP 未治疗对照没有示踪、暴露、肿瘤响应或免疫激活。低免疫 QSP 情景的肿瘤相对数上升，因此响应显示保持 0，不伪造缩瘤或杀伤。</li>
+        <li><strong>旧动画不叠加：</strong>统一特写隐藏原有全局药物粒子和合成细胞代理。手动“细胞级病灶／免疫互作”仍保留原轮廓和 QSP 位移视图，便于对照，但不与真实 XYZ 点云混称。</li>
+      </ol>
+      <div class="callout danger"><strong>未标定探索耦合：</strong>上述权重是显式显示假设，未拟合、未外部验证。人 LUAD_No3 与 MDA_lung2 不是同一供体、物种疾病模型或配准标本；E、R 和免疫通道都不是实测组织剂量、基因表达变化、细胞命运或临床疗效。数值公式通过不等于生物有效性通过。</div>
+      <p><a class="button primary" href="./drug_models.html">打开六方法统一细胞级查看器</a> · 可机读产物：<a href="./data/hybrid/spatial_cell_response/neighborhood_models.json" target="_blank">13 方案邻域状态、公式、哈希与限制 manifest</a></p>
     </section>
 
     <section class="step" id="virtual-cell" data-step>

@@ -5,6 +5,13 @@
 .transcript-panel label.section-label { display: block; margin-top: 10px; }
 .transcript-panel select, .transcript-panel input[type="range"] { width: 100%; }
 .transcript-data { white-space: pre-line; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: oklch(0.15 0.018 210); color: oklch(0.87 0.025 195); font-size: 12px; line-height: 1.6; }
+.transcript-response-panel { margin-top: 9px; padding: 10px 8px; border: 1px solid oklch(0.48 0.07 195); border-radius: 6px; background: oklch(0.16 0.025 210); }
+.transcript-response-panel[hidden] { display: none; }
+.transcript-response-panel h3 { margin: 0 0 8px; color: oklch(0.91 0.035 195); font-size: 13px; }
+.transcript-response-key { display: flex; flex-wrap: wrap; gap: 7px 12px; margin-bottom: 8px; color: var(--text); font-size: 11px; }
+.transcript-response-key i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; }
+.transcript-response-summary { white-space: pre-line; color: oklch(0.90 0.025 195); font-size: 12px; line-height: 1.65; font-variant-numeric: tabular-nums; }
+#transcriptPlayBtn:disabled { cursor: default; opacity: .72; }
 .transcript-actions { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin: 10px 0 8px; }
 .transcript-actions button:first-child { grid-column: 1 / -1; background: oklch(0.32 0.07 195); border-color: oklch(0.61 0.09 195); font-weight: 700; }
 .transcript-progress { margin-top: 6px; color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -13,4 +20,8 @@
 .transcript-readout { min-height: 90px; margin-top: 10px; padding: 9px; border-left: 2px solid oklch(0.60 0.08 195); background: oklch(0.15 0.018 210); font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; }
 .transcript-stretch { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .transcript-stretch output { color: var(--text); font-size: 12px; white-space: nowrap; }
+.transcript-view-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.transcript-view-actions button[aria-pressed="true"] { background: oklch(0.32 0.07 195); border-color: oklch(0.67 0.09 195); color: oklch(0.96 0.02 195); }
+.transcript-outline-toggle { display: flex; align-items: flex-start; gap: 7px; margin: 8px 0; color: var(--text); font-size: 12px; line-height: 1.5; cursor: pointer; }
+.transcript-outline-toggle input { flex: 0 0 auto; margin-top: 2px; }
 @media (max-width: 1180px) { .transcript-type-grid { grid-template-columns: 1fr; } }
