@@ -67,13 +67,26 @@ async def main():
                 entered=await state(page);ts=entered['transcript']
                 check(vid+'_play_enters_real_xyz_response',entered['viewMode']=='transcriptResponse' and ts['active'] and ts['modelActive'] and ts['modelStarted'] and ts['pointCount']==100163 and ts['outlineCellCount']==654)
                 check(vid+'_main_clock_owns_response',entered['playing'] and ts['zPlayDisabled'] and not ts['playing'] and ts['responsePanelVisible'])
-                check(vid+'_legacy_agents_particles_disabled',not entered['particlesVisible'] and not entered['agentsVisible'] and not entered['flowVisible'] and not entered['cellVisible'] and not entered['trailVisible'])
+                check(vid+'_legacy_cell_symbols_and_agents_disabled',not entered['agentsVisible'] and not entered['cellVisible'] and not entered['cellPanelVisible'] and not entered['trailVisible'])
+                check(vid+'_lesion_vessel_and_real_xyz_share_scene',entered['vesselVisible'] and entered['routeVisible'] and abs(entered['lesionOpacity']-.08)<1e-9 and ts['groupVisible'])
+                if mode=='spac':
+                    check(vid+'_spac_original_drug_particles_disabled',not entered['particlesVisible'] and entered['visibleParticles']==0)
+                else:
+                    check(vid+'_original_drug_particles_enabled',entered['particlesVisible'])
+                # DHCD uses pulsatile delivery: frames 1–5 are active, while 12% and 65% fall in documented off phases.
+                delivery_sample=.02 if vid=='dhcd_normalized' else .12
+                await page.evaluate('sample=>window.__drugModels.seek(sample)',delivery_sample)
+                start=await state(page)
+                check(vid+'_flow_layer_matches_method',start['flowVisible']==(mode=='qsp') and (start['flowParticles']>0)==(mode=='qsp'),{'flowVisible':start['flowVisible'],'flowParticles':start['flowParticles']})
+                await screenshot(page,vid+'_delivery_start')
                 tracer_sample=.65
                 sample=1.0 if vid=='reanimate_oxi4503' else .65
                 await page.evaluate('sample=>window.__drugModels.seek(sample)',tracer_sample)
                 tracer_probe=await transcript(page)
                 await page.evaluate('sample=>window.__drugModels.seek(sample)',sample)
                 mid=await state(page);mt=mid['transcript'];F=mid['transcript']['modelFrame']
+                if mode!='spac':
+                    check(vid+'_original_path_particles_visible_during_delivery',(start['particlesVisible'] and start['visibleParticles']>0) or (mid['particlesVisible'] and mid['visibleParticles']>0),{'at12Percent':start['visibleParticles'],'atResponseSample':mid['visibleParticles']})
                 arrays=[mt['modelExposure'],mt['modelResponses'],mt['modelImmune']]
                 check(vid+'_all_cell_channels_loaded',all(len(a)==654 and all(x>=0 and x<=1 for x in a) for a in arrays),[len(a) for a in arrays])
                 type_indices=await page.evaluate('window.__drugModels.cellManifest.type_index')

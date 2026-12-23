@@ -45,16 +45,18 @@ export function createSpacPlayback({ THREE, root, focusData, getContext, fitBox 
     for (let c=0;c<3;c++) target.setComponent(c, data.agents[a+c]+(data.agents[b+c]-data.agents[a+c])*u);
     return target;
   }
-  function clear() {
+  function clear(preserveScene = false) {
     const { lesion, vessel, routeLine } = getContext();
     active = false; lines.visible = false; guide.hidden = true; geometry.setDrawRange(0, 0);
     metrics = freshMetrics();
-    if (lesion) {
-      lesion.material.transparent = false; lesion.material.opacity = 1;
-      lesion.material.depthWrite = true; lesion.material.needsUpdate = true;
+    if (!preserveScene) {
+      if (lesion) {
+        lesion.material.transparent = false; lesion.material.opacity = 1;
+        lesion.material.depthWrite = true; lesion.material.needsUpdate = true;
+      }
+      if (vessel) vessel.material.opacity = .92;
+      if (routeLine) routeLine.material.opacity = .5;
     }
-    if (vessel) vessel.material.opacity = .92;
-    if (routeLine) routeLine.material.opacity = .5;
   }
   function focus() {
     const { state, lesion, vessel, routeLine, lung } = getContext();
