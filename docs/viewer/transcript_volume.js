@@ -24,6 +24,7 @@ export function createTranscriptVolume({ THREE, root, cellData, renderer, fitBox
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const EXPOSURE_COLOR = new THREE.Color(0x62c9ee), IMMUNE_COLOR = new THREE.Color(0x83efd0), RESPONSE_COLOR = new THREE.Color(0xf2ad72);
+  const TYPE_COLORS = cellData.type_colors.map(color => new THREE.Color(color));
   const PLAY_SECONDS = 12;
 
   async function fetchJSON(url) {
@@ -55,16 +56,15 @@ export function createTranscriptVolume({ THREE, root, cellData, renderer, fitBox
   function responseColorScale() {
     return Math.max(0, Number(state.modelRecord?.local_response_range?.[1]) || 0);
   }
-  function responseColor(cell, target = new THREE.Color()) {
-    target.set(cellData.type_colors[cellData.type_index[cell]]);
+  function responseColor(cell, target) {
+    target.copy(TYPE_COLORS[cellData.type_index[cell]]);
     if (!state.modelActive || !state.modelStarted) return target;
     const exposure = state.modelExposure ? state.modelExposure[cell] : 0;
     const response = state.modelResponse ? state.modelResponse[cell] : 0;
     const immune = state.modelImmune ? state.modelImmune[cell] : 0;
-    const displayResponse = response / Math.max(1e-12, responseColorScale());
     if (exposure > 0) target.lerp(EXPOSURE_COLOR, Math.min(.78, exposure * 2.8));
     if (immune > 0) target.lerp(IMMUNE_COLOR, Math.min(.82, immune * 1.8));
-    if (displayResponse > 0) target.lerp(RESPONSE_COLOR, Math.min(.88, displayResponse * 2.4));
+    if (response > 0) target.lerp(RESPONSE_COLOR, Math.min(.88, response / Math.max(1e-12, responseColorScale()) * 2.4));
     return target;
   }
   function syncViewControls() {
@@ -160,7 +160,7 @@ export function createTranscriptVolume({ THREE, root, cellData, renderer, fitBox
     const p = new THREE.Vector3();
     for (let i = 0; i < n; i++) {
       mappedPosition(i, state.zStretch, p);
-      positions.set([p.x, p.y, p.z], i * 3);
+      positions[i * 3] = p.x; positions[i * 3 + 1] = p.y; positions[i * 3 + 2] = p.z;
       genes[i] = pointGenes[i]; types[i] = cellData.type_index[pointCells[i]]; z[i] = sourceXYZ[i * 3 + 2];
     }
     geometry = new THREE.BufferGeometry();
@@ -200,7 +200,9 @@ export function createTranscriptVolume({ THREE, root, cellData, renderer, fitBox
     points.name = 'measured-transcripts-xyz';
     points.frustumCulled = false;
     group.add(points);
-    updateColors(); rebuildEligible(); buildScanPlane(); updatePositions();
+    updateColors(); rebuildEligible(); buildScanPlane();
+    geometry.computeBoundingBox(); geometry.computeBoundingSphere(); volumeBox=geometry.boundingBox.clone();
+    lastDrawProgress=-1; setProgress(state.progress,true);
   }
   function buildScanPlane() {
     const mapping = cellData.mapping, min = manifest.xy.min_um, max = manifest.xy.max_um;
@@ -289,11 +291,11 @@ export function createTranscriptVolume({ THREE, root, cellData, renderer, fitBox
   function updateOutlineColors() {
     if (!outlineGeometry) return;
     const colors = outlineGeometry.attributes.color.array, highlights = outlineGeometry.attributes.aHighlight.array;
-    const selectedColor = new THREE.Color(0xf5efc8);
+    const selectedColor = new THREE.Color(0xf5efc8), cellColor = new THREE.Color();
     highlightedOutlineVertices = 0;
     for (let i = 0; i < outlineCells.length; i++) {
       const selected = state.selectedCell === outlineCells[i];
-      const color = selected ? selectedColor : responseColor(outlineCells[i]);
+      const color = selected ? selectedColor : responseColor(outlineCells[i], cellColor);
       colors[i * 3] = color.r; colors[i * 3 + 1] = color.g; colors[i * 3 + 2] = color.b;
       highlights[i] = selected ? 1 : 0;
       if (selected) highlightedOutlineVertices++;
@@ -332,13 +334,14 @@ export function createTranscriptVolume({ THREE, root, cellData, renderer, fitBox
   }
   function rebuildEligible() {
     if (!manifest) return;
-    const indices=[];
+    const indices=new Uint32Array(manifest.n_transcripts);
+    let count=0;
     for(let i=0;i<manifest.n_transcripts;i++){
       if(state.geneIndex>=0&&pointGenes[i]!==state.geneIndex)continue;
       if(state.typeIndex>=0&&cellData.type_index[pointCells[i]]!==state.typeIndex)continue;
-      indices.push(i);
+      indices[count++]=i;
     }
-    eligible=new Uint32Array(indices); lastDrawProgress=-1;
+    eligible=count===indices.length?indices:indices.slice(0,count); lastDrawProgress=-1;
   }
   function upperBoundZ(indices, limit) {
     let low=0,high=indices===null?manifest.n_transcripts:indices.length;
