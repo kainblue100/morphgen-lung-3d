@@ -159,6 +159,7 @@
     *, *::before, *::after { transition-duration: .01ms !important; }
   }
 </style>
+<link rel="stylesheet" href="./spac_perturbation.css">
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
 </script>
@@ -224,6 +225,7 @@
     <h1 id="modeTitle"></h1>
     <div class="category" id="modeCategory"></div>
     <div class="notice" id="modeNotice"></div>
+    <section class="spac-panel simulation-only" id="spacPanel" hidden aria-label="SPAC-seq 实测扰动前后空间转录组对照"></section>
     <section class="measured-only measured-source" id="measuredSource"><h2>本视图只使用实测数据</h2><p><b>MDA_lung2：</b>病灶与肺轮廓来自分割几何；不显示示意血管路径。</p><p><b>人 LUAD_No3 Xenium：</b>654 个细胞的原始 ID、轮廓、面积、既有类型注释和 24 个基因表达值。</p><p class="status">细胞厚度与跨标本位置是显示映射，不是实测三维形态或同标本配准。</p><p><a href="https://doi.org/10.1038/s41467-024-54671-7" target="_blank" rel="noopener noreferrer">Xenium 数据论文 ↗</a></p></section>
     <section class="cell-panel" id="cellPanel" hidden aria-label="实测单细胞空间组学">
       <h2>细胞级空间组学</h2>
@@ -293,6 +295,7 @@ addEventListener('unhandledrejection', e => window.__drugErrors.push('promise: '
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { initSpacPerturbationPanel, updateSpacPerturbationPanel } from './spac_perturbation.js';
 
 const D = './data/hybrid/';
 const DD = D + 'dynamics/';
@@ -349,7 +352,7 @@ const [manifest, demo, cellData, cellMotionManifest, interactionData] = await Pr
 ]);
 text($('specimenInfo'), '');
 $('specimenInfo').innerHTML = `<b>标本：</b>${escapeHTML(manifest.geometry.specimen)}<br><b>数据集：</b>${escapeHTML(manifest.geometry.dataset)}<br><b>性质：</b>NSG 小鼠中的人源 MDA-MB-231 乳腺癌肺转移模型，不是人原发肺腺癌。<br><b>病灶：</b><code>${escapeHTML(manifest.geometry.target)}</code><br><b>路径：</b><code>${escapeHTML(manifest.geometry.path)}</code><br><b>长度：</b>${manifest.geometry.length_um.toFixed(2)} µm<br><b>坐标：</b>全 MDA 物理 xyz，µm<div class="evidence-key"><span class="tag">实测／分割几何</span><span class="tag">文献参数</span><span class="tag">降阶计算</span><span class="tag">跨标本 Xenium 细胞层</span></div>`;
-setupCellPanel(); setupHemodynamicPanel();
+setupCellPanel(); setupHemodynamicPanel(); initSpacPerturbationPanel();
 
 function setupModes() {
   const list = $('modeList');
@@ -390,6 +393,7 @@ function renderModeDetails() {
   $('agentLegend').style.display = labels.length ? 'grid' : 'none';
   $('agentLegend').innerHTML = labels.map((label, i) => `<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${colors[i]};margin-right:6px"></i>${escapeHTML(label)}</span>`).join('');
   drawChart(true);
+  updateSpacPerturbationPanel(m, v);
 }
 
 function initThree() {

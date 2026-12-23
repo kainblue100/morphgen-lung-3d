@@ -353,6 +353,24 @@
       <div class="callout danger"><strong>跨标本与未标定边界：</strong>人 LUAD_No3 到 MDA_lung2 使用均匀比例 0.46934049 和目标平面轴的强制显示映射，不是同标本配准，也不证明真实供血或药物递送。实测、邻域推断、显示厚度与 QSP 位移分开标注；邻域响应指数只能用于比较当前 ROI 内的探索性相对差异，不能解释为真实组织剂量、细胞死亡率或治疗建议。</div>
       <p>血流与血压来源：Mattson 1998（<a href="https://doi.org/10.1152/ajpregu.1998.274.2.R564" target="_blank" rel="noopener">MAP／心率</a>）、Zanotelli &amp; Reinhart‑King 2018（<a href="https://doi.org/10.1007/978-3-319-95294-9_6" target="_blank" rel="noopener">微血管压力综述</a>）、Guevara‑Torres et al. 2016（<a href="https://doi.org/10.1364/BOE.7.004228" target="_blank" rel="noopener">RBC 速度</a>）；淋巴机制参考 Padera et al. 2016（<a href="https://doi.org/10.1146/annurev-bioeng-112315-031200" target="_blank" rel="noopener">DOI</a>）。这些来源不提供当前标本的动态实测曲线。</p>
       <p><a class="button primary" href="./drug_models.html">打开细胞级空间邻域查看器</a> · 可机读产物：<a href="./data/hybrid/spatial_cell_response/manifest.json" target="_blank">细胞与邻域 manifest</a>、<a href="./data/hybrid/spatial_cell_response/qsp_cell_motion.json" target="_blank">QSP 显示位移 manifest</a>、<a href="./data/hybrid/spatial_cell_response/qsp_interaction_reference.json" target="_blank">邻距与血流血压参考 manifest</a></p>
+      <h3 id="spac-perturbation-expression">7.6 SPAC-seq／TARDIS：实测扰动与对照空间转录组</h3>
+      <p>数据来自 Zhang et al., <cite>Cell</cite> 2026 的 <a href="https://spac.pku-genomics.org/#/download" target="_blank" rel="noopener">SPAC-seq 官方下载页</a>。服务器分别读取原始 RNA 与 sgRNA AnnData，以原始 XY 精确交集匹配，再按主导 sgRNA、UMI 和纯度筛选。这里的“对照／扰动”是不同空间位置的独立组，不是同一细胞给药或编辑前后的纵向追踪。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>实测比较</th><th>sgRNA 质控与合格位置</th><th>目标基因及示例差值</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Lung_Metastasis_M001</strong><br>Visium HD；合并 sgIcam1 重复及全部非靶向通道</td><td>主导 sgRNA ≥2 UMI、纯度 ≥80%、RNA 总量 &gt;0；对照 <strong>131</strong>，sgIcam1 <strong>3,599</strong></td><td>Icam1：0.3410→0.1158，Δ=<strong>−0.2251</strong>；Spp1 Δ=<strong>+0.5028</strong></td></tr>
+          <tr><td><strong>Day7_rep2</strong><br>BGI Stereo-seq</td><td>主导 sgRNA ≥1 UMI、纯度 ≥80%、RNA 总量 &gt;0；对照 <strong>3,565</strong>，sgCd44 <strong>719</strong></td><td>Cd44：0.4389→0.4585，<strong>未下降</strong>；Cd8a Δ=<strong>+0.0318</strong>。Day10 两个重复均无通过质控的 sgCd44 位置，未纳入</td></tr>
+        </tbody>
+      </table></div>
+      <p>RNA 按作者代码归一化为 <span class="mono">log1p(10000 × gene UMI / total RNA UMI)</span>。面板可切换 <strong>16 个机制基因</strong>：Icam1、Cd44、Spp1、Ifng、Cd8a、Cd8b1、Cxcl9、Cxcl10、Itgal、Itgb2、H2-Ab1、Cd163、Mrc1、Arg1、Nos2、Mki67；表达两图共享各基因的 98 百分位颜色上限。</p>
+      <div class="formula">局部 Δ(position) = mean（最近 25 个扰动位置）− mean（最近 25 个对照位置）<br>全局 Δ(gene) = 全部合格扰动位置均值 − 全部合格对照位置均值</div>
+      <ol>
+        <li><strong>三图对照：</strong>左图为非靶向对照，中图为目标 sgRNA，右图只在与中图相同的扰动位置上绘制局部 25-NN 组间差；表达与差值色标分开，不把局部差值当作配对变化。</li>
+        <li><strong>显示与统计分离：</strong>服务器每组最多抽样 4,000 个位置，本次四组均未触发抽样上限；均值和 Δ 始终使用全部合格位置。浏览器三图共用合并坐标的 1%–99% 稳健显示窗，窗外远端点仅不绘制，不从数据或统计中删除。</li>
+        <li><strong>可追溯产物：</strong>轻量 JSON 保存样本、平台、坐标、16 基因表达、局部差值、质控规则、统计和 4 个源文件 SHA-256；大型原始矩阵仅保留在服务器，不进入 GitHub。</li>
+      </ol>
+      <div class="callout warning"><strong>证据边界：</strong>该实测面板与上方 MDA_lung2 三维代理严格分离；SPAC-seq 两组数据均不是 MDA_lung2，也不是同标本配准层。当前只报告描述性组间差，不计算 P 值、FDR、显著性或因果效应；Cd44 结果不得表述为已验证敲除效率。三维动画、肿瘤趋势和药物响应仍是非实测模型。</div>
+      <p><a class="button primary" href="./drug_models.html">打开实测扰动空间表达面板</a> · 可机读产物：<a href="./data/hybrid/dynamics/spac_perturbation/spatial_expression.json" target="_blank">spatial_expression.json</a></p>
     </section>
 
     <section class="step" id="virtual-cell" data-step>
@@ -473,6 +491,7 @@
         <li><cite>Ruiz-Martinez et al. Simulations of tumor growth and response to immunotherapy by coupling a spatial agent-based model with a whole-patient quantitative systems pharmacology model.</cite> PLoS Computational Biology, 2022;18:e1010254. DOI <a href="https://doi.org/10.1371/journal.pcbi.1010254" target="_blank" rel="noopener">10.1371/journal.pcbi.1010254</a>。CC BY 4.0；本项目未运行 spQSP ABM。</li>
         <li><cite>Popel Systems Biology Laboratory. QSPIO-TNBC source code.</cite> <a href="https://github.com/popellab/QSPIO-TNBC" target="_blank" rel="noopener">官方仓库</a>，MIT License，版权 2020 Hanwen Wang；参考公开方程与 NSCLC 参数，未复制可执行模型。</li>
         <li><cite>Takano et al. Spatially resolved gene expression profiling of tumor microenvironment reveals key steps of lung adenocarcinoma development.</cite> Nature Communications, 2024;15:10637. DOI <a href="https://doi.org/10.1038/s41467-024-54671-7" target="_blank" rel="noopener">10.1038/s41467-024-54671-7</a>。本项目使用 Xenium_LUAD_No3 的实测细胞轮廓、坐标和表达；页面截图为本项目渲染，不是论文原图。</li>
+        <li><cite>Zhang et al. Uncovering spatially resolved functional genomics with CRISPR screen sequencing.</cite> Cell, 2026;189(15):4594–4618.e48. DOI <a href="https://doi.org/10.1016/j.cell.2026.04.049" target="_blank" rel="noopener">10.1016/j.cell.2026.04.049</a>；<a href="https://pubmed.ncbi.nlm.nih.gov/42190664/" target="_blank" rel="noopener">PubMed</a>；<a href="https://spac.pku-genomics.org/#/download" target="_blank" rel="noopener">官方数据</a>。本项目使用 Lung_Metastasis_M001 与 Day7_rep2 的原始 RNA、sgRNA 和坐标，未把本页描述性 25-NN 差值称为 TARDIS 原软件统计结果。</li>
         <li><cite>Gamper et al. PanNuke Dataset Extension</cite> 与 <cite>Graham et al. HoverNet</cite>：用于细胞核分割与类型先验；<cite>Kong &amp; Lu, CellSqueeze3D</cite>：用于路线 A 的合成细胞立体化思路。</li>
       </ol>
       <h3>逐图来源与许可</h3>

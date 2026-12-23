@@ -246,8 +246,23 @@ async def main():
         shot = SHOTS / 'methodology_spatial_cell.png'
         await page.screenshot(path=str(shot), full_page=False)
         report['screenshots'].append(str(shot))
+        spac_heading = page.locator('#spac-perturbation-expression')
+        await spac_heading.scroll_into_view_if_needed()
+        check(await spac_heading.count() == 1, 'methodology contains measured SPAC perturbation expression section')
+        spac_text = await page.locator('#spac-perturbation-expression').locator('xpath=following-sibling::*[position()<=7]').all_inner_texts()
+        spac_text = '\n'.join(spac_text)
+        check('Lung_Metastasis_M001' in spac_text and '3,599' in spac_text and 'Day7_rep2' in spac_text and '未下降' in spac_text and 'Day10' in spac_text,
+              'methodology records both measured comparisons, QC counts and Cd44 limitations')
+        check('不是同一细胞' in spac_text and '不计算 P 值' in dynamics_text and '不是 MDA_lung2' in dynamics_text,
+              'methodology separates independent-group readout from paired tracking and MDA_lung2')
+        spac_meta = await page.evaluate("fetch('./data/hybrid/dynamics/spac_perturbation/spatial_expression.json').then(async r=>({ok:r.ok,data:await r.json()})).then(x=>({ok:x.ok,icam1:x.data.comparisons.icam1.groups.perturbed.n_total,cd44:x.data.comparisons.cd44.groups.perturbed.n_total,genes:x.data.comparisons.icam1.genes.length}))")
+        check(spac_meta['ok'] and spac_meta['icam1']==3599 and spac_meta['cd44']==719 and spac_meta['genes']==16,
+              'methodology measured SPAC JSON loads with expected counts and 16 genes',spac_meta)
+        shot = SHOTS / 'methodology_spac_perturbation.png'
+        await page.screenshot(path=str(shot), full_page=False)
+        report['screenshots'].append(str(shot))
         check(len(report['page_errors']) == methodology_errors_before and not report['http_404'],
-              'methodology QSP and spatial cell sections load without errors or 404s')
+              'methodology QSP, spatial cell and SPAC sections load without errors or 404s')
         await browser.close()
 
 try:
