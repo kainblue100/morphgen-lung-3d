@@ -160,6 +160,7 @@
   }
 </style>
 <link rel="stylesheet" href="./spac_perturbation.css">
+<link rel="stylesheet" href="./transcript_volume.css">
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
 </script>
@@ -202,6 +203,7 @@
       <div class="scene-tools">
         <button id="localBtn">病灶特写</button>
         <button id="cellViewBtn">细胞级病灶</button>
+        <button id="transcriptViewBtn" title="显示 LUAD_No3 原始转录本的真实 XYZ 坐标">3D 转录组</button>
         <button id="interactionViewBtn" class="simulation-only">免疫互作（非实测）</button>
         <button id="cellContextBtn" class="simulation-only">血管—细胞同屏</button>
         <button id="focusChangeBtn" class="simulation-only" title="放大当前模型中发生变化的位置">聚焦变化</button>
@@ -251,6 +253,29 @@
       <p class="status measured-only">仅显示实测 ID、类型、原始坐标、面积和表达；厚度及跨标本位置为显示映射。</p>
       <p class="status simulation-only">实测：XY、轮廓、表达、细胞类型注释。推断：12-NN 邻域与响应指数。显示：厚度及跨标本位置映射。</p>
     </section>
+    <section class="transcript-panel" id="transcriptPanel" hidden aria-label="实测三维空间转录组">
+      <h2>真实 Z 轴 · 局部肿瘤转录组</h2>
+      <div class="transcript-data" id="transcriptDataSummary">正在读取服务器预计算的实测 XYZ 转录本…</div>
+      <p class="status">人 LUAD_No3 原始 Xenium 转录本；每个点都有真实 XYZ 和原始 ID。不是把单层切片复制成多层。</p>
+      <div class="transcript-actions">
+        <button id="transcriptPlayBtn">▶ 沿真实 Z 轴播放（12 秒）</button>
+        <button id="transcriptResetBtn">重置</button>
+        <button id="transcriptFitBtn">适配体积</button>
+      </div>
+      <label class="sr-only" for="transcriptTimeline">Z 轴浏览位置</label>
+      <input id="transcriptTimeline" type="range" min="0" max="1000" step="1" value="1000">
+      <div class="transcript-progress" id="transcriptProgressLabel">完整三维体积</div>
+      <label class="section-label" for="transcriptGene">基因（单基因仅显示实测位置）</label>
+      <select id="transcriptGene"><option value="-1">全部基因</option></select>
+      <label class="section-label" for="transcriptType">细胞类型</label>
+      <select id="transcriptType"><option value="-1">全部细胞类型</option></select>
+      <div class="transcript-type-grid" id="transcriptTypeLegend"></div>
+      <div class="transcript-stretch"><label class="section-label" for="transcriptZStretch">立体显示</label><output id="transcriptStretchLabel" for="transcriptZStretch">Z 视觉拉伸 ×4</output></div>
+      <input id="transcriptZStretch" type="range" min="1" max="8" step="1" value="4">
+      <p class="status">默认将 Z 方向视觉拉伸 4 倍以便观察；原始坐标文件始终保持 µm。播放只沿 Z 揭示点云，不是时间、药物或细胞运动。</p>
+      <div class="transcript-readout" id="transcriptReadout">点击任意转录本，可回查原始 ID、基因、细胞类型、XYZ 与 QV。</div>
+      <button id="transcriptCellBtn">返回二维细胞轮廓视图</button>
+    </section>
     <section class="hemo-panel simulation-only" id="hemoPanel" hidden aria-label="血流血压文献参考与淋巴数据缺口">
       <h2>血流、血压与淋巴证据</h2>
       <label class="cell-motion-toggle"><input type="checkbox" id="bloodFlowToggle" checked> <span class="flow-key">显示沿路径循环的血流示踪</span></label>
@@ -297,6 +322,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { initSpacPerturbationPanel, updateSpacPerturbationPanel } from './spac_perturbation.js';
 import { createSpacPlayback } from './spac_playback.js';
+import { createTranscriptVolume } from './transcript_volume.js';
 
 const D = './data/hybrid/';
 const DD = D + 'dynamics/';
@@ -306,7 +332,7 @@ const cache = new Map();
 let renderer, scene, camera, controls, root, lesion, vessel, routeLine, lung, particles, agentMesh;
 let lesionBox, routeBox, lungBox, localBox, fullBox, cellBox;
 let cellRoot, cellMesh, nucleusMesh, cellFaceCells, trailLines, interactionLines, flowPoints, interactionRings;
-let particleAlpha, particleKind, spacPlayback;
+let particleAlpha, particleKind, spacPlayback, transcriptVolume;
 const TRAIL_STEPS = 12;
 const TRAIL_FRAME_SPAN = 24;
 const agentDummy = new THREE.Object3D();
@@ -441,6 +467,7 @@ async function loadGeometry() {
   root.updateMatrixWorld(true);
   initParticles(); initAgents(); initCells(); initInteractionLayers(); initBloodFlow();
   spacPlayback = createSpacPlayback({ THREE, root, focusData: spacFocusData, getContext: () => ({ state, lesion, vessel, routeLine, lung }), fitBox });
+  transcriptVolume = createTranscriptVolume({ THREE, root, cellData, renderer, fitBox, getCamera: () => camera, getControls: () => controls, setStatus: value => text($('sceneStatus'), value) });
 }
 function initParticles() {
   const g = new THREE.BufferGeometry();
@@ -666,6 +693,11 @@ function updateInteractionOverlay() {
 }
 function updateSpatialRelations() {
   if (!trailLines || !interactionLines || !flowPoints || !state.variant) return;
+  if (state.viewMode === 'transcripts') {
+    spacPlayback.clear(); trailLines.visible = false; interactionLines.visible = false; interactionRings.visible = false; flowPoints.visible = false;
+    trailLines.geometry.setDrawRange(0,0); state.trailSegments = 0; state.trailCellCount = 0; state.trailCellTypes = []; state.flowParticles = 0;
+    return;
+  }
   spacPlayback.update();
   trailLines.visible = false; interactionLines.visible = false;
   trailLines.geometry.setDrawRange(0,0); state.trailSegments = 0; state.trailCellCount = 0; state.trailCellTypes = []; state.trailEndpointMaxError = 0;
@@ -774,12 +806,37 @@ function updateCellColors() {
 function cellViewDirection() {
   return new THREE.Vector3(...cellData.mapping.target_normal).multiplyScalar(1.6).add(new THREE.Vector3(.25,.35,.25));
 }
+function leaveTranscriptView() {
+  if (state.viewMode !== 'transcripts' || !transcriptVolume) return;
+  transcriptVolume.exit(); state.viewMode = 'tissue'; lesion.visible = true;
+  $('fieldLegend').style.display = '';
+  $('playBtn').disabled = state.evidenceMode !== 'model' || !state.data;
+}
+async function enterTranscriptView() {
+  if (!transcriptVolume) return;
+  pause(); state.interactionFocus = false; spacPlayback.clear();
+  $('loading').hidden = false; text($('loadingText'), '正在读取实测 XYZ 转录本…');
+  try {
+    await transcriptVolume.enter();
+    state.viewMode = 'transcripts'; cellRoot.visible = false; $('cellPanel').hidden = true;
+    lesion.visible = false; vessel.visible = false; routeLine.visible = false; lung.visible = false;
+    particles.visible = false; agentMesh.visible = false; flowPoints.visible = false;
+    $('fieldLegend').style.display = 'none'; $('playBtn').disabled = true;
+    $('loading').hidden = true;
+  } catch (error) {
+    text($('loadingText'), '三维转录组载入失败：' + String(error.message || error));
+    window.__drugErrors.push(String(error.message || error));
+  }
+}
 function enterCellView(focusNeighbourhood = false) {
   if (!cellRoot) return;
+  leaveTranscriptView();
   state.interactionFocus = false;
   state.viewMode = 'cells'; cellRoot.visible = true; $('cellPanel').hidden = false;
   lesion.material.transparent = true; lesion.material.opacity = .08; lesion.material.depthWrite = false; lesion.material.needsUpdate = true;
   vessel.material.opacity = .28; routeLine.material.opacity = .30;
+  const showRoute = state.evidenceMode === 'model' && $('routeToggle').checked;
+  vessel.visible = showRoute; routeLine.visible = showRoute;
   agentMesh.visible = false; lung.visible = false; $('lungToggle').checked = false;
   if (focusNeighbourhood) {
     let best = 0;
@@ -874,6 +931,7 @@ function showAllCells() {
 function setEvidenceMode(mode, force = false) {
   if (!['measured','model'].includes(mode) || !state.variant || !cellRoot) return;
   if (state.evidenceMode === mode && !force) return;
+  leaveTranscriptView();
   state.evidenceMode = mode;
   document.body.classList.toggle('measured', mode === 'measured');
   document.body.classList.toggle('model-demo', mode === 'model');
@@ -912,11 +970,12 @@ function setEvidenceMode(mode, force = false) {
   updateCellMotionFromState(); updateSpatialRelations(); updateCellColors(); updateCellReadout();
 }
 function exitCellView() {
+  leaveTranscriptView();
   state.interactionFocus = false;
   state.viewMode = 'tissue';
   if (cellRoot) cellRoot.visible = false;
   $('cellPanel').hidden = true;
-  lesion.material.transparent = false; lesion.material.opacity = 1; lesion.material.depthWrite = true; lesion.material.needsUpdate = true;
+  lesion.visible = true; lesion.material.transparent = false; lesion.material.opacity = 1; lesion.material.depthWrite = true; lesion.material.needsUpdate = true;
   vessel.material.opacity = .92; routeLine.material.opacity = .5;
   updateCellMotionFromState(); updateSpatialRelations();
   updateAgents(Math.floor(state.frame), Math.min(Math.floor(state.frame)+1, state.variant.n_frames-1), 0);
@@ -983,6 +1042,7 @@ async function loadVariant(id) {
   const v = manifest.variants.find(x => x.id === id);
   if (!v || state.mode.id !== v.mode) return;
   if (state.evidenceMode) setEvidenceMode('model');
+  if (state.viewMode === 'transcripts') leaveTranscriptView();
   if (state.viewMode === 'cells') exitCellView();
   const token = ++state.loadToken;
   pause(); state.started = false; state.frame = 0; state.variant = v; state.arrivalSeen = false;
@@ -1005,7 +1065,7 @@ async function loadVariant(id) {
 }
 function pause() { state.playing = false; text($('playBtn'), '播放'); }
 function play(applyAutoFocus = true) {
-  if (state.evidenceMode !== 'model' || !state.data) return;
+  if (state.viewMode === 'transcripts' || state.evidenceMode !== 'model' || !state.data) return;
   if (state.frame >= state.variant.n_frames-1) { state.frame = 0; state.arrivalSeen = false; }
   if (applyAutoFocus && $('autoFocusChange').checked) focusChanges();
   state.playing = true; state.started = true; playStamp = performance.now(); playFrame = state.frame;
@@ -1142,12 +1202,15 @@ $('measuredModeBtn').addEventListener('click',()=>setEvidenceMode('measured'));
 $('modelModeBtn').addEventListener('click',()=>setEvidenceMode('model'));
 $('playBtn').addEventListener('click',()=>state.playing?pause():play());
 $('resetBtn').addEventListener('click',()=>{
+  if (state.viewMode === 'transcripts') { transcriptVolume.reset(); return; }
   if (state.evidenceMode === 'measured') { setEvidenceMode('measured', true); return; }
   pause();if(state.viewMode==='cells')exitCellView();state.started=false;state.arrivalSeen=false;setFrame(0,true);particles.visible=false;text($('sceneStatus'),'模型演示（非实测） · '+(state.variant.mode==='spac'||state.variant.id==='qsp_control'?'已重置 · 无药物粒子':'已重置 · 无药物示踪'));fitBox(lesionBox);
 });
-$('timeline').addEventListener('input',e=>{if(state.evidenceMode!=='model')return;pause();state.started=true;setFrame(+e.target.value/1000*(state.variant.n_frames-1),true);});
-$('localBtn').addEventListener('click',()=>{if(state.viewMode==='cells')exitCellView();fitBox(lesionBox);});
+$('timeline').addEventListener('input',e=>{if(state.evidenceMode!=='model'||state.viewMode==='transcripts')return;pause();state.started=true;setFrame(+e.target.value/1000*(state.variant.n_frames-1),true);});
+$('localBtn').addEventListener('click',()=>{if(state.viewMode==='cells'||state.viewMode==='transcripts')exitCellView();fitBox(lesionBox);});
 $('cellViewBtn').addEventListener('click',()=>enterCellView(false));
+$('transcriptViewBtn').addEventListener('click',enterTranscriptView);
+$('transcriptCellBtn').addEventListener('click',()=>{const mode=state.evidenceMode;setEvidenceMode(mode,true);if(mode==='model')enterCellView(false);});
 $('interactionViewBtn').addEventListener('click',focusInteraction);
 $('focusChangeBtn').addEventListener('click',focusChanges);
 $('cellContextBtn').addEventListener('click',()=>{if(state.evidenceMode!=='model')return;enterCellView(false);fitBox(cellBox.clone().union(routeBox),cellViewDirection());text($('cellViewScope'),`血管—细胞同屏 · ${cellData.n_cells} 个细胞与单一路径；血流为示意`);});
@@ -1163,13 +1226,13 @@ $('interactionPlayBtn').addEventListener('click',()=>{
 });
 $('cellMotionToggle').addEventListener('change',()=>{updateCellMotionFromState();updateSpatialRelations();updateCellReadout();});
 $('bloodFlowToggle').addEventListener('change',updateSpatialRelations);
-$('overviewBtn').addEventListener('click',()=>{if(state.viewMode==='cells')exitCellView();lung.visible=true;$('lungToggle').checked=true;fitBox(fullBox);});
-$('resetViewBtn').addEventListener('click',()=>state.viewMode==='cells'?showAllCells():fitBox($('lungToggle').checked?fullBox:lesionBox));
-$('routeToggle').addEventListener('change',e=>{const visible=state.evidenceMode==='model'&&e.target.checked;e.target.checked=visible;routeLine.visible=visible;vessel.visible=visible;updateSpatialRelations();});
-$('lungToggle').addEventListener('change',e=>{if(e.target.checked&&state.viewMode==='cells')exitCellView();lung.visible=e.target.checked;fitBox(e.target.checked?fullBox:lesionBox);});
+$('overviewBtn').addEventListener('click',()=>{if(state.viewMode==='cells'||state.viewMode==='transcripts')exitCellView();lung.visible=true;$('lungToggle').checked=true;fitBox(fullBox);});
+$('resetViewBtn').addEventListener('click',()=>state.viewMode==='transcripts'?transcriptVolume.fit():state.viewMode==='cells'?showAllCells():fitBox($('lungToggle').checked?fullBox:lesionBox));
+$('routeToggle').addEventListener('change',e=>{const visible=state.evidenceMode==='model'&&e.target.checked&&state.viewMode!=='transcripts';e.target.checked=visible;routeLine.visible=visible;vessel.visible=visible;updateSpatialRelations();});
+$('lungToggle').addEventListener('change',e=>{if(e.target.checked&&(state.viewMode==='cells'||state.viewMode==='transcripts'))exitCellView();lung.visible=e.target.checked;fitBox(e.target.checked?fullBox:lesionBox);});
 $('agentToggle').addEventListener('change',()=>setFrame(state.frame,true));
 $('backBtn').addEventListener('click',()=>{if(window.parent!==window){window.parent.postMessage({type:'morphgen-close-drug-models'},location.origin);}else{location.href='./drug_demo_preview.html';}});
-addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();state.playing?pause():play();}});
+addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();if(state.viewMode==='transcripts'){const t=transcriptVolume.getState();t.playing?transcriptVolume.pause():transcriptVolume.play();}else state.playing?pause():play();}});
 
 function animate(now){
   requestAnimationFrame(animate);
@@ -1178,6 +1241,7 @@ function animate(now){
     const next=playFrame+(now-playStamp)/1000/PLAY_SECONDS*speed*(F-1);
     if(next>=F-1){setFrame(F-1,true);pause();}else setFrame(next);
   }
+  if(transcriptVolume)transcriptVolume.update(now);
   controls.update();updateInteractionOverlay();renderer.render(scene,camera);
 }
 window.__drugModels={
@@ -1187,14 +1251,15 @@ window.__drugModels={
     visibleParticles:state.visibleParticles||0,particlesVisible:particles&&particles.visible,agentsVisible:agentMesh&&agentMesh.visible,visibleAgents:state.visibleAgents||0,vesselVisible:vessel&&vessel.visible,routeVisible:routeLine&&routeLine.visible,
     viewMode:state.viewMode,arrivalSeen:state.arrivalSeen,cellVisible:cellRoot&&cellRoot.visible,cellPanelVisible:!$('cellPanel').hidden,cellCount:cellData.n_cells,selectedCell:state.selectedCell,selectedCellId:cellData.cell_ids[state.selectedCell],selectedCellResponse:state.cellResponses[state.selectedCell]||0,selectedCellDisplacement:state.cellOffsets.length?Math.hypot(state.cellOffsets[state.selectedCell*3],state.cellOffsets[state.selectedCell*3+1],state.cellOffsets[state.selectedCell*3+2]):0,cellMotionMax:state.cellMotionMax,cellMotionLoaded:!!(state.data&&state.data.cellMotion),cellMotionEnabled:$('cellMotionToggle').checked,cellColorMode:$('cellColorMode').value,gene:$('geneSelect').value,cellViewScope:$('cellViewScope').textContent,
     lesionOpacity:lesion&&lesion.material.opacity,vesselOpacity:vessel&&vessel.material.opacity,cameraDistance:camera&&controls?camera.position.distanceTo(controls.target):0,cellVertices:cellMesh?cellMesh.geometry.attributes.position.count:0,trailSegments:state.trailSegments||0,trailCellCount:state.trailCellCount||0,trailCellTypes:state.trailCellTypes||[],trailVisible:trailLines&&trailLines.visible,trailEndpointMaxError:state.trailEndpointMaxError||0,interactionEdges:state.interactionEdges||0,interactionFocus:state.interactionFocus,interactionRingsVisible:interactionRings&&interactionRings.visible,interactionRingCount:interactionRings?interactionRings.children.length:0,interactionGuideVisible:!$('interactionGuide').hidden,interactionNarrative:$('interactionNarrative').textContent,distanceLabel:$('distanceAnchor').textContent,interactionDistance:state.interactionDistance,cd8Relative:state.cd8Relative,ifngRelative:state.ifngRelative,flowParticles:state.flowParticles||0,flowVisible:flowPoints&&flowPoints.visible,flowPositions:flowPoints&&flowPoints.visible?Array.from(flowPoints.geometry.attributes.position.array):[],
-    hemoPanelVisible:!$('hemoPanel').hidden&&getComputedStyle($('hemoPanel')).display!=='none',measuredSourceVisible:getComputedStyle($('measuredSource')).display!=='none',modelDetailsVisible:getComputedStyle($('modelDetails')).display!=='none',qspControlsVisible:getComputedStyle($('qspCellControls')).display!=='none',responseOptionDisabled:$('responseColorOption').disabled,playDisabled:$('playBtn').disabled,autoFocusChange:$('autoFocusChange').checked,sceneStatus:$('sceneStatus').textContent,lymphGap:$('lymphGap').textContent,focusPair:interactionData.pairs[interactionData.focus_pair],playbackFocus:interactionData.playback_focus,errors:window.__drugErrors.slice()
+    hemoPanelVisible:!$('hemoPanel').hidden&&getComputedStyle($('hemoPanel')).display!=='none',measuredSourceVisible:getComputedStyle($('measuredSource')).display!=='none',modelDetailsVisible:getComputedStyle($('modelDetails')).display!=='none',qspControlsVisible:getComputedStyle($('qspCellControls')).display!=='none',responseOptionDisabled:$('responseColorOption').disabled,playDisabled:$('playBtn').disabled,autoFocusChange:$('autoFocusChange').checked,sceneStatus:$('sceneStatus').textContent,lymphGap:$('lymphGap').textContent,focusPair:interactionData.pairs[interactionData.focus_pair],playbackFocus:interactionData.playback_focus,transcript:transcriptVolume?transcriptVolume.getState():null,errors:window.__drugErrors.slice()
   }),
-  selectMode,loadVariant,play,pause,setEvidenceMode,enterCellView,exitCellView,selectCell,focusCellNeighbourhood,focusInteraction,focusChanges,showAllCells,
+  selectMode,loadVariant,play,pause,setEvidenceMode,enterCellView,exitCellView,selectCell,focusCellNeighbourhood,focusInteraction,focusChanges,showAllCells,enterTranscriptView,
+  transcriptState:()=>transcriptVolume.getState(),seekTranscript:value=>transcriptVolume.seek(value),playTranscript:()=>transcriptVolume.play(),pauseTranscript:()=>transcriptVolume.pause(),resetTranscript:()=>transcriptVolume.reset(),selectTranscriptGene:index=>transcriptVolume.selectGene(index),selectTranscriptType:index=>transcriptVolume.selectType(index),transcriptScreenPosition:index=>transcriptVolume.transcriptScreenPosition(index),
   setCellColor:(mode,gene)=>{$('cellColorMode').value=mode;$('geneSelectWrap').hidden=mode!=='gene';if(gene)$('geneSelect').value=gene;updateCellColors();},
   cellScreenPosition:i=>{const p=new THREE.Vector3(...cellData.positions_um[i]);if(state.cellOffsets.length){p.x+=state.cellOffsets[i*3];p.y+=state.cellOffsets[i*3+1];p.z+=state.cellOffsets[i*3+2];}root.localToWorld(p);p.project(camera);const r=$('scene').getBoundingClientRect();return{x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2};},
-  seek:f=>{if(state.evidenceMode!=='model')return;pause();state.started=true;setFrame(THREE.MathUtils.clamp(f,0,1)*(state.variant.n_frames-1),true);},
+  seek:f=>{if(state.evidenceMode!=='model'||state.viewMode==='transcripts')return;pause();state.started=true;setFrame(THREE.MathUtils.clamp(f,0,1)*(state.variant.n_frames-1),true);},
   reset:()=>$('resetBtn').click(),
-  fitLocal:()=>{if(state.viewMode==='cells')exitCellView();fitBox(lesionBox);},fitOverview:()=>{if(state.viewMode==='cells')exitCellView();fitBox(fullBox);}
+  fitLocal:()=>{if(state.viewMode==='cells'||state.viewMode==='transcripts')exitCellView();fitBox(lesionBox);},fitOverview:()=>{if(state.viewMode==='cells'||state.viewMode==='transcripts')exitCellView();fitBox(fullBox);}
 };
 try{
   setupModes();initThree();await loadGeometry();await selectMode(manifest.modes[0].id);setEvidenceMode('measured',true);requestAnimationFrame(animate);

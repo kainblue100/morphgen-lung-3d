@@ -372,6 +372,29 @@
       </ol>
       <div class="callout warning"><strong>证据边界：</strong>该实测面板与上方 MDA_lung2 三维代理严格分离；SPAC-seq 两组数据均不是 MDA_lung2，也不是同标本配准层。当前只报告描述性组间差，不计算 P 值、FDR、显著性或因果效应；Cd44 结果不得表述为已验证敲除效率。三维动画、肿瘤趋势和药物响应仍是非实测模型。</div>
       <p><a class="button primary" href="./drug_models.html">打开实测扰动空间表达面板</a> · 可机读产物：<a href="./data/hybrid/dynamics/spac_perturbation/spatial_expression.json" target="_blank">spatial_expression.json</a></p>
+      <h3 id="xenium-transcript-volume">7.7 真实 Z 轴 Xenium 转录本体：从一张平面表达到可旋转点云</h3>
+      <p>与 7.6 的二维 SPAC 面板不同，这里直接读取同一 LUAD_No3 标本原始 <span class="mono">transcripts.parquet</span> 的 <span class="mono">x_location / y_location / z_location</span>。实验元数据记录光学 Z 步长 <strong>3 µm</strong>；转录本 Z 是连续坐标，不是把单层图像复制成多层，也不是多张独立样本的强制拼接。</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>处理阶段</th><th>数量／范围</th><th>实际规则</th></tr></thead>
+        <tbody>
+          <tr><td>原始标本转录本</td><td class="num">15,047,557</td><td>逐 row group 读取原始 parquet；不依赖文件顶层错误的总行数摘要</td></tr>
+          <tr><td>现有 654 细胞 ROI</td><td class="num">122,051</td><td>原始 cell_id 与 7.5 的 ROI 精确匹配，未移动细胞或新造转录本</td></tr>
+          <tr><td>QV 质控后</td><td class="num">100,175</td><td>仅保留 QV ≥20</td></tr>
+          <tr><td>最终立体点云</td><td class="num"><strong>100,163 点 / 296 基因</strong></td><td>排除对照探针；全部合格点进入网页，未抽样</td></tr>
+          <tr><td>实测坐标</td><td class="num">Z = 13.5868–30.3105 µm</td><td>保存原始 XYZ、QV、基因、细胞 ID 与 64 位转录本 ID；16 个均匀覆盖样本逐点回查原始文件</td></tr>
+        </tbody>
+      </table></div>
+      <div class="figure-grid">
+        <figure class="figure-card"><a href="./methodology/xenium_transcript_volume.png" target="_blank"><img src="./methodology/xenium_transcript_volume.png" alt="LUAD_No3真实XYZ转录本按细胞类型着色的完整三维点云" loading="lazy"></a><figcaption><span class="figure-tag raw">实测 XYZ · 全量点云</span><strong>100,163 条转录本</strong>每点保留原始 XYZ、基因和细胞归属；拖动可旋转，点击可回查原始 ID 与 QV。</figcaption></figure>
+        <figure class="figure-card"><a href="./methodology/xenium_transcript_mid_z.png" target="_blank"><img src="./methodology/xenium_transcript_mid_z.png" alt="沿真实Z轴播放到中间位置时累计显示的转录本体" loading="lazy"></a><figcaption><span class="figure-tag raw">真实 Z 浏览 · 非时间动画</span><strong>由低 Z 到高 Z 累计揭示</strong>青色框是当前 Z 参考面；播放只改变可见坐标范围，不模拟表达变化、细胞迁移或药效。</figcaption></figure>
+      </div>
+      <ol>
+        <li><strong>立体显示：</strong>可按 296 个基因和 10 类细胞筛选。为便于观察 16.72 µm 的 Z 厚度，默认仅将显示坐标沿 Z 拉伸 4 倍（可调 1–8 倍）；源文件始终保持物理 µm。</li>
+        <li><strong>播放：</strong>12 秒内按真实 Z 单调揭示，跳帧直接按阈值计算，不依赖窄帧窗口；起点零点、终点全体积，拖动时间轴可复查任意 Z。</li>
+        <li><strong>验收：</strong>源数据检查、二进制长度、Z 排序、全部 654 细胞覆盖及 16 个原始 ID 回查通过；浏览器 34 项检查通过，含筛选数量、早／中／晚 Z、重置、单点回查、零脚本错误与零 404。</li>
+      </ol>
+      <div class="callout warning"><strong>仍不是同标本三维药效：</strong>转录本 XYZ 是 LUAD_No3 的实测值，但放入当前肺模型仍使用跨标本显示映射；Z 拉伸只是视觉操作。该视图不与药物时间轴联动，也不证明三维细胞／核膜形貌、药物递送或疗效。</div>
+      <p><a class="button primary" href="./drug_models.html">打开“3D 转录组”</a> · 可机读产物：<a href="./data/hybrid/spatial_cell_response/transcript_volume/manifest.json" target="_blank">实测 XYZ 转录本 manifest</a></p>
     </section>
 
     <section class="step" id="virtual-cell" data-step>
