@@ -8,10 +8,11 @@ const DEVICE_INFO = {
   ieeg: { title: 'iEEG · 本次真实推理', body: 'Merk sub-000 的 6 触点 ECoG；官方处理器重采样至 500 Hz。本页分析窗为 1 秒，每触点产生 2 个真实 token。', cls: 'available' },
   eeg: { title: 'EEG · 输入规范已接入，数据未运行', body: '200 Hz；0.1–75 Hz 带通；50/60 Hz 陷波；8 秒预训练窗；每 0.5 秒、每通道一个 token；MNI305 三维位置。', cls: 'unavailable' },
   meg: { title: 'MEG · 输入规范已接入，数据未运行', body: '200 Hz；8 秒窗；每 0.5 秒、每传感器一个 token；位置、方向与磁力计／梯度计类型共同编码。', cls: 'unavailable' },
-  fmri: { title: 'fMRI · 输入规范已接入，数据未运行', body: '1 Hz；16 秒窗；每 2 秒、每 Glasser  parcel 或皮下结构一个 token；使用标准 fs_LR grayordinate 顺序。', cls: 'unavailable' },
+  fmri: { title: 'fMRI · 真实运动任务 BOLD 已接入', body: 'OpenNeuro ds000114 sub-01；test／retest 各 180 个分析容积；TR 2.5 秒。原生 EPI 体素动态与 GLM；本次未构建 UBM 所需 fs_LR grayordinate 输入，未运行 UBM。', cls: 'available' },
   fnirs: { title: 'fNIRS · 输入规范已接入，数据未运行', body: '5 Hz；16 秒窗；每 2 秒、每源–探测器对一个 token；HbO/HbR 相邻编码，距离小于 15 mm 的对被剔除。', cls: 'unavailable' },
 };
 let manifest, channels, surface, windows, signalRun0, norms, tokenGroups, embeddingPCA, rawExample, rawGrip;
+let fmriController = null;
 let renderer, scene, camera, controls, brainMesh, brainGeometry, brainMaterial, contactGroup, labelGroup, contactMeshes = [], clipPlane;
 let raycaster, pointer, pointerDown = null, resizeObserver, animationId;
 const run0Start = 20;
@@ -84,7 +85,6 @@ async function loadData() {
   $('bandScore').textContent = formatScore(manifest.decoder.scores.band_power.mean);
   $('signalScore').textContent = formatScore(manifest.decoder.scores.signal.mean);
   $('modelProvenance').innerHTML = `<div><b>${manifest.model.id}</b><span>冻结 Tiny 编码器 · 实测参数 ${manifest.model.encoder_parameter_count_observed.toLocaleString()} · 192 维 token</span></div><div><b>固定权重 revision</b><code>${manifest.model.revision}</code></div><div><b>服务器推理</b><span>${manifest.server.hostname} · ${manifest.server.inference_device}${manifest.server.cuda_device ? ' · ' + manifest.server.cuda_device : ''} · ${manifest.server.torch}</span></div><div><b>论文与当前版本的区别</b><span>论文主榜为未发布 Large / 396,000 步；当前为公开 Tiny v0.1 / 90,000 步子集权重。</span></div>`;
-  setupUI();
 }
 
 function setupRenderer() {
@@ -195,6 +195,7 @@ function resize() {
 }
 function resetCamera() {
   if (!camera) return;
+  if (state.device === 'fmri' && fmriController?.ready) { fmriController.resetCamera(); return; }
   const mobile = innerWidth < 850;
   camera.position.set(mobile ? 275 : 210, mobile ? 160 : 112, mobile ? 365 : 255);
   controls.target.set(mobile ? 0 : -24, mobile ? 5 : 0, 0);
@@ -202,7 +203,8 @@ function resetCamera() {
 }
 function animate(time = 0) {
   animationId = requestAnimationFrame(animate);
-  if (state.playing && time - state.lastFrame > 850) {
+  if (state.device === 'fmri') fmriController?.tick(time);
+  if (state.device === 'ieeg' && state.playing && time - state.lastFrame > 850) {
     state.lastFrame = time;
     const rows = windows.filter(w => w.run === state.run);
     const current = rows.findIndex(w => w.window_index === state.window);
@@ -296,6 +298,7 @@ function updateContacts() {
 function colorbar(value, min, max) { return max > min ? (value - min) / (max - min) : 0.5; }
 
 function onSceneClick(event) {
+  if (state.device === 'fmri') { fmriController?.pick(event, pointerDown); return; }
   if (!pointerDown || Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y) > 5 || state.device !== 'ieeg') return;
   const rect = renderer.domElement.getBoundingClientRect();
   pointer.set((event.clientX - rect.left) / rect.width * 2 - 1, -(event.clientY - rect.top) / rect.height * 2 + 1);
@@ -430,23 +433,68 @@ function drawEmbedding() {
   ctx.font = '15px system-ui'; ctx.fillStyle = '#6f8998'; ctx.textAlign = 'left'; ctx.fillText('UBM mean embedding · PCA 1 / 2', left, h - 6);
 }
 
-function selectDevice(device) {
+function setIEEGEnabled(enabled) {
+  $('displaySection').querySelectorAll('button,input').forEach(x => x.disabled = !enabled);
+  $('decoderSection').querySelectorAll('button,input,select').forEach(x => x.disabled = !enabled);
+  $('tokenSection').querySelectorAll('button,input,select').forEach(x => x.disabled = !enabled);
+  if (enabled) updateCutState();
+}
+async function selectDevice(device) {
+  if (device === 'fmri') {
+    pause();
+    const request = (selectDevice.pendingRequest || 0) + 1;
+    selectDevice.pendingRequest = request;
+    document.querySelectorAll('[data-device]').forEach(button => { button.disabled = true; button.setAttribute('aria-pressed', String(button.dataset.device === 'fmri')); });
+    $('deviceNote').innerHTML = '<b class="available">fMRI · 正在读取真实体素资产</b><br>首次切换需要下载延迟资产；ECoG 页面保持可用，完成后才切换场景。';
+    try {
+      if (!fmriController) {
+        const { BrainFMRI } = await import('./brain_fmri.js');
+        fmriController = new BrainFMRI({
+          THREE, scene, camera, controls, renderer, brainMesh, contactGroup, labelGroup,
+          toast, ecogWindowCount: manifest.recording.window_count,
+        });
+        await fmriController.load();
+      }
+      if (request !== selectDevice.pendingRequest) return;
+      state.device = 'fmri';
+      document.body.classList.remove('no-device-data');
+      setIEEGEnabled(true);
+      fmriController.activate();
+      const info = DEVICE_INFO.fmri;
+      $('deviceNote').innerHTML = `<b class="${info.cls}">${info.title}</b><br>${info.body}`;
+      window.__fmriReady = true;
+    } catch (error) {
+      state.device = 'ieeg';
+      if (fmriController && !fmriController.ready) { fmriController.group?.removeFromParent(); fmriController = null; }
+      document.querySelectorAll('[data-device]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.device === 'ieeg')));
+      $('deviceNote').innerHTML = `<b class="unavailable">fMRI 载入失败</b><br>${String(error.message || error)}。已保留原 ECoG 场景，请检查资产或网络后重试。`;
+      toast('fMRI 未载入；没有生成替代或模拟数据');
+      window.__fmriReady = false;
+      window.__fmriError = String(error.stack || error);
+    } finally {
+      document.querySelectorAll('[data-device]').forEach(button => button.disabled = false);
+    }
+    return;
+  }
+  if (fmriController?.active) fmriController.deactivate();
   state.device = device; pause();
   document.querySelectorAll('[data-device]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.device === device)));
   const info = DEVICE_INFO[device];
   $('deviceNote').innerHTML = `<b class="${info.cls}">${info.title}</b><br>${info.body}`;
   const active = device === 'ieeg';
   document.body.classList.toggle('no-device-data', !active);
-  $('displaySection').querySelectorAll('button,input').forEach(x => x.disabled = !active);
-  $('decoderSection').querySelectorAll('button,input,select').forEach(x => x.disabled = !active);
-  $('tokenSection').querySelectorAll('button,input,select').forEach(x => x.disabled = !active);
-  if (active) updateCutState();
+  setIEEGEnabled(active);
+  brainMesh.visible = true;
+  contactGroup.visible = $('contactsToggle').checked;
+  labelGroup.visible = $('contactsToggle').checked;
+  updateRunLimits(false);
   if (!active) {
     document.querySelector('.brain-warning span').textContent = `${device.toUpperCase()} 尚未运行真实数据；当前仍显示 fsaverage 模板与已发布的 iEEG 触点，不生成该设备的模拟活动。`;
     document.querySelector('.brain-warning b').textContent = '无设备数据';
   } else {
     document.querySelector('.brain-warning span').textContent = 'fsaverage 不是该受试者的个体脑重建；触点与模板仅作标称 MNI 空间叠放，独立配准误差未验证。';
     document.querySelector('.brain-warning b').textContent = '研究视图';
+    updateRegionColors(); setWindow(state.window, false);
   }
 }
 function updateCutState() { $('cutSlider').disabled = !$('cutawayToggle').checked || state.device !== 'ieeg'; }
@@ -480,8 +528,13 @@ function setupUI() {
   $('rotateView').onclick = e => { controls.autoRotate = !controls.autoRotate; e.currentTarget.setAttribute('aria-pressed', String(controls.autoRotate)); };
   $('panelToggle').onclick = () => { document.body.classList.toggle('panel-hidden'); $('panelToggle').setAttribute('aria-pressed', String(!document.body.classList.contains('panel-hidden'))); resize(); };
   $('closeDrawer').onclick = () => { $('brainDrawer').hidden = true; state.region = -1; updateRegionColors(); };
-  $('clearSelection').onclick = () => { state.region = -1; state.selectedChannel = 0; $('brainDrawer').hidden = true; updateRegionColors(); updateContacts(); };
+  $('clearSelection').onclick = () => {
+    $('brainDrawer').hidden = true;
+    if (state.device === 'fmri') { fmriController?.clearSelection(); return; }
+    state.region = -1; state.selectedChannel = 0; updateRegionColors(); updateContacts();
+  };
   $('focusSelection').onclick = () => {
+    if (state.device === 'fmri') { fmriController?.focusSelection(); return; }
     const target = state.focusPosition || contactMeshes[state.selectedChannel].position;
     controls.target.copy(target); camera.position.copy(target).add(new THREE.Vector3(80, 45, 95)); controls.update();
   };
@@ -494,6 +547,7 @@ async function init() {
     setupRenderer(); buildDummyWhileLoading();
     await loadData();
     buildBrain();
+    setupUI();
     const defaultRow = windows.find(w => w.run === 0 && w.start_s === 20) || windows[0];
     setWindow(defaultRow.window_index, false);
     drawWave(); drawGrip(); drawTokens(); drawEmbedding();
@@ -501,7 +555,19 @@ async function init() {
     $('fatal').hidden = true;
     animate();
     window.__brainReady = true;
-    window.__brainApp = { state, manifest, scene, camera, controls, renderer, setWindow, selectDevice, setView, showChannel, showRegion, report: () => ({ ready: !!window.__brainReady, device: state.device, view: state.view, run: state.run, window: state.window, selectedChannel: state.selectedChannel, vertices: surface.vertexCount, faces: surface.faceCount, contacts: contactMeshes.length, windows: windows.length, drawCalls: renderer.info.render.calls, errors: window.__errs }) };
+    window.__brainApp = {
+      state, manifest, scene, camera, controls, renderer,
+      setWindow, selectDevice, setView, showChannel, showRegion,
+      getFMRI: () => fmriController,
+      report: () => ({
+        ready: !!window.__brainReady, device: state.device, view: state.view,
+        run: state.run, window: state.window, selectedChannel: state.selectedChannel,
+        vertices: surface.vertexCount, faces: surface.faceCount,
+        contacts: contactMeshes.length, windows: windows.length,
+        drawCalls: renderer.info.render.calls, errors: window.__errs,
+        fmri: fmriController?.report() || null,
+      }),
+    };
   } catch (error) {
     console.error(error);
     $('loading').hidden = true; $('fatal').hidden = false; $('fatalText').textContent = String(error.message || error);

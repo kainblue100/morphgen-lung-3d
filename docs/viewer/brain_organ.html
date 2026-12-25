@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="MorphGen 大脑器官：fsaverage 三维脑表面、Merk 实测 ECoG、MNI 触点与 Universal Brain Model Tiny 真实推理表征。">
+  <meta name="description" content="MorphGen 大脑器官：真实 ECoG、UBM Tiny 推理，以及 OpenNeuro ds000114 运动任务 fMRI 的原生三维 BOLD 动态和 test-retest 对照。">
   <title>MorphGen · 大脑神经基础模型</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect rx='14' width='64' height='64' fill='%23272842'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='36' fill='%23d5d1ff'%3EM%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="./breast.css">
@@ -16,30 +16,30 @@
   <header class="topbar">
     <a class="brand" href="./index.html" aria-label="返回 MorphGen 人体图谱"><span class="brand-mark">M</span><span><b>MorphGen</b><small>DIGITAL NERVOUS SYSTEM</small></span></a>
     <nav class="case-tabs" aria-label="器官模型导航">
-      <a class="active" aria-current="page" href="./brain_organ.html">大脑 <small>ECoG + UBM Tiny</small></a>
+      <a class="active" aria-current="page" href="./brain_organ.html">大脑 <small>ECoG + fMRI + UBM</small></a>
       <a href="./drug_demo_preview.html?view=lung">肺 <small>空间组学与血管</small></a>
       <a href="./breast_organ.html">乳腺 <small>MRI + 病理 + 组学</small></a>
     </nav>
     <div class="top-actions"><a class="method-link" href="./brain_methodology.html">方法 · 数据 · 论文 <span>↗</span></a><a class="atlas-link" href="./index.html">人体图谱</a><button id="panelToggle" class="icon-button" aria-label="显示或隐藏控制面板" aria-pressed="true">面板</button></div>
   </header>
 
-  <main id="stage" aria-label="可交互三维大脑与实测 ECoG 触点">
+  <main id="stage" aria-label="可交互三维大脑、真实 ECoG 与全脑 fMRI">
     <canvas id="c3d"></canvas>
-    <div class="scene-heading"><div class="eyebrow">UNIVERSAL BRAIN MODEL · MEASURED ECoG</div><h1>大脑神经基础模型</h1><div class="badges"><span class="badge measured">实测 ECoG</span><span class="badge segmented">群体脑模板</span><span class="badge neutral">Tiny v0.1 实跑</span></div></div>
+    <div class="scene-heading"><div id="sceneEyebrow" class="eyebrow">UNIVERSAL BRAIN MODEL · MEASURED ECoG</div><h1 id="sceneTitle">大脑神经基础模型</h1><div id="sceneBadges" class="badges"><span class="badge measured">实测 ECoG</span><span class="badge segmented">群体脑模板</span><span class="badge neutral">Tiny v0.1 实跑</span></div></div>
     <div class="cross-warning brain-warning"><b>研究视图</b><span>fsaverage 不是该受试者的个体脑重建；触点与模板仅作标称 MNI 空间叠放，独立配准误差未验证。</span></div>
     <div id="loading" class="loading"><span class="spinner"></span><span id="loadingText">正在读取真实脑数据与模型输出…</span></div>
     <div id="fatal" class="fatal" hidden><b>数据未能载入</b><span id="fatalText"></span><button id="reloadBtn">重新载入</button></div>
     <div class="view-help">拖动旋转 · 滚轮缩放 · 右键平移 · 点击触点或皮层回查</div>
     <div class="orientation" aria-hidden="true"><span>左</span><i></i><span>右</span></div>
-    <section class="signal-dock" aria-label="原始 ECoG 与握力波形">
-      <div class="dock-heading"><div><span class="section-kicker">MEASURED RAW TRACE</span><b id="traceTitle">Run 0 · 20–28 s</b></div><div class="trace-key"><span><i class="ecog-key"></i>ECoG</span><span><i class="grip-key"></i>左手握力</span></div></div>
-      <canvas id="waveCanvas" width="760" height="164" aria-label="六触点原始 ECoG 和左手握力波形"></canvas>
+    <section class="signal-dock" aria-label="实测神经信号与当前时间轴">
+      <div class="dock-heading"><div><span class="section-kicker">MEASURED SIGNAL TRACE</span><b id="traceTitle">Run 0 · 20–28 s</b></div><div class="trace-key"><span><i class="ecog-key"></i>ECoG</span><span><i class="grip-key"></i>左手握力</span></div></div>
+      <canvas id="waveCanvas" width="760" height="164" aria-label="当前设备的实测神经信号时间序列"></canvas>
       <div class="trace-cursor" id="traceCursor">当前 1 秒窗：20–21 s</div>
     </section>
   </main>
 
   <aside id="panel" class="control-panel" aria-label="大脑模型控制面板">
-    <section class="dataset-card"><div class="section-kicker">MERK 2022 · NEMAR NM000405</div><h2>同一个受试者，同一段实测记录</h2><p>6 个右侧感觉运动皮层 ECoG 触点，4 个运行次。每一个热图、曲线与三维颜色都来自保留的实测记录或本次 Tiny 推理。</p><div class="stat-grid"><div><b>6</b><small>ECoG 触点</small></div><div><b>4</b><small>运行次</small></div><div><b id="windowCount">—</b><small>1 秒分析窗</small></div></div></section>
+    <section class="dataset-card"><div id="datasetKicker" class="section-kicker">MERK 2022 · NEMAR NM000405</div><h2 id="datasetTitle">同一个受试者，同一段实测记录</h2><p id="datasetBody">6 个右侧感觉运动皮层 ECoG 触点，4 个运行次。每一个热图、曲线与三维颜色都来自保留的实测记录或本次 Tiny 推理。</p><div id="datasetStats" class="stat-grid"><div><b>6</b><small>ECoG 触点</small></div><div><b>4</b><small>运行次</small></div><div><b id="windowCount">—</b><small>1 秒分析窗</small></div></div></section>
 
     <section class="control-section view-section">
       <button class="section-heading" data-collapse="deviceBody" aria-expanded="true"><span>01 · 五类设备接口</span><span>−</span></button>
@@ -48,7 +48,7 @@
           <button data-device="eeg" aria-pressed="false"><b>EEG</b><small>200 Hz</small></button>
           <button data-device="meg" aria-pressed="false"><b>MEG</b><small>200 Hz</small></button>
           <button data-device="ieeg" aria-pressed="true"><b>iEEG</b><small>500 Hz</small></button>
-          <button data-device="fmri" aria-pressed="false"><b>fMRI</b><small>1 Hz</small></button>
+          <button data-device="fmri" aria-pressed="false"><b>fMRI</b><small>TR 2.5 s · 实测</small></button>
           <button data-device="fnirs" aria-pressed="false"><b>fNIRS</b><small>5 Hz</small></button>
         </div>
         <div id="deviceNote" class="device-note"></div>
@@ -81,6 +81,45 @@
         <label class="range-label"><span id="windowLabel">选择 1 秒窗</span><input id="windowSlider" type="range" min="0" max="0" value="20" step="1"></label>
         <canvas id="gripCanvas" class="panel-chart" width="640" height="230" aria-label="实测握力和三种模型留一运行次预测"></canvas>
         <div class="chart-legend"><span class="measured-line">实测握力</span><span class="ubm-line">UBM 预测</span><span class="band-line">频带预测</span></div>
+      </div>
+    </section>
+
+    <section class="control-section" id="fmriDisplaySection" hidden>
+      <button class="section-heading" data-collapse="fmriDisplayBody" aria-expanded="true"><span>fMRI · 三维证据层</span><span>−</span></button>
+      <div id="fmriDisplayBody" class="section-body">
+        <div class="segmented fmri-view-switch" role="group" aria-label="fMRI 三维显示证据">
+          <button data-fmri-view="bold" aria-pressed="true">动态 BOLD</button><button data-fmri-view="glm" aria-pressed="false">任务 GLM</button>
+        </div>
+        <p id="fmriViewNote" class="mode-note">逐 TR 显示去趋势、滤波后的实测 BOLD z 分数；不是神经元放电。</p>
+        <div class="fmri-grid-meta"><span>显示体素 <b id="fmriVoxelCount">—</b></span><span>块尺寸 <b id="fmriResolution">—</b></span><span>TR <b id="fmriTR">—</b></span><span>延迟资产 <b id="fmriBinarySize">—</b></span></div>
+        <label class="select-label">任务 GLM 条件<select id="fmriContrastSelect"></select></label>
+        <div class="button-row"><button id="fmriResetView">重置视角</button><button id="fmriRotateView" aria-pressed="false">自动旋转</button></div>
+      </div>
+    </section>
+
+    <section class="control-section" id="fmriDynamicsSection" hidden>
+      <button class="section-heading" data-collapse="fmriDynamicsBody" aria-expanded="true"><span>fMRI · BOLD 播放与体素回查</span><span>−</span></button>
+      <div id="fmriDynamicsBody" class="section-body">
+        <div class="metric-list brain-metrics fmri-metrics"><div><b id="fmriWindowCount">—</b><small>容积／运行</small></div><div><b>2</b><small>独立扫描</small></div><div><b>3</b><small>任务条件</small></div></div>
+        <label class="select-label">独立扫描<select id="fmriRunSelect"></select></label>
+        <label class="select-label">时间序列位置<select id="fmriRoiSelect"></select></label>
+        <div class="button-row fmri-play-row"><button id="fmriPlayBtn" aria-pressed="false">播放 BOLD</button><select id="fmriSpeedSelect" aria-label="播放速度"><option value="1">1× 实时</option><option value="5" selected>5×</option><option value="12.5">12.5×</option></select><output id="fmriTimeLabel" class="time-output">0.0 s</output></div>
+        <label class="range-label"><span id="fmriRunReadout">Test · 容积 1</span><input id="fmriVolumeSlider" type="range" min="0" max="179" value="0" step="1"></label>
+        <div class="fmri-condition-row"><span>当前任务</span><b id="fmriCondition" data-condition="Rest">静息／注视</b></div>
+        <canvas id="fmriBoldCanvas" class="panel-chart" width="640" height="250" aria-label="当前 ROI 或体素在 test 和 retest 中的实测 BOLD 时间序列"></canvas>
+        <div class="chart-legend"><span class="measured-line">当前运行</span><span class="band-line">另一运行 · 灰色</span></div>
+        <p class="field-note">播放按真实 TR 推进，5× 仅改变观看速度，不改变数据。原始 184 容积去除 4 个 dummy 后保留 180；事件时间同步减去 10 秒。</p>
+      </div>
+    </section>
+
+    <section class="control-section" id="fmriCompareSection" hidden>
+      <button class="section-heading" data-collapse="fmriCompareBody" aria-expanded="true"><span>重测统计与跨标本边界</span><span>−</span></button>
+      <div id="fmriCompareBody" class="section-body">
+        <div id="fmriRetestMetrics" class="retest-metrics"></div>
+        <p id="fmriMotionReadout" class="field-note"></p>
+        <div class="modality-compare"><div><b>ECoG · Merk sub-000</b><span>6 触点 · 500 Hz 预处理信号 · 1 秒分析窗 · 真实 UBM Tiny token</span></div><div><b>fMRI · ds000114 sub-01</b><span>全脑 4 mm 源体素 · TR 2.5 秒 · BOLD／GLM · 未运行 UBM</span></div></div>
+        <p class="field-note">两名受试者、两套研究、两种任务。这里只比较测量尺度与分析结果，不计算跨模态相关，不把一方信号预测到另一方。</p>
+        <div class="button-row"><a id="fmriSourceLink" class="manifest-link" href="https://openneuro.org/datasets/ds000114/versions/1.0.2">OpenNeuro 原始记录 ↗</a><a id="fmriPaperLink" class="manifest-link" href="https://doi.org/10.1186/2047-217X-2-6">数据论文 ↗</a><a class="manifest-link" href="./data/brain/fmri/manifest.json">fMRI manifest ↗</a></div>
       </div>
     </section>
 

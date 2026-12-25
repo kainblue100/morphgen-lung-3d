@@ -1,0 +1,16 @@
+onset	duration	weight	trial_type	onset_original_s
+0.0	15.0	1	Finger	10
+30.0	15.0	1	Foot	40
+60.0	15.0	1	Lips	70
+90.0	15.0	1	Finger	100
+120.0	15.0	1	Foot	130
+150.0	15.0	1	Lips	160
+180.0	15.0	1	Finger	190
+210.0	15.0	1	Foot	220
+240.0	15.0	1	Lips	250
+270.0	15.0	1	Finger	280
+300.0	15.0	1	Foot	310
+330.0	15.0	1	Lips	340
+360.0	15.0	1	Finger	370
+390.0	15.0	1	Foot	400
+420.0	15.0	1	Lips	430

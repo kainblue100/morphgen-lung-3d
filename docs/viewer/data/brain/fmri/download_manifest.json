@@ -1,0 +1,54 @@
+{
+  "dataset": "ds000114",
+  "snapshot": "1.0.2",
+  "doi": "10.18112/openneuro.ds000114.v1.0.2",
+  "paper_doi": "10.1186/2047-217X-2-6",
+  "license": "CC0",
+  "download_base": "https://s3.us-east-1.amazonaws.com/openneuro.org/ds000114/",
+  "download_method": "HTTP Range; 1 MiB chunks; 8 workers; per-chunk length validation",
+  "downloaded_at": "2026-12-25T14:54:14+0800",
+  "files": [
+    {
+      "path": "dataset_description.json",
+      "url": "https://s3.us-east-1.amazonaws.com/openneuro.org/ds000114/dataset_description.json",
+      "bytes": 549,
+      "sha256": "beb5d7a9c06b2b4f6739417b2700c7b351c7e1e73f9b14f1950add54a7e2f50e"
+    },
+    {
+      "path": "participants.tsv",
+      "url": "https://s3.us-east-1.amazonaws.com/openneuro.org/ds000114/participants.tsv",
+      "bytes": 167,
+      "sha256": "e52bac58fe46586e2d2a00d7506055e893650b12b4e2557bfc7caadc25475b8d"
+    },
+    {
+      "path": "task-fingerfootlips_bold.json",
+      "url": "https://s3.us-east-1.amazonaws.com/openneuro.org/ds000114/task-fingerfootlips_bold.json",
+      "bytes": 899,
+      "sha256": "9fd44f65a772e05282c20bdfa2a9775e02f9a7f562c5c96bbf4fd30632540355"
+    },
+    {
+      "path": "task-fingerfootlips_events.tsv",
+      "url": "https://s3.us-east-1.amazonaws.com/openneuro.org/ds000114/task-fingerfootlips_events.tsv",
+      "bytes": 280,
+      "sha256": "32d8e344b7156fcb275d20a50f7662b42cfce8451a85a6d7c92b5b8e946ebd0c"
+    },
+    {
+      "path": "sub-01/ses-test/func/sub-01_ses-test_task-fingerfootlips_bold.nii.gz",
+      "url": "https://s3.us-east-1.amazonaws.com/openneuro.org/ds000114/sub-01/ses-test/func/sub-01_ses-test_task-fingerfootlips_bold.nii.gz",
+      "bytes": 24454931,
+      "sha256": "34f88f0e79f0ea57b8449f3e359ea9cb89608317c295d93389847eb44c203319"
+    },
+    {
+      "path": "sub-01/ses-retest/func/sub-01_ses-retest_task-fingerfootlips_bold.nii.gz",
+      "url": "https://s3.us-east-1.amazonaws.com/openneuro.org/ds000114/sub-01/ses-retest/func/sub-01_ses-retest_task-fingerfootlips_bold.nii.gz",
+      "bytes": 23793248,
+      "sha256": "7df09e33999435d250185058aa6d187b13c7b84a1ec95ea0bb4d9741ae1f3c18"
+    },
+    {
+      "path": "sub-01/ses-test/anat/sub-01_ses-test_T1w.nii.gz",
+      "url": "https://s3.us-east-1.amazonaws.com/openneuro.org/ds000114/sub-01/ses-test/anat/sub-01_ses-test_T1w.nii.gz",
+      "bytes": 8677710,
+      "sha256": "2bbe4430223d9b9ce47d4dab3ff398a69fefbb481cbf3bd136e07f363a73919c"
+    }
+  ]
+}

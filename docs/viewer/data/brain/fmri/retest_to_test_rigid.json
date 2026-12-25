@@ -1,0 +1,102 @@
+{
+  "reference": "test mean EPI after within-run motion correction",
+  "moving": "retest mean EPI after within-run motion correction",
+  "method": "SimpleITK Euler3D rigid registration; correlation metric; three resolutions",
+  "transform_semantics": "test reference-grid physical LPS to retest source physical LPS, used by SimpleITK Resample",
+  "fixed_to_moving_lps_affine": [
+    [
+      0.9990661631553917,
+      0.040464955704385706,
+      -0.015145593346126786,
+      -0.32108195979659726
+    ],
+    [
+      -0.042308443507878706,
+      0.9873237025776359,
+      -0.15297680195483454,
+      -4.823508059773918
+    ],
+    [
+      0.008763403785332139,
+      0.15347473306127668,
+      0.9881137126190817,
+      16.221746889530117
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "fixed_source_affine_voxel_to_ras_mm": [
+    [
+      -3.9947142601013184,
+      -0.20423313975334167,
+      0.022935329005122185,
+      130.64169311523438
+    ],
+    [
+      -0.205448716878891,
+      3.982606887817383,
+      -0.3108908534049988,
+      -97.47322845458984
+    ],
+    [
+      0.006958197336643934,
+      0.31165990233421326,
+      3.9878089427948,
+      -80.64657592773438
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "moving_source_affine_voxel_to_ras_mm": [
+    [
+      -3.9941670894622803,
+      -0.21387556195259094,
+      -0.030091872438788414,
+      131.2411651611328
+    ],
+    [
+      -0.2149735540151596,
+      3.9901509284973145,
+      0.18016961216926575,
+      -102.3945083618164
+    ],
+    [
+      -0.02038651518523693,
+      -0.18152596056461334,
+      3.995791435241699,
+      -46.10886001586914
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "parameters": [
+    0.15408371357917575,
+    -0.008868588624499922,
+    -0.04096156275464626,
+    -0.8165016007068939,
+    -2.7066113722437097,
+    13.77609420170561
+  ],
+  "center_lps_mm": [
+    1.2925877096131444,
+    -16.999336555600166,
+    -12.786876117577776
+  ],
+  "metric_value": -0.9814076030817102,
+  "optimizer_iteration": 19,
+  "optimizer_stop_condition": "RegularStepGradientDescentOptimizerv4: Step too small after 18 iterations. Current step (0.00162841) is less than minimum step (0.002).",
+  "independent_landmark_tre_mm": null,
+  "note": "Same-subject alignment only; no held-out anatomical landmarks, so geometric TRE is unverified."
+}
