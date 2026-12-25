@@ -1,14 +1,17 @@
-# MorphGen 3D — 细胞级虚拟肺肿瘤组织：从生成模型到真实数据数字孪生
+# MorphGen 3D — 数字人体与细胞级虚拟肺肿瘤组织
 
-本项目沿两条互补路线构建可交互的三维肺肿瘤组织：
+本项目以细胞级肺肿瘤组织为起点，逐步接入乳腺和大脑器官页面。肺组织沿两条互补路线构建：
 
 - **路线 A（生成路线）**：以**学习到的组织模式**为种子（而非真实切片），用条件 3D 扩散模型生成 128 层肺癌组织体积，自下而上重建 27,895 个五类细胞、53 个腺腔与程序化血管树。
 - **路线 B（真实数据路线）**：整合光片透明化成像、连续切片三维重建（CODA）、空间转录组（Visium）与单细胞转录组（scRNA-seq），构建带分子层与动态模拟的**合成混合器官**，所有元素按 实测 / 实测架构·变形合成 / 推断 / 文献常数 分级标注。
+- **大脑神经基础模型（独立器官模块）**：使用 fsaverage 群体脑模板、Merk et al. 2022 的实测 ECoG／MNI 触点／握力，以及固定 revision 的 Universal Brain Model Tiny 真实推理；不把模板称为个体脑重建，不把 Tiny 输出称为论文主榜 Large 的结果。
 
 ## 🔗 快速入口
 
 - ### 🧍 [数字人体图谱与混合肺模型（项目首页）](https://kainblue100.github.io/morphgen-lung-3d/)
-  首先显示人体导航，点击肺部进入三维模型：实测光片形态 + CODA 血管/气道架构 + 血流与呼吸动态 + 单细胞面板 + 药物模拟（路线 B）
+  首先显示人体导航；头部进入大脑，肺部进入三维肺模型，乳腺进入多模态器官页面。
+- **[大脑神经基础模型 3D 查看器](https://kainblue100.github.io/morphgen-lung-3d/viewer/brain_organ.html)** — 三维脑表面、实测 ECoG、UBM Tiny token／嵌入、留一运行次握力解码与坐标回查
+- **[大脑方法、数据与论文](https://kainblue100.github.io/morphgen-lung-3d/viewer/brain_methodology.html)** — 原始波形、五设备输入规范、真实复跑指标、权重版本和限制
 - **[直接打开混合器官 3D 查看器](https://kainblue100.github.io/morphgen-lung-3d/viewer/drug_demo_preview.html)**
 - **[路线 A：3D 生成组织](https://kainblue100.github.io/morphgen-lung-3d/route-a.html)** — 学习模式种子、128 层扩散体与合成细胞
 - **[方法说明 · 数据与论文](https://kainblue100.github.io/morphgen-lung-3d/viewer/methodology.html)** — 原始数据示例、处理前后图、统计表、论文原图与质控
@@ -18,6 +21,18 @@
 - [方法教程（路线 A 旧版）](https://kainblue100.github.io/morphgen-lung-3d/tutorial.html)
 - [混合器官查看器源码与说明](docs/viewer/README.md)
 - 姊妹项目：[breast3d-digital-twin](https://github.com/kainblue100/breast3d-digital-twin)（人乳腺癌 CODEX 58.8 万细胞查看器）
+
+---
+
+## 大脑器官：真实 ECoG + Universal Brain Model
+
+`scripts/prepare_brain_assets.py` 在服务器完成 NEMAR 数据下载、官方预处理、冻结 Tiny 编码器推理、留一运行次 RidgeCV 解码、fsaverage 网格简化、PCA 和资产哈希。页面只读取 `docs/viewer/data/brain/` 中的静态产物。
+
+- 实测数据：NEMAR `nm000405` v1.0.3，Merk et al.（2022），`sub-000`，6 个 ECoG 触点、4 个运行次，CC0。
+- 模型：`facebook/universal-brain-tiny`，公开 v0.1 子集权重；完整 revision 记录在 manifest。当前只有 iEEG 完成真实推理，EEG／MEG／fMRI／fNIRS 仅展示官方输入规范和未运行状态。
+- 解剖：MNE fsaverage 1.1 pial + aparc，是群体模板；触点保留 BIDS 坐标，没有为贴合表面而移动，独立地标 TRE 未验证。
+- 论文边界：主榜 308M Large 尚未发布；论文 396,000 步和当前 Tiny 90,000 步严格区分。
+- 使用边界：代码 MIT，权重 CC BY-NC 4.0；禁止用于个体诊断、监测或医疗决策。
 
 ---
 

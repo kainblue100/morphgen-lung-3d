@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MorphGen 大脑器官：fsaverage 三维脑表面、Merk 实测 ECoG、MNI 触点与 Universal Brain Model Tiny 真实推理表征。">
+  <title>MorphGen · 大脑神经基础模型</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect rx='14' width='64' height='64' fill='%23272842'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='36' fill='%23d5d1ff'%3EM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./breast.css">
+  <link rel="stylesheet" href="./brain_organ.css">
+  <script type="importmap">
+    {"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html" aria-label="返回 MorphGen 人体图谱"><span class="brand-mark">M</span><span><b>MorphGen</b><small>DIGITAL NERVOUS SYSTEM</small></span></a>
+    <nav class="case-tabs" aria-label="器官模型导航">
+      <a class="active" aria-current="page" href="./brain_organ.html">大脑 <small>ECoG + UBM Tiny</small></a>
+      <a href="./drug_demo_preview.html?view=lung">肺 <small>空间组学与血管</small></a>
+      <a href="./breast_organ.html">乳腺 <small>MRI + 病理 + 组学</small></a>
+    </nav>
+    <div class="top-actions"><a class="method-link" href="./brain_methodology.html">方法 · 数据 · 论文 <span>↗</span></a><a class="atlas-link" href="./index.html">人体图谱</a><button id="panelToggle" class="icon-button" aria-label="显示或隐藏控制面板" aria-pressed="true">面板</button></div>
+  </header>
+
+  <main id="stage" aria-label="可交互三维大脑与实测 ECoG 触点">
+    <canvas id="c3d"></canvas>
+    <div class="scene-heading"><div class="eyebrow">UNIVERSAL BRAIN MODEL · MEASURED ECoG</div><h1>大脑神经基础模型</h1><div class="badges"><span class="badge measured">实测 ECoG</span><span class="badge segmented">群体脑模板</span><span class="badge neutral">Tiny v0.1 实跑</span></div></div>
+    <div class="cross-warning brain-warning"><b>研究视图</b><span>fsaverage 不是该受试者的个体脑重建；触点与模板仅作标称 MNI 空间叠放，独立配准误差未验证。</span></div>
+    <div id="loading" class="loading"><span class="spinner"></span><span id="loadingText">正在读取真实脑数据与模型输出…</span></div>
+    <div id="fatal" class="fatal" hidden><b>数据未能载入</b><span id="fatalText"></span><button id="reloadBtn">重新载入</button></div>
+    <div class="view-help">拖动旋转 · 滚轮缩放 · 右键平移 · 点击触点或皮层回查</div>
+    <div class="orientation" aria-hidden="true"><span>左</span><i></i><span>右</span></div>
+    <section class="signal-dock" aria-label="原始 ECoG 与握力波形">
+      <div class="dock-heading"><div><span class="section-kicker">MEASURED RAW TRACE</span><b id="traceTitle">Run 0 · 20–28 s</b></div><div class="trace-key"><span><i class="ecog-key"></i>ECoG</span><span><i class="grip-key"></i>左手握力</span></div></div>
+      <canvas id="waveCanvas" width="760" height="164" aria-label="六触点原始 ECoG 和左手握力波形"></canvas>
+      <div class="trace-cursor" id="traceCursor">当前 1 秒窗：20–21 s</div>
+    </section>
+  </main>
+
+  <aside id="panel" class="control-panel" aria-label="大脑模型控制面板">
+    <section class="dataset-card"><div class="section-kicker">MERK 2022 · NEMAR NM000405</div><h2>同一个受试者，同一段实测记录</h2><p>6 个右侧感觉运动皮层 ECoG 触点，4 个运行次。每一个热图、曲线与三维颜色都来自保留的实测记录或本次 Tiny 推理。</p><div class="stat-grid"><div><b>6</b><small>ECoG 触点</small></div><div><b>4</b><small>运行次</small></div><div><b id="windowCount">—</b><small>1 秒分析窗</small></div></div></section>
+
+    <section class="control-section view-section">
+      <button class="section-heading" data-collapse="deviceBody" aria-expanded="true"><span>01 · 五类设备接口</span><span>−</span></button>
+      <div id="deviceBody" class="section-body">
+        <div class="device-switch" role="group" aria-label="神经记录设备">
+          <button data-device="eeg" aria-pressed="false"><b>EEG</b><small>200 Hz</small></button>
+          <button data-device="meg" aria-pressed="false"><b>MEG</b><small>200 Hz</small></button>
+          <button data-device="ieeg" aria-pressed="true"><b>iEEG</b><small>500 Hz</small></button>
+          <button data-device="fmri" aria-pressed="false"><b>fMRI</b><small>1 Hz</small></button>
+          <button data-device="fnirs" aria-pressed="false"><b>fNIRS</b><small>5 Hz</small></button>
+        </div>
+        <div id="deviceNote" class="device-note"></div>
+      </div>
+    </section>
+
+    <section class="control-section" id="displaySection">
+      <button class="section-heading" data-collapse="displayBody" aria-expanded="true"><span>02 · 三维证据层</span><span>−</span></button>
+      <div id="displayBody" class="section-body">
+        <div class="segmented brain-view-switch" role="group" aria-label="触点着色证据">
+          <button data-view="anatomy" aria-pressed="true">解剖</button><button data-view="signal" aria-pressed="false">实测信号</button><button data-view="tokens" aria-pressed="false">模型表征</button>
+        </div>
+        <p id="viewNote" class="mode-note">显示脑表面与触点原始位置，不把触点活动插值成全脑激活。</p>
+        <label class="check-row"><input id="parcellationToggle" type="checkbox"><span>显示 Desikan–Killiany 皮层分区</span></label>
+        <label class="check-row"><input id="contactsToggle" type="checkbox" checked><span>显示实测触点与标签</span></label>
+        <label class="check-row"><input id="cutawayToggle" type="checkbox"><span>矢状剖切（仅显示，不改数据）</span></label>
+        <label class="range-label">剖切位置 X <output id="cutValue">0 mm</output><input id="cutSlider" type="range" min="-75" max="75" value="0" step="1" disabled></label>
+        <label class="range-label">脑表面不透明度 <output id="opacityValue">0.94</output><input id="opacitySlider" type="range" min="0.15" max="1" value="0.94" step="0.01"></label>
+        <div class="button-row"><button id="resetView">重置视角</button><button id="rotateView" aria-pressed="false">自动旋转</button></div>
+      </div>
+    </section>
+
+    <section class="control-section" id="decoderSection">
+      <button class="section-heading" data-collapse="decoderBody" aria-expanded="true"><span>03 · 握力解码与时间轴</span><span>−</span></button>
+      <div id="decoderBody" class="section-body">
+        <div class="metric-list brain-metrics"><div><b id="ubmScore">—</b><small>UBM Tiny · r</small></div><div><b id="bandScore">—</b><small>频带功率 · r</small></div><div><b id="signalScore">—</b><small>预处理信号 · r</small></div></div>
+        <p class="field-note">留一运行次交叉验证；图中曲线为 z 分数。数值是本次实际复跑结果，不是论文主榜成绩。</p>
+        <label class="select-label">实测运行次<select id="runSelect"><option value="0">Run 0 · 有原始波形</option><option value="1">Run 1 · 模型输出</option><option value="2">Run 2 · 模型输出</option><option value="3">Run 3 · 模型输出</option></select></label>
+        <div class="button-row"><button id="playBtn">播放分析窗</button><output id="timeLabel" class="time-output">20.0 s</output></div>
+        <label class="range-label"><span id="windowLabel">选择 1 秒窗</span><input id="windowSlider" type="range" min="0" max="0" value="20" step="1"></label>
+        <canvas id="gripCanvas" class="panel-chart" width="640" height="230" aria-label="实测握力和三种模型留一运行次预测"></canvas>
+        <div class="chart-legend"><span class="measured-line">实测握力</span><span class="ubm-line">UBM 预测</span><span class="band-line">频带预测</span></div>
+      </div>
+    </section>
+
+    <section class="control-section" id="tokenSection">
+      <button class="section-heading" data-collapse="tokenBody" aria-expanded="false"><span>04 · 真实 token 与嵌入</span><span>+</span></button>
+      <div id="tokenBody" class="section-body collapsed">
+        <label class="select-label">触点<select id="channelSelect"></select></label>
+        <canvas id="tokenCanvas" class="panel-chart token-chart" width="640" height="250" aria-label="当前触点两个真实 token 的 24 组维度均值"></canvas>
+        <div id="tokenReadout" class="mini-stats"></div>
+        <canvas id="embeddingCanvas" class="panel-chart" width="640" height="210" aria-label="全部窗口真实 UBM 嵌入的前两个主成分"></canvas>
+        <p class="field-note">热图把每个 192 维 token 按顺序分为 24 组并显示组均值；PCA 在服务器拟合。为控制下载体积，未保存全部 token 原始浮点矩阵。</p>
+      </div>
+    </section>
+
+    <section class="control-section">
+      <button class="section-heading" data-collapse="modelBody" aria-expanded="false"><span>05 · 权重版本与使用边界</span><span>+</span></button>
+      <div id="modelBody" class="section-body collapsed"><div id="modelProvenance" class="provenance-box"></div><a class="manifest-link" href="./data/brain/manifest.json">下载 manifest、输入哈希与全部限制说明 →</a><p class="field-note">代码 MIT；权重 CC BY-NC 4.0。主榜 308M Large 尚未发布。禁止用于个体诊断、监测或医疗决策。</p></div>
+    </section>
+    <footer class="panel-footer"><a href="./brain_methodology.html">查看数据来源、原图、处理步骤与论文依据 →</a></footer>
+  </aside>
+
+  <aside id="brainDrawer" class="cell-drawer brain-drawer" aria-label="脑区或触点详情" hidden>
+    <div class="drawer-header"><div><div id="drawerKicker" class="section-kicker">CORTICAL LOCATION</div><h2 id="drawerTitle">触点详情</h2></div><button id="closeDrawer" aria-label="关闭详情">×</button></div>
+    <div id="drawerMeta" class="cell-meta"></div><div class="drawer-tools"><button id="focusSelection">聚焦对象</button><button id="clearSelection">清除选择</button></div><div id="drawerEvidence" class="selection-readout"></div><p id="drawerNote" class="field-note"></p>
+  </aside>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>window.__errs=[];addEventListener('error',e=>__errs.push(String((e.error&&e.error.stack)||e.message||e.error)));addEventListener('unhandledrejection',e=>__errs.push('rej: '+String((e.reason&&e.reason.stack)||e.reason)));</script>
+  <script type="module" src="./brain_organ.js"></script>
+</body>
+</html>

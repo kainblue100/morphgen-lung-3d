@@ -7,13 +7,13 @@ atlas.setAttribute('aria-label', 'MorphGen 人体器官导航');
 atlas.innerHTML = `
   <header class="atlas-header">
     <div class="atlas-brand">MorphGen 数字人体图谱<small>MULTI-ORGAN MODELING WORKSPACE</small></div>
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><a id="atlasMethodologyLink" href="./methodology.html" style="color:#b7f2f5;border:1px solid #39627a;border-radius:5px;padding:7px 11px;text-decoration:none;font-size:12px">肺部方法 ↗</a><a id="atlasBreastMethodologyLink" href="./breast_methodology.html" style="color:#f0c4d5;border:1px solid #735165;border-radius:5px;padding:7px 11px;text-decoration:none;font-size:12px">乳腺方法 ↗</a><div class="atlas-header-status">当前开放肺部与乳腺 · 2 个癌症模块规划中</div></div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><a id="atlasBrainMethodologyLink" href="./brain_methodology.html" style="color:#d3d0f4;border:1px solid #54567c;border-radius:5px;padding:7px 11px;text-decoration:none;font-size:12px">大脑方法 ↗</a><a id="atlasMethodologyLink" href="./methodology.html" style="color:#b7f2f5;border:1px solid #39627a;border-radius:5px;padding:7px 11px;text-decoration:none;font-size:12px">肺部方法 ↗</a><a id="atlasBreastMethodologyLink" href="./breast_methodology.html" style="color:#f0c4d5;border:1px solid #735165;border-radius:5px;padding:7px 11px;text-decoration:none;font-size:12px">乳腺方法 ↗</a><div class="atlas-header-status">大脑 / 肺部 / 乳腺已开放 · 2 个癌症模块规划中</div></div>
   </header>
   <div class="atlas-main">
     <aside class="atlas-nav" aria-label="器官列表">
       <p class="atlas-section-title">器官导航 / ORGANS</p>
       <div class="atlas-organ-list">
-        <button class="atlas-organ" disabled><span>○</span><span>脑 / Brain</span><small>待接入</small></button>
+        <button class="atlas-organ" id="atlasBrainNav" data-organ="brain" aria-pressed="false"><span>◉</span><span>脑 / Brain</span><small>可进入</small></button>
         <button class="atlas-organ" disabled><span>◇</span><span>心脏 / Heart</span><small>待接入</small></button>
         <button class="atlas-organ active" id="atlasLungNav" data-organ="lung" aria-pressed="true"><span>◖◗</span><span>肺 / Lung</span><small>可进入</small></button>
         <button class="atlas-organ" id="atlasBreastNav" data-organ="breast" aria-pressed="false"><span>◉</span><span>乳腺 / Breast</span><small>可进入</small></button>
@@ -61,6 +61,20 @@ atlas.innerHTML = `
       <p class="atlas-section-title">器官工作区 / ORGAN WORKSPACE</p>
       <p class="atlas-interaction-hint" id="atlasActiveHint" aria-live="polite">当前展示：肺部。悬停人体部位可切换入口。</p>
       <div class="atlas-model-list">
+        <section class="atlas-model" data-model="brain">
+          <button type="button" class="atlas-model-select" id="atlasBrainPanelSelect" data-organ-select="brain" aria-expanded="false" aria-controls="atlasBrainDetail">
+            <span><b>大脑神经基础模型</b><small>BRAIN · ECoG · MNI · UBM TINY</small></span><span class="atlas-model-state">已开放</span>
+          </button>
+          <div class="atlas-model-detail" id="atlasBrainDetail" hidden>
+            <dl>
+              <dt>三维解剖</dt><dd>fsaverage 皮层表面与 Desikan–Killiany 分区</dd>
+              <dt>实测神经数据</dt><dd>Merk sub-000 · 6 个 ECoG 触点 · 4 个运行次</dd>
+              <dt>模型与交互</dt><dd>UBM Tiny 真实 token、握力解码、波形与坐标回查</dd>
+            </dl>
+            <a id="enterBrainBtn" class="atlas-enter atlas-enter-brain" href="./brain_organ.html">进入大脑器官模型</a>
+            <div class="atlas-warning">脑表面是群体模板，不是该受试者个体重建；仅供研究，不能用于诊断或医疗决策。</div>
+          </div>
+        </section>
         <section class="atlas-model active" data-model="lung">
           <button type="button" class="atlas-model-select" id="atlasLungPanelSelect" data-organ-select="lung" aria-expanded="true" aria-controls="atlasLungDetail">
             <span><b>肺部数字模型</b><small>LUNG · SPATIAL OMICS · VASCULATURE</small></span><span class="atlas-model-state">已开放</span>
@@ -92,12 +106,18 @@ atlas.innerHTML = `
       </div>
     </aside>
   </div>
-  <footer class="atlas-footer"><span>MorphGen / measured · segmented · inferred · synthetic</span><span>肺部 / 乳腺癌可进入 · 食管癌 / 肝癌模块数据建设中</span></footer>`;
+  <footer class="atlas-footer"><span>MorphGen / measured · segmented · inferred · synthetic</span><span>大脑 / 肺部 / 乳腺可进入 · 食管癌 / 肝癌模块数据建设中</span></footer>`;
 atlas.querySelector('.atlas-stage').innerHTML = `
   <div class="human-figure">
-    <img src="./assets/human_skeletal_scan.png" alt="原创青色全身骨骼扫描图，半透明洋红肌肉与清晰肋骨；肺部和乳腺癌可进入，食管癌和肝癌模块标注为数据建设中" draggable="false">
+    <img src="./assets/human_skeletal_scan.png" alt="原创青色全身骨骼扫描图，半透明洋红肌肉与清晰肋骨；大脑、肺部和乳腺可进入，食管癌和肝癌模块标注为数据建设中" draggable="false">
+    <div class="brain-pulse" aria-hidden="true"></div>
     <div class="lung-pulse" aria-hidden="true"></div>
+    <a id="atlasBrain" href="./brain_organ.html" class="brain-hotspot" data-organ="brain" aria-label="预览并进入大脑神经基础模型"><span class="sr-only">进入大脑模型</span></a>
     <button id="atlasLungs" class="lung-hotspot" data-organ="lung" aria-label="预览并进入肺部模型"><span class="sr-only">进入肺部模型</span></button>
+    <a href="./brain_organ.html" class="atlas-marker atlas-marker-right atlas-marker-brain atlas-marker-available" data-module="brain" data-organ="brain" aria-label="预览并进入大脑神经基础模型">
+      <span class="atlas-marker-dot"></span><span class="atlas-marker-line"></span>
+      <span class="atlas-marker-copy"><b>大脑</b><small>神经基础模型 · 可进入</small></span>
+    </a>
     <div class="atlas-marker atlas-marker-left atlas-marker-esophagus" data-module="esophagus" aria-hidden="true">
       <span class="atlas-marker-dot"></span><span class="atlas-marker-line"></span>
       <span class="atlas-marker-copy"><b>食管癌</b><small>数据建设中</small></span>
@@ -112,12 +132,12 @@ atlas.querySelector('.atlas-stage').innerHTML = `
     </div>
   </div>
   <div class="atlas-lung-label">肺部模型 · 点击进入</div>
-  <div class="atlas-mobile-modules" aria-label="癌症模块"><span><a href="./breast_organ.html">乳腺癌 · 可进入</a></span><span>食管癌 · 数据建设中</span><span>肝癌 · 数据建设中</span></div>`;
+  <div class="atlas-mobile-modules" aria-label="器官与癌症模块"><span><a href="./brain_organ.html">大脑 · 可进入</a></span><span><a href="./breast_organ.html">乳腺癌 · 可进入</a></span><span>食管癌 · 数据建设中</span><span>肝癌 · 数据建设中</span></div>`;
 document.body.appendChild(atlas);
 
 let activeOrgan = 'lung';
 function setActiveOrgan(organ) {
-  if (!['lung', 'breast'].includes(organ)) return false;
+  if (!['brain', 'lung', 'breast'].includes(organ)) return false;
   activeOrgan = organ;
   document.body.dataset.atlasOrgan = organ;
   for (const panel of document.querySelectorAll('[data-model]')) {
@@ -131,7 +151,9 @@ function setActiveOrgan(organ) {
     nav.classList.toggle('active', active);
     nav.setAttribute('aria-pressed', String(active));
   }
-  $('atlasActiveHint').textContent = `当前展示：${organ === 'lung' ? '肺部' : '乳腺'}。悬停人体部位可切换入口。`;
+  const organNames = { brain: '大脑', lung: '肺部', breast: '乳腺' };
+  $('atlasActiveHint').textContent = `当前展示：${organNames[organ]}。悬停人体部位可切换入口。`;
+  document.querySelector('.atlas-lung-label').textContent = `${organNames[organ]}模型 · 点击进入`;
   return true;
 }
 function enterLung() {
@@ -155,6 +177,7 @@ for (const element of document.querySelectorAll('[data-organ-select]')) {
 }
 setActiveOrgan('lung');
 $('enterLungBtn').onclick = enterLung;
+$('atlasBrainNav').onclick = () => { location.href = './brain_organ.html'; };
 $('atlasLungNav').onclick = enterLung;
 $('atlasBreastNav').onclick = () => { location.href = './breast_organ.html'; };
 $('atlasLungs').addEventListener('click', enterLung);
@@ -166,8 +189,8 @@ window.__atlasCtl = {
   enter: enterLung, back: returnAtlas, preview: setActiveOrgan,
   visible: () => !document.body.classList.contains('lung-active'),
   report: () => ({ atlasVisible: !document.body.classList.contains('lung-active'), activeOrgan,
-    lungEnabled: !$('enterLungBtn').disabled, breastEnabled: !!$('enterBreastBtn').href,
-    lungDetailVisible: !$('atlasLungDetail').hidden, breastDetailVisible: !$('atlasBreastDetail').hidden,
+    brainEnabled: !!$('enterBrainBtn').href, lungEnabled: !$('enterLungBtn').disabled, breastEnabled: !!$('enterBreastBtn').href,
+    brainDetailVisible: !$('atlasBrainDetail').hidden, lungDetailVisible: !$('atlasLungDetail').hidden, breastDetailVisible: !$('atlasBreastDetail').hidden,
     futureOrgansDisabled: [...document.querySelectorAll('.atlas-organ:disabled')].length,
     futureCancerModules: [...document.querySelectorAll('.atlas-marker-copy b')].map(el => el.textContent) })
 };

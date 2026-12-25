@@ -1,0 +1,532 @@
+{
+  "schema": "morphgen.brain.v1",
+  "generated_utc": "2026-12-25T02:30:06.900035+00:00",
+  "server": {
+    "hostname": "Local-Server-02",
+    "platform": "Linux-6.14.0-27-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "torch": "2.16.0+cu132",
+    "inference_device": "cpu",
+    "cuda_device": null
+  },
+  "anatomy": {
+    "kind": "population_template",
+    "name": "MNE fsaverage pial surface + Desikan-Killiany aparc",
+    "source": "https://github.com/mne-tools/mne-data/releases/download/fsaverage-1.1/fsaverage-root.zip",
+    "root_archive_sha256": "17b579e5102c75ce1b8b6a1194abdee9ee75aea5bcac33ad77acf3d77b232c16",
+    "download_adapter": "Verified fsaverage-root.zip from the MNE GitHub release; unused BEM add-on not downloaded; encoder aparc+aseg lookup pinned to this local root",
+    "not_individual_anatomy": true,
+    "surface_parts": [
+      {
+        "hemisphere": "lh",
+        "vertex_start": 0,
+        "vertex_count": 36046,
+        "source_vertex_count": 163842,
+        "face_count": 72088,
+        "source_unit": "millimetres",
+        "volume_info": {
+          "head": [
+            2,
+            0,
+            20
+          ],
+          "valid": "1  # volume info valid",
+          "filename": "../mri/orig.mgz",
+          "volume": [
+            256,
+            256,
+            256
+          ],
+          "voxelsize": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "xras": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "yras": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "zras": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "cras": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "hemisphere": "rh",
+        "vertex_start": 36046,
+        "vertex_count": 36046,
+        "source_vertex_count": 163842,
+        "face_count": 72088,
+        "source_unit": "millimetres",
+        "volume_info": {
+          "head": [
+            2,
+            0,
+            20
+          ],
+          "valid": "1  # volume info valid",
+          "filename": "../mri/orig.mgz",
+          "volume": [
+            256,
+            256,
+            256
+          ],
+          "voxelsize": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "xras": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "yras": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "zras": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "cras": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    ],
+    "region_names": [
+      "unlabeled",
+      "ctx-lh-unknown",
+      "ctx-lh-bankssts",
+      "ctx-lh-caudalanteriorcingulate",
+      "ctx-lh-caudalmiddlefrontal",
+      "ctx-lh-corpuscallosum",
+      "ctx-lh-cuneus",
+      "ctx-lh-entorhinal",
+      "ctx-lh-fusiform",
+      "ctx-lh-inferiorparietal",
+      "ctx-lh-inferiortemporal",
+      "ctx-lh-isthmuscingulate",
+      "ctx-lh-lateraloccipital",
+      "ctx-lh-lateralorbitofrontal",
+      "ctx-lh-lingual",
+      "ctx-lh-medialorbitofrontal",
+      "ctx-lh-middletemporal",
+      "ctx-lh-parahippocampal",
+      "ctx-lh-paracentral",
+      "ctx-lh-parsopercularis",
+      "ctx-lh-parsorbitalis",
+      "ctx-lh-parstriangularis",
+      "ctx-lh-pericalcarine",
+      "ctx-lh-postcentral",
+      "ctx-lh-posteriorcingulate",
+      "ctx-lh-precentral",
+      "ctx-lh-precuneus",
+      "ctx-lh-rostralanteriorcingulate",
+      "ctx-lh-rostralmiddlefrontal",
+      "ctx-lh-superiorfrontal",
+      "ctx-lh-superiorparietal",
+      "ctx-lh-superiortemporal",
+      "ctx-lh-supramarginal",
+      "ctx-lh-frontalpole",
+      "ctx-lh-temporalpole",
+      "ctx-lh-transversetemporal",
+      "ctx-lh-insula",
+      "ctx-rh-unknown",
+      "ctx-rh-bankssts",
+      "ctx-rh-caudalanteriorcingulate",
+      "ctx-rh-caudalmiddlefrontal",
+      "ctx-rh-corpuscallosum",
+      "ctx-rh-cuneus",
+      "ctx-rh-entorhinal",
+      "ctx-rh-fusiform",
+      "ctx-rh-inferiorparietal",
+      "ctx-rh-inferiortemporal",
+      "ctx-rh-isthmuscingulate",
+      "ctx-rh-lateraloccipital",
+      "ctx-rh-lateralorbitofrontal",
+      "ctx-rh-lingual",
+      "ctx-rh-medialorbitofrontal",
+      "ctx-rh-middletemporal",
+      "ctx-rh-parahippocampal",
+      "ctx-rh-paracentral",
+      "ctx-rh-parsopercularis",
+      "ctx-rh-parsorbitalis",
+      "ctx-rh-parstriangularis",
+      "ctx-rh-pericalcarine",
+      "ctx-rh-postcentral",
+      "ctx-rh-posteriorcingulate",
+      "ctx-rh-precentral",
+      "ctx-rh-precuneus",
+      "ctx-rh-rostralanteriorcingulate",
+      "ctx-rh-rostralmiddlefrontal",
+      "ctx-rh-superiorfrontal",
+      "ctx-rh-superiorparietal",
+      "ctx-rh-superiortemporal",
+      "ctx-rh-supramarginal",
+      "ctx-rh-frontalpole",
+      "ctx-rh-temporalpole",
+      "ctx-rh-transversetemporal",
+      "ctx-rh-insula"
+    ],
+    "source_coordinate_frame": "FreeSurfer surface RAS, millimetres; fsaverage template geometry",
+    "threejs_display_transform": "(x, y, z) -> (x, z, -y), applied identically to source surface vertices and BIDS contact coordinates; no rescaling or registration",
+    "registration_to_subject": "Nominal template placement only; no independent landmark registration or TRE claimed",
+    "simplification": "fast_simplification target_reduction=0.78 per hemisphere; parcellation copied from nearest original vertex",
+    "surface_file_layout": [
+      {
+        "name": "vertices_mm",
+        "dtype": "float32",
+        "shape": [
+          72092,
+          3
+        ],
+        "offset_bytes": 0
+      },
+      {
+        "name": "faces",
+        "dtype": "uint32",
+        "shape": [
+          144176,
+          3
+        ],
+        "offset_bytes": 865104
+      },
+      {
+        "name": "region_ids",
+        "dtype": "uint16",
+        "shape": [
+          72092
+        ],
+        "offset_bytes": 2595216
+      }
+    ]
+  },
+  "recording": {
+    "evidence": "measured",
+    "dataset": "NEMAR nm000405 v1.0.3",
+    "citation": "Merk et al. (2022), eLife 11:e75126",
+    "doi": "https://doi.org/10.7554/eLife.75126",
+    "license": "CC0",
+    "subject": "sub-000",
+    "session": "ses-right",
+    "runs": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "channels": [
+      "ECOG_RIGHT_0",
+      "ECOG_RIGHT_1",
+      "ECOG_RIGHT_2",
+      "ECOG_RIGHT_3",
+      "ECOG_RIGHT_4",
+      "ECOG_RIGHT_5"
+    ],
+    "source_sampling_hz": 1000,
+    "preprocessed_sampling_hz": 500,
+    "window_duration_s": 1.0,
+    "window_count": 757,
+    "run_window_counts": {
+      "0": 129,
+      "1": 278,
+      "2": 69,
+      "3": 281
+    },
+    "grip_force_raw_mean": 0.05688343676652906,
+    "grip_force_raw_std": 0.16745668503922773,
+    "signal_units_from_mne": "BIDS channels.tsv declares ECOG units=n/a. MNE applies BrainVision resolution and tags FIFF_UNIT_V, but absolute physical calibration is not independently verified; the raw example preserves MNE-read values without an additional µV conversion.",
+    "input_hashes": [
+      {
+        "file": "sub-000/ses-right/ieeg/sub-000_ses-right_task-force_run-0_desc-1kHz_ieeg.vhdr",
+        "bytes": 980,
+        "sha256": "1982cbc1f570f6d25d82fbd8955fd7142df79522602cc359ca95fcca037bc860"
+      },
+      {
+        "file": "sub-000/ses-right/ieeg/sub-000_ses-right_task-force_run-0_desc-1kHz_ieeg.vmrk",
+        "bytes": 535,
+        "sha256": "810fb13160de596f6ec6357342f36d106d72586bb1175b799c0349c48b0ab795"
+      },
+      {
+        "file": "sub-000/ses-right/ieeg/sub-000_ses-right_task-force_run-0_desc-1kHz_ieeg.eeg",
+        "bytes": 5200040,
+        "sha256": "9c537d6f80ef38304fb5b19a7ec349b1b89be7d353e4cfb4200605436881bf14"
+      },
+      {
+        "file": "sub-000/ses-right/ieeg/sub-000_ses-right_task-force_run-1_desc-1kHz_ieeg.vhdr",
+        "bytes": 980,
+        "sha256": "50cce9437352324f84f8b99b373236e7254634ebb26f3f65ed6bc35065d511cf"
+      },
+      {
+        "file": "sub-000/ses-right/ieeg/sub-000_ses-right_task-force_run-1_desc-1kHz_ieeg.vmrk",
+        "bytes": 535,
+        "sha256": "92d8762748b79f2f41458e4a8cfdb354833051568c0ccdff673aacc22cfa206d"
+      },
+      {
+        "file": "sub-000/ses-right/ieeg/sub-000_ses-right_task-force_run-1_desc-1kHz_ieeg.eeg",
+        "bytes": 11160000,
+        "sha256": "89c828493a578f104d92205c73ff33b944e5a230aab29968db98549cbd3d48a6"
+      },
+      {
+        "file": "sub-000/ses-right/ieeg/sub-000_ses-right_task-force_run-2_desc-1kHz_ieeg.vhdr",
+        "bytes": 980,
+        "sha256": "95e22e9a06a418be4766a881d5d040a6eb0b996469454e3a6aca759f698d4885"
+      },
+      {
+        "file": "sub-000/ses-right/ieeg/sub-000_ses-right_task-force_run-2_desc-1kHz_ieeg.vmrk",
+        "bytes": 535,
+        "sha256": "bbe283253af58224477ab376576ed996fab2b32f2bb9489f3f6af5e752d9fdec"
+      },
+      {
+        "file": "sub-000/ses-right/ieeg/sub-000_ses-right_task-force_run-2_desc-1kHz_ieeg.eeg",
+        "bytes": 2800040,
+        "sha256": "771c7081cfb4024784762832de403a5e2d3e262673cccbd68d7b872e08d1962f"
+      },
+      {
+        "file": "sub-000/ses-right/ieeg/sub-000_ses-right_task-force_run-3_desc-1kHz_ieeg.vhdr",
+        "bytes": 1058,
+        "sha256": "020fd96a21e7b072fb505126520d31392180130c4fda99861ba0f38026a467af"
+      },
+      {
+        "file": "sub-000/ses-right/ieeg/sub-000_ses-right_task-force_run-3_desc-1kHz_ieeg.vmrk",
+        "bytes": 535,
+        "sha256": "b5eb470b483bc374fb69ddb8656e1b7cb0ba24f366c9e169112ad3b26b5e5d15"
+      },
+      {
+        "file": "sub-000/ses-right/ieeg/sub-000_ses-right_task-force_run-3_desc-1kHz_ieeg.eeg",
+        "bytes": 14664000,
+        "sha256": "dcd6f5460772662edebed88507a5febcdcc87f005424c0f93f309b9b5d89ff4b"
+      },
+      {
+        "file": "sub-000/ses-right/ieeg/sub-000_ses-right_space-mni_electrodes.tsv",
+        "bytes": 869,
+        "sha256": "ae7b8b1cab6200537ead1d9043aaa9ca5a35554e6f8079da8fdc129ff67af1de"
+      },
+      {
+        "file": "sub-000/ses-right/ieeg/sub-000_ses-right_space-mni_coordsystem.json",
+        "bytes": 273,
+        "sha256": "5593866cbe259b3139e952bd90ab80a4d657501ff9312fa3450c670cd6da272a"
+      }
+    ],
+    "raw_example": {
+      "run": 0,
+      "start_s": 20,
+      "duration_s": 8,
+      "sample_count": 8000,
+      "channel_count": 6,
+      "amplitude_units": "unverified",
+      "layout": "float32 ECoG [channels,samples] MNE-read source numeric values, then float32 left grip [1,samples]"
+    },
+    "run0_signal_layout": {
+      "dtype": "float32",
+      "shape": [
+        129,
+        6,
+        500
+      ],
+      "order": "C",
+      "description": "Official processor robust-scaled ECoG, 500 Hz, one-second windows"
+    }
+  },
+  "model": {
+    "id": "facebook/universal-brain-tiny",
+    "size": "tiny",
+    "revision": "ac2d45b0aa5da5dd93c96b5ae90b2204d1b9a769",
+    "hub_endpoint_used": "https://hf-mirror.com",
+    "release": "v0.1 public checkpoint; trained on allowed subset; not paper-main-table Large",
+    "encoder_parameter_count_observed": 5651008,
+    "token_shape": [
+      757,
+      12,
+      192
+    ],
+    "token_width": 192,
+    "tokens_per_contact": 2,
+    "frozen_inference": true,
+    "file_layout": [
+      {
+        "name": "token_l2_norms",
+        "dtype": "float32",
+        "shape": [
+          757,
+          12
+        ],
+        "offset_bytes": 0
+      },
+      {
+        "name": "token_group_means_int8",
+        "dtype": "int8",
+        "shape": [
+          757,
+          12,
+          24
+        ],
+        "offset_bytes": 36336,
+        "quantization_max_abs": 2.058412551879883,
+        "description": "24 groups, each mean of 8 consecutive real token dimensions"
+      },
+      {
+        "name": "embedding_pca",
+        "dtype": "float32",
+        "shape": [
+          757,
+          8
+        ],
+        "offset_bytes": 254352,
+        "explained_variance_ratio": [
+          0.403093546628952,
+          0.13292379677295685,
+          0.08607052266597748,
+          0.0672195702791214,
+          0.04871563985943794,
+          0.031478382647037506,
+          0.02085951156914234,
+          0.018083155155181885
+        ]
+      }
+    ]
+  },
+  "decoder": {
+    "target": "Mean left-hand grip force per one-second window; z-scored over all four runs",
+    "scores": {
+      "signal": {
+        "mean": 0.4945557731083847,
+        "std_population": 0.06270939871403776,
+        "per_run": [
+          0.399908235622839,
+          0.49426282437210683,
+          0.5083749789749065,
+          0.5756770534636865
+        ],
+        "protocol": "Leave-one-run-out; StandardScaler + RidgeCV; Pearson r within each held-out run"
+      },
+      "band_power": {
+        "mean": 0.7675164728596033,
+        "std_population": 0.02652258370295291,
+        "per_run": [
+          0.7681818642031705,
+          0.7613158126185642,
+          0.7331385877186765,
+          0.8074296268980017
+        ],
+        "protocol": "Leave-one-run-out; StandardScaler + RidgeCV; Pearson r within each held-out run"
+      },
+      "ubm_tiny": {
+        "mean": 0.8033020877119792,
+        "std_population": 0.03540949631786439,
+        "per_run": [
+          0.7507628695006366,
+          0.812035616997492,
+          0.8005146856920602,
+          0.8498951786577276
+        ],
+        "protocol": "Leave-one-run-out; StandardScaler + RidgeCV; Pearson r within each held-out run"
+      }
+    },
+    "note": "This page's actual rerun of the official tutorial, not the paper's main NeuralBench result and not a clinical inference."
+  },
+  "devices": {
+    "ieeg": {
+      "status": "real_inference_complete",
+      "sampling_hz": 500,
+      "window_s": 8,
+      "token_patch_s": 0.5,
+      "page_example_window_s": 1.0
+    },
+    "eeg": {
+      "status": "not_run",
+      "sampling_hz": 200,
+      "window_s": 8,
+      "token_patch_s": 0.5
+    },
+    "meg": {
+      "status": "not_run",
+      "sampling_hz": 200,
+      "window_s": 8,
+      "token_patch_s": 0.5
+    },
+    "fmri": {
+      "status": "not_run",
+      "sampling_hz": 1,
+      "window_s": 16,
+      "token_patch_s": 2
+    },
+    "fnirs": {
+      "status": "not_run",
+      "sampling_hz": 5,
+      "window_s": 16,
+      "token_patch_s": 2
+    }
+  },
+  "paper_context": {
+    "title": "Universal Brain Model: A unified architecture to scale with human brain activity",
+    "source": "https://github.com/facebookresearch/universal-brain",
+    "source_commit": "8bb91c7dfe6336eb3839436aee4568d4b9bad0ed",
+    "pretraining_hours_full_corpus": 113100,
+    "studies": 526,
+    "participant_study_counts": 38100,
+    "neuralbench_tasks": 74,
+    "task_device_combinations": 132,
+    "public_datasets": 99,
+    "baseline_models": 60,
+    "large_status": "not_released",
+    "released_checkpoint_training_steps": 90000,
+    "paper_large_training_steps": 396000
+  },
+  "limitations": [
+    "Research visualization only; no diagnosis, monitoring, treatment decision or inference about an individual's traits or health.",
+    "The fsaverage surface is a population template, not this participant's reconstructed cortical anatomy.",
+    "MNI contact coordinates and template surface share a nominal frame but independent geometric registration error is not validated.",
+    "Only iEEG has measured data and actual model inference in this release; other device tabs are specification views.",
+    "Tiny v0.1 outputs must not be attributed to the unreleased Large model or its main benchmark table."
+  ],
+  "assets": {
+    "brain_surface.bin": {
+      "bytes": 2739400,
+      "sha256": "c96c1be830a16e26d43d2341a1c8c5fecca155ca64ca59df8964977abec550e8"
+    },
+    "channels.json": {
+      "bytes": 2217,
+      "sha256": "dfe02f79e18d5163208c1cdf9217d04d464b2af4b90ce312481ebddaa69d184e"
+    },
+    "ieeg_signals_run0.bin": {
+      "bytes": 1548000,
+      "sha256": "f14b80a79a1e962d1e388cfa57df8ccaf786197d0278bd3560f64ce940c61d26"
+    },
+    "ieeg_tokens.bin": {
+      "bytes": 278576,
+      "sha256": "97e069efc01b7e0becaebd1b52dd58cfc707bf58a9378a80fe8fd20c913f4137"
+    },
+    "ieeg_windows.csv": {
+      "bytes": 76357,
+      "sha256": "515292e16b61c2df0a141aaaf3f84aae20b9079b303f8a2c760494cc2db2a95e"
+    },
+    "ieeg_raw_example.bin": {
+      "bytes": 224000,
+      "sha256": "e1d0e5b4cdc137acc8fc6214a305c5f8d05baf73b33171a6dc75cc2d5ba6bb8f"
+    },
+    "merk_sub000_raw_example.png": {
+      "bytes": 295403,
+      "sha256": "7aaafa21f41ac12df461980778175cda267b56d74cb1799d50d087a9d0cdb70e"
+    }
+  }
+}

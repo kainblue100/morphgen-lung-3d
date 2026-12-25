@@ -1,0 +1,86 @@
+{
+  "coordinate_system": {
+    "iEEGCoordinateSystem": "Other",
+    "iEEGCoordinateSystemDescription": "MNI space as labelled by the authors (space-mni); the exact template is not stated in the release. Coordinates in metres. Localisation with Lead-DBS (paper methods).",
+    "iEEGCoordinateUnits": "m"
+  },
+  "coordinate_unit_in_source": "m",
+  "display_unit": "mm",
+  "source_electrodes": "sub-000_ses-right_space-mni_electrodes.tsv",
+  "source_electrodes_sha256": "ae7b8b1cab6200537ead1d9043aaa9ca5a35554e6f8079da8fdc129ff67af1de",
+  "source_coordsystem_sha256": "5593866cbe259b3139e952bd90ab80a4d657501ff9312fa3450c670cd6da272a",
+  "channels": [
+    {
+      "index": 0,
+      "name": "ECOG_RIGHT_0",
+      "mni_xyz_mm": [
+        37.318174,
+        -48.61012664,
+        61.79765474
+      ],
+      "region": "Parietal_Sup_R",
+      "region_source_column": "atlas_label_AAL3v1",
+      "type": "ECoG"
+    },
+    {
+      "index": 1,
+      "name": "ECOG_RIGHT_1",
+      "mni_xyz_mm": [
+        40.1598943,
+        -37.31592983,
+        64.31171618
+      ],
+      "region": "Postcentral_R",
+      "region_source_column": "atlas_label_AAL3v1",
+      "type": "ECoG"
+    },
+    {
+      "index": 2,
+      "name": "ECOG_RIGHT_2",
+      "mni_xyz_mm": [
+        40.94303578,
+        -27.21778456,
+        64.09518408
+      ],
+      "region": "Postcentral_R",
+      "region_source_column": "atlas_label_AAL3v1",
+      "type": "ECoG"
+    },
+    {
+      "index": 3,
+      "name": "ECOG_RIGHT_3",
+      "mni_xyz_mm": [
+        39.78395522,
+        -17.00523081,
+        63.86618136
+      ],
+      "region": "Precentral_R",
+      "region_source_column": "atlas_label_AAL3v1",
+      "type": "ECoG"
+    },
+    {
+      "index": 4,
+      "name": "ECOG_RIGHT_4",
+      "mni_xyz_mm": [
+        39.68813641,
+        -5.528024572,
+        61.68254254
+      ],
+      "region": "Precentral_R",
+      "region_source_column": "atlas_label_AAL3v1",
+      "type": "ECoG"
+    },
+    {
+      "index": 5,
+      "name": "ECOG_RIGHT_5",
+      "mni_xyz_mm": [
+        37.51915924,
+        4.304913414,
+        60.54126355
+      ],
+      "region": "Frontal_Mid_2_R",
+      "region_source_column": "atlas_label_AAL3v1",
+      "type": "ECoG"
+    }
+  ]
+}
