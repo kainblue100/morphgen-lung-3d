@@ -1,0 +1,348 @@
+{
+  "schema": "morphgen.connectome-source.v1",
+  "created_at_utc": "2026-12-25T09:21:22Z",
+  "official_project": "https://male-cns.janelia.org/",
+  "official_download": "https://male-cns.janelia.org/download/",
+  "paper": {
+    "citation": "Berg et al., Cell (2026)",
+    "title": "Sexual dimorphism in the complete Drosophila male central nervous system connectome",
+    "doi": "10.1016/j.cell.2026.08.015"
+  },
+  "source_download": {
+    "dataset": "MaleCNS v1.0",
+    "species": "Drosophila melanogaster",
+    "sex": "male",
+    "license": "CC-BY",
+    "official_project": "https://male-cns.janelia.org/",
+    "official_download": "https://male-cns.janelia.org/download/",
+    "paper_doi": "10.1016/j.cell.2026.08.015",
+    "paper_title": "Sexual dimorphism in the complete Drosophila male central nervous system connectome",
+    "selection": "Official public flat-connectome files; Range-resumed downloads; no neuPrint token required",
+    "files": [
+      {
+        "file": "body-annotations-male-cns-v1.0-minconf-0.5.feather",
+        "url": "https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/body-annotations-male-cns-v1.0-minconf-0.5.feather",
+        "bytes": 14483314,
+        "sha256": "2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2",
+        "retrieved_at_utc": "2026-12-25T09:12:48Z"
+      },
+      {
+        "file": "body-neurotransmitters-male-cns-v1.0.feather",
+        "url": "https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/body-neurotransmitters-male-cns-v1.0.feather",
+        "bytes": 43282834,
+        "sha256": "95c9289220663abeb3409f3ad9e5a7f8a53f8093f5139d15502cd08da8879621",
+        "retrieved_at_utc": "2026-12-25T09:12:49Z"
+      },
+      {
+        "file": "connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather",
+        "url": "https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome/connectome-weights-male-cns-v1.0-minconf-0.5-significant-only.feather",
+        "bytes": 502169298,
+        "sha256": "5c536423a62a688e59e7b441f9c04d6272c9a1f017e35814cf561f8c275d9e9e",
+        "retrieved_at_utc": "2026-12-25T09:15:28Z"
+      }
+    ]
+  },
+  "source_shapes": {
+    "annotations": [
+      211577,
+      36
+    ],
+    "neurotransmitters": [
+      1835518,
+      10
+    ],
+    "connections": [
+      25568639,
+      5
+    ]
+  },
+  "processing": {
+    "body_filter": "annotations status == Traced; both body_pre and body_post must be Traced; type_pre/type_post non-null",
+    "traced_typed_body_edges": 25120209,
+    "type_aggregation": "sum weight by (type_pre,type_post) before thresholding",
+    "thresholds": [
+      20,
+      50,
+      100
+    ],
+    "relative_input": "edge weight / all threshold-filtered input weight to target type in the same query",
+    "route_cost": "-log(relative_input)",
+    "route_search": "deterministic best-first simple directed path enumeration on a NetworkX DiGraph; cutoff five hops; first six",
+    "max_hops": 5,
+    "routes_per_query": 6,
+    "score": "product of relative_input; structural ranking only, not probability",
+    "representative_body": "largest summed body-level weight across all selected route pairs; bodyId tie break",
+    "body_examples_per_edge": 3,
+    "swc_simplification": "preserve roots/branches/leaves; retain every tenth chain node and final node; segment pairs",
+    "physical_units": "not independently calibrated; source SWC coordinates retained",
+    "random_edges_or_activity": false
+  },
+  "outputs": {
+    "graph": "visual_motor_graph.json",
+    "skeleton_binary": {
+      "file": "visual_motor_skeletons.bin",
+      "bytes": 305376,
+      "sha256": "f4096da34340e5fb3614a399d449dbbd1e051f660b2b676ca0d890dcc82c5ea1",
+      "dtype": "<f4",
+      "layout": "segment_pairs_xyz"
+    },
+    "types": 24,
+    "query_edge_instances": 54,
+    "unique_type_pairs": 34,
+    "routes": 18,
+    "route_summary": {
+      "min_synapses_20": [
+        {
+          "id": "q20_r1",
+          "nodes": [
+            "R1-R6",
+            "L3",
+            "Tm5c",
+            "LoVP92",
+            "DNg13"
+          ],
+          "hops": 4,
+          "score": 3.952782097354027e-06
+        },
+        {
+          "id": "q20_r2",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LC10a",
+            "AOTU002_b",
+            "DNg13"
+          ],
+          "hops": 5,
+          "score": 2.127674592197852e-06
+        },
+        {
+          "id": "q20_r3",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LC10a",
+            "AOTU002_c",
+            "DNg13"
+          ],
+          "hops": 5,
+          "score": 2.0320571169468006e-06
+        },
+        {
+          "id": "q20_r4",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LC10a",
+            "AOTU016_c",
+            "DNg13"
+          ],
+          "hops": 5,
+          "score": 1.963374368088862e-06
+        },
+        {
+          "id": "q20_r5",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LoVP92",
+            "DNg13"
+          ],
+          "hops": 4,
+          "score": 1.8198994686595523e-06
+        },
+        {
+          "id": "q20_r6",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LC10a",
+            "AOTU002_a",
+            "DNg13"
+          ],
+          "hops": 5,
+          "score": 1.8171968551980982e-06
+        }
+      ],
+      "min_synapses_50": [
+        {
+          "id": "q50_r1",
+          "nodes": [
+            "R1-R6",
+            "L3",
+            "Tm5c",
+            "LoVP92",
+            "DNg13"
+          ],
+          "hops": 4,
+          "score": 5.4719989750081235e-06
+        },
+        {
+          "id": "q50_r2",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LC10a",
+            "AOTU002_b",
+            "DNg13"
+          ],
+          "hops": 5,
+          "score": 2.8109687163222417e-06
+        },
+        {
+          "id": "q50_r3",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LC10a",
+            "AOTU002_c",
+            "DNg13"
+          ],
+          "hops": 5,
+          "score": 2.7266079012526916e-06
+        },
+        {
+          "id": "q50_r4",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LC10a",
+            "AOTU016_c",
+            "DNg13"
+          ],
+          "hops": 5,
+          "score": 2.684863828465143e-06
+        },
+        {
+          "id": "q50_r5",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LoVP92",
+            "DNg13"
+          ],
+          "hops": 4,
+          "score": 2.4896785366831775e-06
+        },
+        {
+          "id": "q50_r6",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LC10a",
+            "AOTU002_a",
+            "DNg13"
+          ],
+          "hops": 5,
+          "score": 2.45906644987581e-06
+        }
+      ],
+      "min_synapses_100": [
+        {
+          "id": "q100_r1",
+          "nodes": [
+            "R1-R6",
+            "L3",
+            "Tm5c",
+            "LoVP92",
+            "VES200m",
+            "DNg13"
+          ],
+          "hops": 5,
+          "score": 3.1855906022892694e-06
+        },
+        {
+          "id": "q100_r2",
+          "nodes": [
+            "R1-R6",
+            "L3",
+            "Tm5c",
+            "LT84",
+            "VES200m",
+            "DNg13"
+          ],
+          "hops": 5,
+          "score": 2.853427675840743e-06
+        },
+        {
+          "id": "q100_r3",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "L5",
+            "MeVP8",
+            "DNpe027",
+            "DNg13"
+          ],
+          "hops": 5,
+          "score": 2.409367032921032e-06
+        },
+        {
+          "id": "q100_r4",
+          "nodes": [
+            "R1-R6",
+            "L3",
+            "TmY10",
+            "LoVP100",
+            "VES077",
+            "DNg13"
+          ],
+          "hops": 5,
+          "score": 2.274809256662378e-06
+        },
+        {
+          "id": "q100_r5",
+          "nodes": [
+            "R1-R6",
+            "L2",
+            "Tm4",
+            "LT51",
+            "VES200m",
+            "DNg13"
+          ],
+          "hops": 5,
+          "score": 1.8474831401071843e-06
+        },
+        {
+          "id": "q100_r6",
+          "nodes": [
+            "R1-R6",
+            "L3",
+            "Tm5c",
+            "MeVP7",
+            "DNpe027",
+            "DNg13"
+          ],
+          "hops": 5,
+          "score": 1.6699007182472173e-06
+        }
+      ]
+    }
+  },
+  "validation": {
+    "edge_examples_match_source": true,
+    "type_aggregates_and_relative_inputs_match_source": true,
+    "route_scores_recomputed": true,
+    "skeleton_hashes_match": true,
+    "all_route_endpoints": "R1-R6 to DNg13"
+  },
+  "limitations": [
+    "Independent adult male Drosophila specimen; not human brain and not cross-species registration.",
+    "Edges derive from EM reconstruction and synapse detection, not functional connectivity.",
+    "Neurotransmitter values are source-table predictions unless ground_truth is explicitly listed.",
+    "Representative SWC morphologies are selected traced bodies; aggregate edges use type-level connections.",
+    "Three-dimensional dashed lines indicate graph relations, not axons or synapse locations.",
+    "Path playback is not electrophysiology, neural firing, behavior, necessity or sufficiency.",
+    "SWC physical scale was not independently calibrated in this project."
+  ]
+}

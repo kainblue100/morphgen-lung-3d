@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MorphGen 独立 MaleCNS 连接组方法验证：真实果蝇 EM 派生神经元骨架、有向连接和 R1-R6 到 DNg13 的视觉—运动路径，不与人脑数据拼接。">
+  <title>MorphGen · MaleCNS 感觉—运动连接组验证</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect rx='14' width='64' height='64' fill='%230a1821'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='36' fill='%23e6c47e'%3EM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./breast.css">
+  <link rel="stylesheet" href="./connectome_fly.css">
+  <script type="importmap">
+    {"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html" aria-label="返回 MorphGen 人体图谱"><span class="brand-mark">M</span><span><b>MorphGen</b><small>CONNECTOME VALIDATION</small></span></a>
+    <nav class="case-tabs" aria-label="模型导航">
+      <a href="./brain_organ.html">大脑 <small>ECoG + fMRI + UBM</small></a>
+      <a class="active" aria-current="page" href="./connectome_fly.html">连接组 <small>果蝇 · 独立验证</small></a>
+      <a href="./drug_demo_preview.html?view=lung">肺 <small>空间组学与血管</small></a>
+      <a href="./breast_organ.html">乳腺 <small>MRI + 病理 + 组学</small></a>
+    </nav>
+    <div class="top-actions"><a class="method-link" href="./brain_methodology.html#connectome">方法与边界 <span>↗</span></a><a class="atlas-link" href="./index.html">人体图谱</a><button id="panelToggle" class="icon-button" aria-label="显示或隐藏控制面板" aria-pressed="true">面板</button></div>
+  </header>
+
+  <main id="stage" aria-label="可交互 MaleCNS 真实神经元骨架与有向连接">
+    <canvas id="c3d" aria-label="MaleCNS 三维神经元骨架；可使用下方路径按钮进行键盘操作"></canvas>
+    <div id="scenePoster" class="scene-poster" aria-hidden="true"><span>R1–R6</span><i></i><span>视觉回路</span><i></i><span>DNg13</span></div>
+    <div class="scene-heading"><div class="eyebrow">MALECNS V1.0 · ONE MALE DROSOPHILA SPECIMEN</div><h1>从视觉输入到运动相关下行神经元</h1><div class="badges"><span class="badge measured">EM 重建派生</span><span class="badge segmented">真实 SWC 骨架</span><span class="badge inferred">计算结构路径</span></div></div>
+    <div class="cross-warning connectome-warning"><b>独立方法验证</b><span>这是果蝇中枢神经系统，不是人脑，也不与 MorphGen 人脑 ECoG／fMRI 做跨物种配准。路径回游不表示神经放电或行为预测。</span></div>
+    <div id="loading" class="loading"><span class="spinner"></span><span id="loadingText">正在核验官方连接表与骨架资产…</span></div>
+    <div id="fatal" class="fatal connectome-fatal" hidden><b>数据未能载入</b><span id="fatalText"></span><button id="reloadBtn">重新载入</button></div>
+    <div class="view-help">拖动旋转 · 滚轮缩放 · 点击骨架回查 · 路径播放仅遍历连接</div>
+    <section class="route-dock" aria-label="当前有向结构路径">
+      <div class="route-dock-heading"><div><span class="section-kicker">DIRECTED STRUCTURAL ROUTE</span><b id="routeDockTitle">R1–R6 → DNg13</b></div><span id="routeMetricLabel">目标输入占比连乘</span></div>
+      <div id="routeTrack" class="route-track" role="list" aria-label="路径节点；点击节点查看证据"></div>
+    </section>
+    <div class="coordinate-note" id="coordinateNote">官方 SWC 源坐标 · 仅做统一居中与等比显示</div>
+  </main>
+
+  <aside id="panel" class="control-panel" aria-label="连接组查询控制面板">
+    <section class="dataset-card"><div class="section-kicker">BERG ET AL. · CELL · CC-BY</div><h2>R1–R6 → DNg13</h2><p>从官方 MaleCNS v1.0 身体级连接表聚合为细胞类型有向图，再以真实 EM 派生 SWC 骨架显示一条视觉—运动结构回路。</p><div class="stat-grid"><div><b>166,691</b><small>论文神经元</small></div><div><b id="localNodeCount">—</b><small>候选类型</small></div><div><b id="localEdgeCount">—</b><small>候选有向边</small></div></div></section>
+
+    <section class="control-section">
+      <button class="section-heading" data-collapse="queryBody" aria-expanded="true"><span>连接查询</span><span>−</span></button>
+      <div id="queryBody" class="section-body">
+        <label class="select-label">类型间最少总突触数<select id="thresholdSelect" aria-label="类型间最少总突触数"></select></label>
+        <label class="select-label">备选结构路径<select id="routeSelect" aria-label="备选结构路径"></select></label>
+        <div id="routeStats" class="metric-list route-stats"></div>
+        <p id="routeFormula" class="field-note"></p>
+        <div class="button-row"><button id="playRoute" aria-pressed="false">播放路径回游</button><button id="resetRoute">停止并复位</button></div>
+      </div>
+    </section>
+
+    <section class="control-section">
+      <button class="section-heading" data-collapse="displayBody" aria-expanded="true"><span>三维与权重</span><span>−</span></button>
+      <div id="displayBody" class="section-body">
+        <div class="segmented" role="group" aria-label="连接权重显示"><button data-edge-metric="synapses" aria-pressed="true">突触计数</button><button data-edge-metric="relative" aria-pressed="false">目标输入占比</button></div>
+        <p id="edgeMetricNote" class="mode-note">边标签显示该来源类型到目标类型的聚合突触计数，不等同于功能强度。</p>
+        <label class="check-row"><input id="showCandidates" type="checkbox" checked><span>淡显其他候选类型及真实骨架</span></label>
+        <label class="check-row"><input id="showConnections" type="checkbox" checked><span>显示当前路径的三维有向连接线</span></label>
+        <div class="button-row"><button id="fitRoute">聚焦当前路径</button><button id="rotateView" aria-pressed="false">自动旋转</button></div>
+        <div class="button-row"><button id="resetCamera">恢复全景</button><button id="openSelected">查看选中类型</button></div>
+      </div>
+    </section>
+
+    <section class="control-section">
+      <button class="section-heading" data-collapse="evidenceBody" aria-expanded="false"><span>证据与可复用接口</span><span>+</span></button>
+      <div id="evidenceBody" class="section-body collapsed">
+        <div class="notice"><b>图数据协议</b><br><code>morphgen.connectome-graph.v1</code><br>节点、边、路径、坐标、证据和骨架资产分层保存；未来人脑 dMRI／fMRI 数据可使用同一读取器，但必须使用独立人脑数据包。</div>
+        <p class="field-note">连接来自 EM 重建及突触检测发布表；神经递质为原数据预测字段。路径按目标输入占比连乘排序，不是传播概率。独立解剖地标误差不适用于此单标本图查询，骨架物理尺度未在本页重新标定。</p>
+        <div class="source-links"><a href="https://male-cns.janelia.org/download/" target="_blank" rel="noopener">官方数据下载 ↗</a><a href="https://doi.org/10.1016/j.cell.2026.08.015" target="_blank" rel="noopener">Cell 论文 ↗</a><a href="./data/connectome/malecns/visual_motor_graph.json">完整图清单 →</a><a href="./data/connectome/malecns/source_manifest.json">源文件哈希 →</a></div>
+      </div>
+    </section>
+    <footer class="panel-footer"><a href="./brain_organ.html">返回人脑 ECoG／fMRI 模块（不混合标本） →</a></footer>
+  </aside>
+
+  <aside id="nodeDrawer" class="cell-drawer connectome-drawer" aria-label="细胞类型与连接证据" hidden>
+    <div class="drawer-header"><div><div id="drawerKicker" class="section-kicker">EM-DERIVED CELL TYPE</div><h2 id="drawerTitle">细胞类型</h2></div><button id="closeDrawer" aria-label="关闭详情">×</button></div>
+    <div id="drawerMeta" class="cell-meta"></div>
+    <div class="drawer-tools"><button id="focusNode">聚焦真实骨架</button><button id="clearSelection">清除选择</button></div>
+    <div id="drawerEvidence" class="selection-readout"></div>
+    <div id="edgeEvidence" class="edge-evidence"></div>
+    <div id="sourceLinks" class="source-links"></div>
+    <p id="drawerNote" class="field-note"></p>
+  </aside>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>window.__errs=[];addEventListener('error',e=>__errs.push(String((e.error&&e.error.stack)||e.message||e.error)));addEventListener('unhandledrejection',e=>__errs.push('rej: '+String((e.reason&&e.reason.stack)||e.reason)));</script>
+  <script type="module" src="./connectome_fly.js"></script>
+</body>
+</html>

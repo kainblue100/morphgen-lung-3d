@@ -1,0 +1,2816 @@
+{
+  "schema": "morphgen.connectome-graph.v1",
+  "dataset": {
+    "id": "male-cns:v1.0",
+    "species": "Drosophila melanogaster",
+    "specimen": "adult male",
+    "coordinate_space": "官方 MaleCNS SWC 源坐标",
+    "source": "MaleCNS v1.0 official public flat-connectome and SWC",
+    "license": "CC-BY",
+    "paper_doi": "10.1016/j.cell.2026.08.015",
+    "independent_specimen": true,
+    "human_coregistration": false
+  },
+  "nodes": [
+    {
+      "id": "R1-R6",
+      "label": "R1-R6",
+      "stage": 0,
+      "superclass": "ol_sensory",
+      "cell_count": 1394,
+      "representative_body_id": 75311,
+      "soma_source_xyz": [
+        9024.0,
+        23232.0,
+        30912.0
+      ],
+      "neurotransmitter": {
+        "predicted": "histamine",
+        "confidence": 0.9725229993713894,
+        "ground_truth": "histamine",
+        "ground_truth_values": [
+          "histamine"
+        ],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 202.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 75311,
+          "offset_floats": 0,
+          "float_count": 42,
+          "source_sha256": "aaa514a312da47d1d51b278fa4d05ea01667590f081874ad73e244fb6d618a58",
+          "source_bytes": 1876,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/75311.swc",
+          "source_nodes": 55,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 7,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "L1",
+      "label": "L1",
+      "stage": 1,
+      "superclass": "ol_intrinsic",
+      "cell_count": 1776,
+      "representative_body_id": 30658,
+      "soma_source_xyz": [
+        6852.0,
+        25154.0,
+        26044.0
+      ],
+      "neurotransmitter": {
+        "predicted": "glutamate",
+        "confidence": 0.8114222201677843,
+        "ground_truth": "glutamate",
+        "ground_truth_values": [
+          "glutamate"
+        ],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 474.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 30658,
+          "offset_floats": 42,
+          "float_count": 396,
+          "source_sha256": "fe868c8503fa1241965158e155e1fb1005e9b5ed49c6bb6aa626ff1e2d98345c",
+          "source_bytes": 6668,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/30658.swc",
+          "source_nodes": 202,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 66,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "label": "L2",
+      "stage": 1,
+      "superclass": "ol_intrinsic",
+      "cell_count": 1779,
+      "representative_body_id": 27264,
+      "soma_source_xyz": [
+        17472.0,
+        20736.0,
+        28928.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9505099411117705,
+        "ground_truth": "acetylcholine",
+        "ground_truth_values": [
+          "acetylcholine"
+        ],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 460.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 27264,
+          "offset_floats": 438,
+          "float_count": 366,
+          "source_sha256": "82db7889bf1fa1774e3aef7cb08b665d31cde8d9c2988e46f7f179405bcf48a6",
+          "source_bytes": 4713,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/27264.swc",
+          "source_nodes": 140,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 61,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "L3",
+      "label": "L3",
+      "stage": 1,
+      "superclass": "ol_intrinsic",
+      "cell_count": 1772,
+      "representative_body_id": 89198,
+      "soma_source_xyz": [
+        18368.0,
+        19904.0,
+        29952.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9590911946988949,
+        "ground_truth": "acetylcholine",
+        "ground_truth_values": [
+          "acetylcholine"
+        ],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 165.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 89198,
+          "offset_floats": 804,
+          "float_count": 390,
+          "source_sha256": "a818bb640cde121e20f509fd41d692927c98a9f6d734c9d96791258abb556df2",
+          "source_bytes": 9464,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/89198.swc",
+          "source_nodes": 285,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 65,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "L5",
+      "label": "L5",
+      "stage": 2,
+      "superclass": "ol_intrinsic",
+      "cell_count": 1787,
+      "representative_body_id": 94685,
+      "soma_source_xyz": [
+        13504.0,
+        38784.0,
+        33472.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9679736867402812,
+        "ground_truth": "acetylcholine",
+        "ground_truth_values": [
+          "acetylcholine"
+        ],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 117.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 94685,
+          "offset_floats": 1194,
+          "float_count": 462,
+          "source_sha256": "65b3b242f3ac80866f378bc914c0d2072458a6d4e650edd88c8a3bdb858178e1",
+          "source_bytes": 10461,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/94685.swc",
+          "source_nodes": 323,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 77,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "Tm3",
+      "label": "Tm3",
+      "stage": 2,
+      "superclass": "ol_intrinsic",
+      "cell_count": 2054,
+      "representative_body_id": 63944,
+      "soma_source_xyz": [
+        10396.0,
+        41090.0,
+        42177.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9688992176760384,
+        "ground_truth": "acetylcholine",
+        "ground_truth_values": [
+          "acetylcholine"
+        ],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 157.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 63944,
+          "offset_floats": 1656,
+          "float_count": 768,
+          "source_sha256": "27e78e772b799547de2450b0d6e8161a2a41a9eaa939040b09181ddb424f2d67",
+          "source_bytes": 20257,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/63944.swc",
+          "source_nodes": 635,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 128,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "Tm4",
+      "label": "Tm4",
+      "stage": 2,
+      "superclass": "ol_intrinsic",
+      "cell_count": 1670,
+      "representative_body_id": 84782,
+      "soma_source_xyz": [
+        24536.0,
+        39404.0,
+        23198.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9684105753395682,
+        "ground_truth": "acetylcholine",
+        "ground_truth_values": [
+          "acetylcholine"
+        ],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 191.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 84782,
+          "offset_floats": 2424,
+          "float_count": 1092,
+          "source_sha256": "989a785ba4dedaa2e56a866434b931db17fa1317c007b99734181f98b203ca3f",
+          "source_bytes": 26959,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/84782.swc",
+          "source_nodes": 846,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 182,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "Tm5c",
+      "label": "Tm5c",
+      "stage": 2,
+      "superclass": "ol_intrinsic",
+      "cell_count": 750,
+      "representative_body_id": 68164,
+      "soma_source_xyz": [
+        22274.0,
+        46149.0,
+        26169.0
+      ],
+      "neurotransmitter": {
+        "predicted": "glutamate",
+        "confidence": 0.8118454342900651,
+        "ground_truth": null,
+        "ground_truth_values": [],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 162.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 68164,
+          "offset_floats": 3516,
+          "float_count": 1332,
+          "source_sha256": "5fb62b502324275bcfc65905a349b656ea52facee92390f567981106d118951d",
+          "source_bytes": 36170,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/68164.swc",
+          "source_nodes": 1130,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 222,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "TmY10",
+      "label": "TmY10",
+      "stage": 2,
+      "superclass": "ol_intrinsic",
+      "cell_count": 552,
+      "representative_body_id": 50083,
+      "soma_source_xyz": [
+        85122.0,
+        47636.0,
+        35192.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9639698610800275,
+        "ground_truth": null,
+        "ground_truth_values": [],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 98.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 50083,
+          "offset_floats": 4848,
+          "float_count": 1452,
+          "source_sha256": "949b39a20166411c4e65948a5fc09af622b7d17207634bf905d0ac078a512042",
+          "source_bytes": 39214,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/50083.swc",
+          "source_nodes": 1210,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 242,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "LC10a",
+      "label": "LC10a",
+      "stage": 3,
+      "superclass": "visual_projection",
+      "cell_count": 275,
+      "representative_body_id": 21632,
+      "soma_source_xyz": [
+        25145.0,
+        23212.0,
+        29858.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9463890248060016,
+        "ground_truth": "acetylcholine",
+        "ground_truth_values": [
+          "acetylcholine"
+        ],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 191.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 21632,
+          "offset_floats": 6300,
+          "float_count": 2046,
+          "source_sha256": "6a292c22786c869350f5c24035c7877fa2da928121c28a7ce7c8e81ddc14050e",
+          "source_bytes": 44143,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/21632.swc",
+          "source_nodes": 1346,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 341,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "LT51",
+      "label": "LT51",
+      "stage": 3,
+      "superclass": "visual_projection",
+      "cell_count": 22,
+      "representative_body_id": 12835,
+      "soma_source_xyz": [
+        73870.0,
+        16020.0,
+        25771.0
+      ],
+      "neurotransmitter": {
+        "predicted": "glutamate",
+        "confidence": 0.7656656653143799,
+        "ground_truth": null,
+        "ground_truth_values": [],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 356.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 12835,
+          "offset_floats": 8346,
+          "float_count": 4182,
+          "source_sha256": "7c05ec980c63ec942737ba284e04665e834299749899f5cbb1e56b8f16ced5da",
+          "source_bytes": 134459,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/12835.swc",
+          "source_nodes": 4006,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 697,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "LT84",
+      "label": "LT84",
+      "stage": 3,
+      "superclass": "visual_projection",
+      "cell_count": 2,
+      "representative_body_id": 12439,
+      "soma_source_xyz": [
+        29762.0,
+        22480.0,
+        36414.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9483358797190082,
+        "ground_truth": null,
+        "ground_truth_values": [],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 433.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 12439,
+          "offset_floats": 12528,
+          "float_count": 7068,
+          "source_sha256": "ba9bab7e98044e77a99a61d56e0cf3b7b13ba1ac90b1fe1154961726b546d523",
+          "source_bytes": 201370,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/12439.swc",
+          "source_nodes": 5983,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 1178,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "LoVP100",
+      "label": "LoVP100",
+      "stage": 3,
+      "superclass": "visual_projection",
+      "cell_count": 2,
+      "representative_body_id": 11161,
+      "soma_source_xyz": [
+        22396.0,
+        15714.0,
+        28548.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9526773965671733,
+        "ground_truth": null,
+        "ground_truth_values": [],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 362.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 11161,
+          "offset_floats": 19596,
+          "float_count": 9522,
+          "source_sha256": "4d80b2775c06d650c55b6c58c04b024280e6599b6511fb4e34cb3a21d3988bf0",
+          "source_bytes": 295767,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/11161.swc",
+          "source_nodes": 8786,
+          "source_roots": [
+            1,
+            9,
+            17,
+            20,
+            27,
+            8781
+          ],
+          "retained_segment_pairs": 1587,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "LoVP92",
+      "label": "LoVP92",
+      "stage": 3,
+      "superclass": "visual_projection",
+      "cell_count": 13,
+      "representative_body_id": 19645,
+      "soma_source_xyz": [
+        25158.0,
+        19620.0,
+        31104.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9094613804299914,
+        "ground_truth": null,
+        "ground_truth_values": [],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 259.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 19645,
+          "offset_floats": 29118,
+          "float_count": 4026,
+          "source_sha256": "16cd9aeafe07b9c33d697c5d1d07bb5d4958ed91335f4a09ce777a131f0303d4",
+          "source_bytes": 125087,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/19645.swc",
+          "source_nodes": 3737,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 671,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "MeVP7",
+      "label": "MeVP7",
+      "stage": 3,
+      "superclass": "visual_projection",
+      "cell_count": 23,
+      "representative_body_id": 21005,
+      "soma_source_xyz": [
+        70296.0,
+        36276.0,
+        25434.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9461137749271838,
+        "ground_truth": null,
+        "ground_truth_values": [],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 121.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 21005,
+          "offset_floats": 33144,
+          "float_count": 2496,
+          "source_sha256": "eb131ab0697a2ac91c1cf4b1a878ebb9f6c4d332e285afb0e31e995c8fb2cb87",
+          "source_bytes": 79396,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/21005.swc",
+          "source_nodes": 2380,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 416,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "MeVP8",
+      "label": "MeVP8",
+      "stage": 3,
+      "superclass": "visual_projection",
+      "cell_count": 13,
+      "representative_body_id": 14929,
+      "soma_source_xyz": [
+        24948.0,
+        34478.0,
+        24862.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9624431522044156,
+        "ground_truth": null,
+        "ground_truth_values": [],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 94.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 14929,
+          "offset_floats": 35640,
+          "float_count": 2568,
+          "source_sha256": "1ee0bdf409673f5904dfdeee28d533e3c82b0703e2e1f704155785384d0c68c5",
+          "source_bytes": 82213,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/14929.swc",
+          "source_nodes": 2478,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 428,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "AOTU002_a",
+      "label": "AOTU002_a",
+      "stage": 4,
+      "superclass": "cb_intrinsic",
+      "cell_count": 5,
+      "representative_body_id": 22434,
+      "soma_source_xyz": [
+        32385.0,
+        20135.0,
+        17789.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9478245164646357,
+        "ground_truth": null,
+        "ground_truth_values": [],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 893.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 22434,
+          "offset_floats": 38208,
+          "float_count": 2580,
+          "source_sha256": "ff48bfd34e3e2c49c9f6910e38d9c61faa63ab0cd2b940d59a26af8845d773fa",
+          "source_bytes": 72352,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/22434.swc",
+          "source_nodes": 2181,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 430,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "AOTU002_b",
+      "label": "AOTU002_b",
+      "stage": 4,
+      "superclass": "cb_intrinsic",
+      "cell_count": 6,
+      "representative_body_id": 29622,
+      "soma_source_xyz": [
+        34154.0,
+        20411.0,
+        14890.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9578594564801486,
+        "ground_truth": null,
+        "ground_truth_values": [],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 882.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 29622,
+          "offset_floats": 40788,
+          "float_count": 3168,
+          "source_sha256": "69b64803c8cf176e56107c42c876ffad92d2d127b8b2e75bd03cd0f77907bb7e",
+          "source_bytes": 80639,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/29622.swc",
+          "source_nodes": 2420,
+          "source_roots": [
+            1,
+            19
+          ],
+          "retained_segment_pairs": 528,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "AOTU002_c",
+      "label": "AOTU002_c",
+      "stage": 4,
+      "superclass": "cb_intrinsic",
+      "cell_count": 4,
+      "representative_body_id": 17953,
+      "soma_source_xyz": [
+        31787.0,
+        20476.0,
+        17139.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9541643151620024,
+        "ground_truth": null,
+        "ground_truth_values": [],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 937.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 17953,
+          "offset_floats": 43956,
+          "float_count": 3048,
+          "source_sha256": "84d57bb5b02e25561b455505d9e48ca2b6a1bf74954c1505ce1e927a5b4c32d8",
+          "source_bytes": 81299,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/17953.swc",
+          "source_nodes": 2436,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 508,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "AOTU016_c",
+      "label": "AOTU016_c",
+      "stage": 4,
+      "superclass": "cb_intrinsic",
+      "cell_count": 4,
+      "representative_body_id": 10850,
+      "soma_source_xyz": [
+        34392.0,
+        17658.0,
+        15654.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9485136058833089,
+        "ground_truth": null,
+        "ground_truth_values": [],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 1265.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 10850,
+          "offset_floats": 47004,
+          "float_count": 2760,
+          "source_sha256": "3d9c7db6cfdcb570a877f2b7cac2049625bbe5a3c268b667831dd4059c408c18",
+          "source_bytes": 78443,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/10850.swc",
+          "source_nodes": 2364,
+          "source_roots": [
+            1,
+            19,
+            30,
+            41,
+            44
+          ],
+          "retained_segment_pairs": 460,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "DNg13",
+      "label": "DNg13",
+      "stage": 4,
+      "superclass": "descending_neuron",
+      "cell_count": 2,
+      "representative_body_id": 512006,
+      "soma_source_xyz": [
+        45375.0,
+        47985.0,
+        28704.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9533224198867548,
+        "ground_truth": "acetylcholine",
+        "ground_truth_values": [
+          "acetylcholine"
+        ],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 567.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 512006,
+          "offset_floats": 49764,
+          "float_count": 10320,
+          "source_sha256": "a7044fe390e5f0351fe817b43b9a2cf6357cf31cb0e143332c48fc795de080e2",
+          "source_bytes": 333260,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/512006.swc",
+          "source_nodes": 9821,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 1720,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "DNpe027",
+      "label": "DNpe027",
+      "stage": 4,
+      "superclass": "descending_neuron",
+      "cell_count": 2,
+      "representative_body_id": 12223,
+      "soma_source_xyz": [
+        45410.0,
+        10375.0,
+        28611.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9569442947855432,
+        "ground_truth": null,
+        "ground_truth_values": [],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 263.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 12223,
+          "offset_floats": 60084,
+          "float_count": 7218,
+          "source_sha256": "d7529e5fa365eaee4fd88715fbc4fd2bdcca260372b2c0c41bfd404a349d7a2a",
+          "source_bytes": 233998,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/12223.swc",
+          "source_nodes": 6942,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 1203,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "VES077",
+      "label": "VES077",
+      "stage": 4,
+      "superclass": "cb_intrinsic",
+      "cell_count": 2,
+      "representative_body_id": 18046,
+      "soma_source_xyz": [
+        50769.0,
+        18215.0,
+        36759.0
+      ],
+      "neurotransmitter": {
+        "predicted": "acetylcholine",
+        "confidence": 0.9383533056306315,
+        "ground_truth": null,
+        "ground_truth_values": [],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 142.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 18046,
+          "offset_floats": 67302,
+          "float_count": 5436,
+          "source_sha256": "9c0fca38df3e0782c768d9900abb34a21bc3dc58f1a97942d637abf0c8c13555",
+          "source_bytes": 170212,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/18046.swc",
+          "source_nodes": 5088,
+          "source_roots": [
+            1,
+            5073
+          ],
+          "retained_segment_pairs": 906,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    },
+    {
+      "id": "VES200m",
+      "label": "VES200m",
+      "stage": 4,
+      "superclass": "cb_intrinsic",
+      "cell_count": 12,
+      "representative_body_id": 524992,
+      "soma_source_xyz": [
+        45600.0,
+        9126.0,
+        15768.0
+      ],
+      "neurotransmitter": {
+        "predicted": "glutamate",
+        "confidence": 0.7472018312418169,
+        "ground_truth": null,
+        "ground_truth_values": [],
+        "field": "celltype_predicted_nt / celltype_predicted_nt_confidence"
+      },
+      "representative_selection": {
+        "rule": "maximum summed body-level weight on all selected route pairs; bodyId breaks ties",
+        "connection_weight": 319.0,
+        "rank_among_traced_type_bodies": 1
+      },
+      "skeletons": [
+        {
+          "body_id": 524992,
+          "offset_floats": 72738,
+          "float_count": 3606,
+          "source_sha256": "9a10c932500dd6b0db53fdf0d0294e52092184278ad8eafb076a96e4a3c5accb",
+          "source_bytes": 104124,
+          "source_url": "https://storage.googleapis.com/flyem-male-cns/v1.0/segmentation/skeletons-malecns/skeletons-swc/524992.swc",
+          "source_nodes": 3130,
+          "source_roots": [
+            1
+          ],
+          "retained_segment_pairs": 601,
+          "simplification_stride": 10,
+          "roots_branches_leaves_preserved": true
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "min_synapses_20:R1-R6->L3",
+      "source": "R1-R6",
+      "target": "L3",
+      "synapses": 13647,
+      "relative_input": 0.07119232936168438,
+      "query_id": "min_synapses_20",
+      "examples": [
+        {
+          "pre_body_id": 122582,
+          "post_body_id": 43022,
+          "synapses": 50
+        },
+        {
+          "pre_body_id": 37850,
+          "post_body_id": 89198,
+          "synapses": 47
+        },
+        {
+          "pre_body_id": 132065,
+          "post_body_id": 95278,
+          "synapses": 33
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_20:L3->Tm5c",
+      "source": "L3",
+      "target": "Tm5c",
+      "synapses": 46537,
+      "relative_input": 0.23626200678268994,
+      "query_id": "min_synapses_20",
+      "examples": [
+        {
+          "pre_body_id": 58598,
+          "post_body_id": 179028,
+          "synapses": 51
+        },
+        {
+          "pre_body_id": 58932,
+          "post_body_id": 61986,
+          "synapses": 45
+        },
+        {
+          "pre_body_id": 80267,
+          "post_body_id": 63589,
+          "synapses": 44
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_20:Tm5c->LoVP92",
+      "source": "Tm5c",
+      "target": "LoVP92",
+      "synapses": 1035,
+      "relative_input": 0.04425914047466325,
+      "query_id": "min_synapses_20",
+      "examples": [
+        {
+          "pre_body_id": 71072,
+          "post_body_id": 17985,
+          "synapses": 12
+        },
+        {
+          "pre_body_id": 78560,
+          "post_body_id": 17985,
+          "synapses": 12
+        },
+        {
+          "pre_body_id": 101436,
+          "post_body_id": 19577,
+          "synapses": 12
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_20:LoVP92->DNg13",
+      "source": "LoVP92",
+      "target": "DNg13",
+      "synapses": 54,
+      "relative_input": 0.005309734513274336,
+      "query_id": "min_synapses_20",
+      "examples": [
+        {
+          "pre_body_id": 19577,
+          "post_body_id": 512006,
+          "synapses": 9
+        },
+        {
+          "pre_body_id": 25574,
+          "post_body_id": 11074,
+          "synapses": 7
+        },
+        {
+          "pre_body_id": 18635,
+          "post_body_id": 512006,
+          "synapses": 6
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_20:R1-R6->L1",
+      "source": "R1-R6",
+      "target": "L1",
+      "synapses": 51812,
+      "relative_input": 0.21198458353449476,
+      "query_id": "min_synapses_20",
+      "examples": [
+        {
+          "pre_body_id": 111864,
+          "post_body_id": 29654,
+          "synapses": 76
+        },
+        {
+          "pre_body_id": 81286,
+          "post_body_id": 25475,
+          "synapses": 70
+        },
+        {
+          "pre_body_id": 149211,
+          "post_body_id": 34528,
+          "synapses": 68
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_20:L1->Tm3",
+      "source": "L1",
+      "target": "Tm3",
+      "synapses": 151537,
+      "relative_input": 0.20111748896778261,
+      "query_id": "min_synapses_20",
+      "examples": [
+        {
+          "pre_body_id": 33449,
+          "post_body_id": 112820,
+          "synapses": 54
+        },
+        {
+          "pre_body_id": 26935,
+          "post_body_id": 63673,
+          "synapses": 53
+        },
+        {
+          "pre_body_id": 32295,
+          "post_body_id": 62135,
+          "synapses": 53
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_20:Tm3->LC10a",
+      "source": "Tm3",
+      "target": "LC10a",
+      "synapses": 3893,
+      "relative_input": 0.015574803464623633,
+      "query_id": "min_synapses_20",
+      "examples": [
+        {
+          "pre_body_id": 530265,
+          "post_body_id": 27689,
+          "synapses": 20
+        },
+        {
+          "pre_body_id": 68306,
+          "post_body_id": 69463,
+          "synapses": 19
+        },
+        {
+          "pre_body_id": 59998,
+          "post_body_id": 30993,
+          "synapses": 12
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_20:LC10a->AOTU002_b",
+      "source": "LC10a",
+      "target": "AOTU002_b",
+      "synapses": 4253,
+      "relative_input": 0.3466742745353766,
+      "query_id": "min_synapses_20",
+      "examples": [
+        {
+          "pre_body_id": 23719,
+          "post_body_id": 29622,
+          "synapses": 41
+        },
+        {
+          "pre_body_id": 31801,
+          "post_body_id": 520903,
+          "synapses": 38
+        },
+        {
+          "pre_body_id": 22397,
+          "post_body_id": 524646,
+          "synapses": 37
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_20:AOTU002_b->DNg13",
+      "source": "AOTU002_b",
+      "target": "DNg13",
+      "synapses": 94,
+      "relative_input": 0.009242871189773844,
+      "query_id": "min_synapses_20",
+      "examples": [
+        {
+          "pre_body_id": 117269,
+          "post_body_id": 512006,
+          "synapses": 21
+        },
+        {
+          "pre_body_id": 520903,
+          "post_body_id": 512006,
+          "synapses": 19
+        },
+        {
+          "pre_body_id": 29622,
+          "post_body_id": 11074,
+          "synapses": 18
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_20:LC10a->AOTU002_c",
+      "source": "LC10a",
+      "target": "AOTU002_c",
+      "synapses": 3371,
+      "relative_input": 0.38903635314483553,
+      "query_id": "min_synapses_20",
+      "examples": [
+        {
+          "pre_body_id": 18078,
+          "post_body_id": 36878,
+          "synapses": 51
+        },
+        {
+          "pre_body_id": 24719,
+          "post_body_id": 36878,
+          "synapses": 51
+        },
+        {
+          "pre_body_id": 25450,
+          "post_body_id": 83676,
+          "synapses": 49
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_20:AOTU002_c->DNg13",
+      "source": "AOTU002_c",
+      "target": "DNg13",
+      "synapses": 80,
+      "relative_input": 0.007866273352999017,
+      "query_id": "min_synapses_20",
+      "examples": [
+        {
+          "pre_body_id": 83676,
+          "post_body_id": 512006,
+          "synapses": 30
+        },
+        {
+          "pre_body_id": 26199,
+          "post_body_id": 11074,
+          "synapses": 19
+        },
+        {
+          "pre_body_id": 17953,
+          "post_body_id": 11074,
+          "synapses": 17
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_20:LC10a->AOTU016_c",
+      "source": "LC10a",
+      "target": "AOTU016_c",
+      "synapses": 4107,
+      "relative_input": 0.38552520416784003,
+      "query_id": "min_synapses_20",
+      "examples": [
+        {
+          "pre_body_id": 23499,
+          "post_body_id": 10850,
+          "synapses": 61
+        },
+        {
+          "pre_body_id": 21632,
+          "post_body_id": 10850,
+          "synapses": 60
+        },
+        {
+          "pre_body_id": 23741,
+          "post_body_id": 527589,
+          "synapses": 58
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_20:AOTU016_c->DNg13",
+      "source": "AOTU016_c",
+      "target": "DNg13",
+      "synapses": 78,
+      "relative_input": 0.007669616519174041,
+      "query_id": "min_synapses_20",
+      "examples": [
+        {
+          "pre_body_id": 10850,
+          "post_body_id": 512006,
+          "synapses": 29
+        },
+        {
+          "pre_body_id": 518450,
+          "post_body_id": 11074,
+          "synapses": 17
+        },
+        {
+          "pre_body_id": 19563,
+          "post_body_id": 512006,
+          "synapses": 16
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_20:Tm3->LoVP92",
+      "source": "Tm3",
+      "target": "LoVP92",
+      "synapses": 188,
+      "relative_input": 0.0080393414581997,
+      "query_id": "min_synapses_20",
+      "examples": [
+        {
+          "pre_body_id": 63944,
+          "post_body_id": 17985,
+          "synapses": 8
+        },
+        {
+          "pre_body_id": 61946,
+          "post_body_id": 18635,
+          "synapses": 7
+        },
+        {
+          "pre_body_id": 70093,
+          "post_body_id": 18635,
+          "synapses": 7
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_20:LC10a->AOTU002_a",
+      "source": "LC10a",
+      "target": "AOTU002_a",
+      "synapses": 3813,
+      "relative_input": 0.4562642096446093,
+      "query_id": "min_synapses_20",
+      "examples": [
+        {
+          "pre_body_id": 32090,
+          "post_body_id": 18112,
+          "synapses": 56
+        },
+        {
+          "pre_body_id": 32946,
+          "post_body_id": 22434,
+          "synapses": 51
+        },
+        {
+          "pre_body_id": 28599,
+          "post_body_id": 22434,
+          "synapses": 45
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_20:AOTU002_a->DNg13",
+      "source": "AOTU002_a",
+      "target": "DNg13",
+      "synapses": 61,
+      "relative_input": 0.0059980334316617505,
+      "query_id": "min_synapses_20",
+      "examples": [
+        {
+          "pre_body_id": 28227,
+          "post_body_id": 11074,
+          "synapses": 20
+        },
+        {
+          "pre_body_id": 106493,
+          "post_body_id": 512006,
+          "synapses": 13
+        },
+        {
+          "pre_body_id": 18112,
+          "post_body_id": 512006,
+          "synapses": 12
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_50:R1-R6->L3",
+      "source": "R1-R6",
+      "target": "L3",
+      "synapses": 13647,
+      "relative_input": 0.07133597482567196,
+      "query_id": "min_synapses_50",
+      "examples": [
+        {
+          "pre_body_id": 122582,
+          "post_body_id": 43022,
+          "synapses": 50
+        },
+        {
+          "pre_body_id": 37850,
+          "post_body_id": 89198,
+          "synapses": 47
+        },
+        {
+          "pre_body_id": 132065,
+          "post_body_id": 95278,
+          "synapses": 33
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_50:L3->Tm5c",
+      "source": "L3",
+      "target": "Tm5c",
+      "synapses": 46537,
+      "relative_input": 0.23963933345691982,
+      "query_id": "min_synapses_50",
+      "examples": [
+        {
+          "pre_body_id": 58598,
+          "post_body_id": 179028,
+          "synapses": 51
+        },
+        {
+          "pre_body_id": 58932,
+          "post_body_id": 61986,
+          "synapses": 45
+        },
+        {
+          "pre_body_id": 80267,
+          "post_body_id": 63589,
+          "synapses": 44
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_50:Tm5c->LoVP92",
+      "source": "Tm5c",
+      "target": "LoVP92",
+      "synapses": 1035,
+      "relative_input": 0.04705400981996727,
+      "query_id": "min_synapses_50",
+      "examples": [
+        {
+          "pre_body_id": 71072,
+          "post_body_id": 17985,
+          "synapses": 12
+        },
+        {
+          "pre_body_id": 78560,
+          "post_body_id": 17985,
+          "synapses": 12
+        },
+        {
+          "pre_body_id": 101436,
+          "post_body_id": 19577,
+          "synapses": 12
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_50:LoVP92->DNg13",
+      "source": "LoVP92",
+      "target": "DNg13",
+      "synapses": 54,
+      "relative_input": 0.006802721088435374,
+      "query_id": "min_synapses_50",
+      "examples": [
+        {
+          "pre_body_id": 19577,
+          "post_body_id": 512006,
+          "synapses": 9
+        },
+        {
+          "pre_body_id": 25574,
+          "post_body_id": 11074,
+          "synapses": 7
+        },
+        {
+          "pre_body_id": 18635,
+          "post_body_id": 512006,
+          "synapses": 6
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_50:R1-R6->L1",
+      "source": "R1-R6",
+      "target": "L1",
+      "synapses": 51812,
+      "relative_input": 0.2123886550057594,
+      "query_id": "min_synapses_50",
+      "examples": [
+        {
+          "pre_body_id": 111864,
+          "post_body_id": 29654,
+          "synapses": 76
+        },
+        {
+          "pre_body_id": 81286,
+          "post_body_id": 25475,
+          "synapses": 70
+        },
+        {
+          "pre_body_id": 149211,
+          "post_body_id": 34528,
+          "synapses": 68
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_50:L1->Tm3",
+      "source": "L1",
+      "target": "Tm3",
+      "synapses": 151537,
+      "relative_input": 0.20161143330020528,
+      "query_id": "min_synapses_50",
+      "examples": [
+        {
+          "pre_body_id": 33449,
+          "post_body_id": 112820,
+          "synapses": 54
+        },
+        {
+          "pre_body_id": 26935,
+          "post_body_id": 63673,
+          "synapses": 53
+        },
+        {
+          "pre_body_id": 32295,
+          "post_body_id": 62135,
+          "synapses": 53
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_50:Tm3->LC10a",
+      "source": "Tm3",
+      "target": "LC10a",
+      "synapses": 3893,
+      "relative_input": 0.015659757279795978,
+      "query_id": "min_synapses_50",
+      "examples": [
+        {
+          "pre_body_id": 530265,
+          "post_body_id": 27689,
+          "synapses": 20
+        },
+        {
+          "pre_body_id": 68306,
+          "post_body_id": 69463,
+          "synapses": 19
+        },
+        {
+          "pre_body_id": 59998,
+          "post_body_id": 30993,
+          "synapses": 12
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_50:LC10a->AOTU002_b",
+      "source": "LC10a",
+      "target": "AOTU002_b",
+      "synapses": 4253,
+      "relative_input": 0.3540036623938738,
+      "query_id": "min_synapses_50",
+      "examples": [
+        {
+          "pre_body_id": 23719,
+          "post_body_id": 29622,
+          "synapses": 41
+        },
+        {
+          "pre_body_id": 31801,
+          "post_body_id": 520903,
+          "synapses": 38
+        },
+        {
+          "pre_body_id": 22397,
+          "post_body_id": 524646,
+          "synapses": 37
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_50:AOTU002_b->DNg13",
+      "source": "AOTU002_b",
+      "target": "DNg13",
+      "synapses": 94,
+      "relative_input": 0.011841773746535651,
+      "query_id": "min_synapses_50",
+      "examples": [
+        {
+          "pre_body_id": 117269,
+          "post_body_id": 512006,
+          "synapses": 21
+        },
+        {
+          "pre_body_id": 520903,
+          "post_body_id": 512006,
+          "synapses": 19
+        },
+        {
+          "pre_body_id": 29622,
+          "post_body_id": 11074,
+          "synapses": 18
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_50:LC10a->AOTU002_c",
+      "source": "LC10a",
+      "target": "AOTU002_c",
+      "synapses": 3371,
+      "relative_input": 0.4034709754637941,
+      "query_id": "min_synapses_50",
+      "examples": [
+        {
+          "pre_body_id": 18078,
+          "post_body_id": 36878,
+          "synapses": 51
+        },
+        {
+          "pre_body_id": 24719,
+          "post_body_id": 36878,
+          "synapses": 51
+        },
+        {
+          "pre_body_id": 25450,
+          "post_body_id": 83676,
+          "synapses": 49
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_50:AOTU002_c->DNg13",
+      "source": "AOTU002_c",
+      "target": "DNg13",
+      "synapses": 80,
+      "relative_input": 0.010078105316200554,
+      "query_id": "min_synapses_50",
+      "examples": [
+        {
+          "pre_body_id": 83676,
+          "post_body_id": 512006,
+          "synapses": 30
+        },
+        {
+          "pre_body_id": 26199,
+          "post_body_id": 11074,
+          "synapses": 19
+        },
+        {
+          "pre_body_id": 17953,
+          "post_body_id": 11074,
+          "synapses": 17
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_50:LC10a->AOTU016_c",
+      "source": "LC10a",
+      "target": "AOTU016_c",
+      "synapses": 4107,
+      "relative_input": 0.40748090088302413,
+      "query_id": "min_synapses_50",
+      "examples": [
+        {
+          "pre_body_id": 23499,
+          "post_body_id": 10850,
+          "synapses": 61
+        },
+        {
+          "pre_body_id": 21632,
+          "post_body_id": 10850,
+          "synapses": 60
+        },
+        {
+          "pre_body_id": 23741,
+          "post_body_id": 527589,
+          "synapses": 58
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_50:AOTU016_c->DNg13",
+      "source": "AOTU016_c",
+      "target": "DNg13",
+      "synapses": 78,
+      "relative_input": 0.009826152683295541,
+      "query_id": "min_synapses_50",
+      "examples": [
+        {
+          "pre_body_id": 10850,
+          "post_body_id": 512006,
+          "synapses": 29
+        },
+        {
+          "pre_body_id": 518450,
+          "post_body_id": 11074,
+          "synapses": 17
+        },
+        {
+          "pre_body_id": 19563,
+          "post_body_id": 512006,
+          "synapses": 16
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_50:Tm3->LoVP92",
+      "source": "Tm3",
+      "target": "LoVP92",
+      "synapses": 188,
+      "relative_input": 0.008547008547008548,
+      "query_id": "min_synapses_50",
+      "examples": [
+        {
+          "pre_body_id": 63944,
+          "post_body_id": 17985,
+          "synapses": 8
+        },
+        {
+          "pre_body_id": 61946,
+          "post_body_id": 18635,
+          "synapses": 7
+        },
+        {
+          "pre_body_id": 70093,
+          "post_body_id": 18635,
+          "synapses": 7
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_50:LC10a->AOTU002_a",
+      "source": "LC10a",
+      "target": "AOTU002_a",
+      "synapses": 3813,
+      "relative_input": 0.4772215269086358,
+      "query_id": "min_synapses_50",
+      "examples": [
+        {
+          "pre_body_id": 32090,
+          "post_body_id": 18112,
+          "synapses": 56
+        },
+        {
+          "pre_body_id": 32946,
+          "post_body_id": 22434,
+          "synapses": 51
+        },
+        {
+          "pre_body_id": 28599,
+          "post_body_id": 22434,
+          "synapses": 45
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_50:AOTU002_a->DNg13",
+      "source": "AOTU002_a",
+      "target": "DNg13",
+      "synapses": 61,
+      "relative_input": 0.007684555303602922,
+      "query_id": "min_synapses_50",
+      "examples": [
+        {
+          "pre_body_id": 28227,
+          "post_body_id": 11074,
+          "synapses": 20
+        },
+        {
+          "pre_body_id": 106493,
+          "post_body_id": 512006,
+          "synapses": 13
+        },
+        {
+          "pre_body_id": 18112,
+          "post_body_id": 512006,
+          "synapses": 12
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:R1-R6->L3",
+      "source": "R1-R6",
+      "target": "L3",
+      "synapses": 13647,
+      "relative_input": 0.0717821131198157,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 122582,
+          "post_body_id": 43022,
+          "synapses": 50
+        },
+        {
+          "pre_body_id": 37850,
+          "post_body_id": 89198,
+          "synapses": 47
+        },
+        {
+          "pre_body_id": 132065,
+          "post_body_id": 95278,
+          "synapses": 33
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:L3->Tm5c",
+      "source": "L3",
+      "target": "Tm5c",
+      "synapses": 46537,
+      "relative_input": 0.24386882428155196,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 58598,
+          "post_body_id": 179028,
+          "synapses": 51
+        },
+        {
+          "pre_body_id": 58932,
+          "post_body_id": 61986,
+          "synapses": 45
+        },
+        {
+          "pre_body_id": 80267,
+          "post_body_id": 63589,
+          "synapses": 44
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:Tm5c->LoVP92",
+      "source": "Tm5c",
+      "target": "LoVP92",
+      "synapses": 1035,
+      "relative_input": 0.05274422871120624,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 71072,
+          "post_body_id": 17985,
+          "synapses": 12
+        },
+        {
+          "pre_body_id": 78560,
+          "post_body_id": 17985,
+          "synapses": 12
+        },
+        {
+          "pre_body_id": 101436,
+          "post_body_id": 19577,
+          "synapses": 12
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:LoVP92->VES200m",
+      "source": "LoVP92",
+      "target": "VES200m",
+      "synapses": 687,
+      "relative_input": 0.051257181228083266,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 19645,
+          "post_body_id": 12002,
+          "synapses": 28
+        },
+        {
+          "pre_body_id": 511775,
+          "post_body_id": 522824,
+          "synapses": 28
+        },
+        {
+          "pre_body_id": 16799,
+          "post_body_id": 516652,
+          "synapses": 27
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:VES200m->DNg13",
+      "source": "VES200m",
+      "target": "DNg13",
+      "synapses": 362,
+      "relative_input": 0.06731126812941614,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 515561,
+          "post_body_id": 11074,
+          "synapses": 54
+        },
+        {
+          "pre_body_id": 12002,
+          "post_body_id": 512006,
+          "synapses": 53
+        },
+        {
+          "pre_body_id": 521972,
+          "post_body_id": 512006,
+          "synapses": 39
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:Tm5c->LT84",
+      "source": "Tm5c",
+      "target": "LT84",
+      "synapses": 418,
+      "relative_input": 0.07727860972453318,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 62147,
+          "post_body_id": 12439,
+          "synapses": 12
+        },
+        {
+          "pre_body_id": 519811,
+          "post_body_id": 11973,
+          "synapses": 11
+        },
+        {
+          "pre_body_id": 41092,
+          "post_body_id": 11973,
+          "synapses": 9
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:LT84->VES200m",
+      "source": "LT84",
+      "target": "VES200m",
+      "synapses": 420,
+      "relative_input": 0.03133626799970156,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 11973,
+          "post_body_id": 20938,
+          "synapses": 64
+        },
+        {
+          "pre_body_id": 12439,
+          "post_body_id": 16531,
+          "synapses": 63
+        },
+        {
+          "pre_body_id": 12439,
+          "post_body_id": 520197,
+          "synapses": 57
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:R1-R6->L1",
+      "source": "R1-R6",
+      "target": "L1",
+      "synapses": 51812,
+      "relative_input": 0.2129455717168562,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 111864,
+          "post_body_id": 29654,
+          "synapses": 76
+        },
+        {
+          "pre_body_id": 81286,
+          "post_body_id": 25475,
+          "synapses": 70
+        },
+        {
+          "pre_body_id": 149211,
+          "post_body_id": 34528,
+          "synapses": 68
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:L1->L5",
+      "source": "L1",
+      "target": "L5",
+      "synapses": 136202,
+      "relative_input": 0.28620599804996133,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 33022,
+          "post_body_id": 101551,
+          "synapses": 112
+        },
+        {
+          "pre_body_id": 32704,
+          "post_body_id": 104889,
+          "synapses": 110
+        },
+        {
+          "pre_body_id": 36365,
+          "post_body_id": 94702,
+          "synapses": 110
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:L5->MeVP8",
+      "source": "L5",
+      "target": "MeVP8",
+      "synapses": 524,
+      "relative_input": 0.029903555327284143,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 153085,
+          "post_body_id": 14682,
+          "synapses": 10
+        },
+        {
+          "pre_body_id": 87981,
+          "post_body_id": 14929,
+          "synapses": 7
+        },
+        {
+          "pre_body_id": 514242,
+          "post_body_id": 23238,
+          "synapses": 6
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:MeVP8->DNpe027",
+      "source": "MeVP8",
+      "target": "DNpe027",
+      "synapses": 134,
+      "relative_input": 0.02855316428723631,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 15870,
+          "post_body_id": 12223,
+          "synapses": 19
+        },
+        {
+          "pre_body_id": 18701,
+          "post_body_id": 12223,
+          "synapses": 18
+        },
+        {
+          "pre_body_id": 19939,
+          "post_body_id": 12223,
+          "synapses": 16
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:DNpe027->DNg13",
+      "source": "DNpe027",
+      "target": "DNg13",
+      "synapses": 249,
+      "relative_input": 0.0462997396801785,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 515029,
+          "post_body_id": 11074,
+          "synapses": 127
+        },
+        {
+          "pre_body_id": 12223,
+          "post_body_id": 512006,
+          "synapses": 122
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:L3->TmY10",
+      "source": "L3",
+      "target": "TmY10",
+      "synapses": 24898,
+      "relative_input": 0.10823523274617886,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 57700,
+          "post_body_id": 36907,
+          "synapses": 20
+        },
+        {
+          "pre_body_id": 130327,
+          "post_body_id": 71968,
+          "synapses": 19
+        },
+        {
+          "pre_body_id": 68722,
+          "post_body_id": 67109,
+          "synapses": 18
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:TmY10->LoVP100",
+      "source": "TmY10",
+      "target": "LoVP100",
+      "synapses": 531,
+      "relative_input": 0.11734806629834255,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 57501,
+          "post_body_id": 13740,
+          "synapses": 10
+        },
+        {
+          "pre_body_id": 533718,
+          "post_body_id": 13740,
+          "synapses": 9
+        },
+        {
+          "pre_body_id": 79746,
+          "post_body_id": 11161,
+          "synapses": 8
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:LoVP100->VES077",
+      "source": "LoVP100",
+      "target": "VES077",
+      "synapses": 160,
+      "relative_input": 0.12779552715654952,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 13740,
+          "post_body_id": 18046,
+          "synapses": 84
+        },
+        {
+          "pre_body_id": 11161,
+          "post_body_id": 58254,
+          "synapses": 76
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:VES077->DNg13",
+      "source": "VES077",
+      "target": "DNg13",
+      "synapses": 105,
+      "relative_input": 0.019523986612123467,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 18046,
+          "post_body_id": 11074,
+          "synapses": 58
+        },
+        {
+          "pre_body_id": 58254,
+          "post_body_id": 512006,
+          "synapses": 47
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:R1-R6->L2",
+      "source": "R1-R6",
+      "target": "L2",
+      "synapses": 54456,
+      "relative_input": 0.13312765400891333,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 111864,
+          "post_body_id": 23572,
+          "synapses": 93
+        },
+        {
+          "pre_body_id": 46599,
+          "post_body_id": 24106,
+          "synapses": 80
+        },
+        {
+          "pre_body_id": 99298,
+          "post_body_id": 21524,
+          "synapses": 80
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:L2->Tm4",
+      "source": "L2",
+      "target": "Tm4",
+      "synapses": 162989,
+      "relative_input": 0.22642612939390108,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 17891,
+          "post_body_id": 88727,
+          "synapses": 59
+        },
+        {
+          "pre_body_id": 39278,
+          "post_body_id": 65035,
+          "synapses": 59
+        },
+        {
+          "pre_body_id": 23580,
+          "post_body_id": 65520,
+          "synapses": 58
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:Tm4->LT51",
+      "source": "Tm4",
+      "target": "LT51",
+      "synapses": 882,
+      "relative_input": 0.01073345259391771,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 27245,
+          "post_body_id": 15089,
+          "synapses": 8
+        },
+        {
+          "pre_body_id": 30317,
+          "post_body_id": 12835,
+          "synapses": 8
+        },
+        {
+          "pre_body_id": 65352,
+          "post_body_id": 13497,
+          "synapses": 8
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:LT51->VES200m",
+      "source": "LT51",
+      "target": "VES200m",
+      "synapses": 1137,
+      "relative_input": 0.08483175408490637,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 27140,
+          "post_body_id": 19502,
+          "synapses": 79
+        },
+        {
+          "pre_body_id": 11335,
+          "post_body_id": 524992,
+          "synapses": 78
+        },
+        {
+          "pre_body_id": 12835,
+          "post_body_id": 516652,
+          "synapses": 65
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:Tm5c->MeVP7",
+      "source": "Tm5c",
+      "target": "MeVP7",
+      "synapses": 1287,
+      "relative_input": 0.07673961004114245,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 63001,
+          "post_body_id": 49758,
+          "synapses": 16
+        },
+        {
+          "pre_body_id": 62656,
+          "post_body_id": 21005,
+          "synapses": 14
+        },
+        {
+          "pre_body_id": 74391,
+          "post_body_id": 27913,
+          "synapses": 14
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100:MeVP7->DNpe027",
+      "source": "MeVP7",
+      "target": "DNpe027",
+      "synapses": 126,
+      "relative_input": 0.026848497762625188,
+      "query_id": "min_synapses_100",
+      "examples": [
+        {
+          "pre_body_id": 17942,
+          "post_body_id": 12223,
+          "synapses": 24
+        },
+        {
+          "pre_body_id": 21005,
+          "post_body_id": 515029,
+          "synapses": 16
+        },
+        {
+          "pre_body_id": 29192,
+          "post_body_id": 515029,
+          "synapses": 15
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "min_synapses_20",
+      "min_type_synapses": 20,
+      "max_hops": 5,
+      "routes": [
+        {
+          "id": "q20_r1",
+          "nodes": [
+            "R1-R6",
+            "L3",
+            "Tm5c",
+            "LoVP92",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_20:R1-R6->L3",
+            "min_synapses_20:L3->Tm5c",
+            "min_synapses_20:Tm5c->LoVP92",
+            "min_synapses_20:LoVP92->DNg13"
+          ],
+          "hops": 4,
+          "total_synapses": 61273,
+          "min_relative_input": 0.005309734513274336,
+          "score": 3.952782097354027e-06
+        },
+        {
+          "id": "q20_r2",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LC10a",
+            "AOTU002_b",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_20:R1-R6->L1",
+            "min_synapses_20:L1->Tm3",
+            "min_synapses_20:Tm3->LC10a",
+            "min_synapses_20:LC10a->AOTU002_b",
+            "min_synapses_20:AOTU002_b->DNg13"
+          ],
+          "hops": 5,
+          "total_synapses": 211589,
+          "min_relative_input": 0.009242871189773844,
+          "score": 2.127674592197852e-06
+        },
+        {
+          "id": "q20_r3",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LC10a",
+            "AOTU002_c",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_20:R1-R6->L1",
+            "min_synapses_20:L1->Tm3",
+            "min_synapses_20:Tm3->LC10a",
+            "min_synapses_20:LC10a->AOTU002_c",
+            "min_synapses_20:AOTU002_c->DNg13"
+          ],
+          "hops": 5,
+          "total_synapses": 210693,
+          "min_relative_input": 0.007866273352999017,
+          "score": 2.0320571169468006e-06
+        },
+        {
+          "id": "q20_r4",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LC10a",
+            "AOTU016_c",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_20:R1-R6->L1",
+            "min_synapses_20:L1->Tm3",
+            "min_synapses_20:Tm3->LC10a",
+            "min_synapses_20:LC10a->AOTU016_c",
+            "min_synapses_20:AOTU016_c->DNg13"
+          ],
+          "hops": 5,
+          "total_synapses": 211427,
+          "min_relative_input": 0.007669616519174041,
+          "score": 1.963374368088862e-06
+        },
+        {
+          "id": "q20_r5",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LoVP92",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_20:R1-R6->L1",
+            "min_synapses_20:L1->Tm3",
+            "min_synapses_20:Tm3->LoVP92",
+            "min_synapses_20:LoVP92->DNg13"
+          ],
+          "hops": 4,
+          "total_synapses": 203591,
+          "min_relative_input": 0.005309734513274336,
+          "score": 1.8198994686595523e-06
+        },
+        {
+          "id": "q20_r6",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LC10a",
+            "AOTU002_a",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_20:R1-R6->L1",
+            "min_synapses_20:L1->Tm3",
+            "min_synapses_20:Tm3->LC10a",
+            "min_synapses_20:LC10a->AOTU002_a",
+            "min_synapses_20:AOTU002_a->DNg13"
+          ],
+          "hops": 5,
+          "total_synapses": 211116,
+          "min_relative_input": 0.0059980334316617505,
+          "score": 1.8171968551980982e-06
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_50",
+      "min_type_synapses": 50,
+      "max_hops": 5,
+      "routes": [
+        {
+          "id": "q50_r1",
+          "nodes": [
+            "R1-R6",
+            "L3",
+            "Tm5c",
+            "LoVP92",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_50:R1-R6->L3",
+            "min_synapses_50:L3->Tm5c",
+            "min_synapses_50:Tm5c->LoVP92",
+            "min_synapses_50:LoVP92->DNg13"
+          ],
+          "hops": 4,
+          "total_synapses": 61273,
+          "min_relative_input": 0.006802721088435374,
+          "score": 5.4719989750081235e-06
+        },
+        {
+          "id": "q50_r2",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LC10a",
+            "AOTU002_b",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_50:R1-R6->L1",
+            "min_synapses_50:L1->Tm3",
+            "min_synapses_50:Tm3->LC10a",
+            "min_synapses_50:LC10a->AOTU002_b",
+            "min_synapses_50:AOTU002_b->DNg13"
+          ],
+          "hops": 5,
+          "total_synapses": 211589,
+          "min_relative_input": 0.011841773746535651,
+          "score": 2.8109687163222417e-06
+        },
+        {
+          "id": "q50_r3",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LC10a",
+            "AOTU002_c",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_50:R1-R6->L1",
+            "min_synapses_50:L1->Tm3",
+            "min_synapses_50:Tm3->LC10a",
+            "min_synapses_50:LC10a->AOTU002_c",
+            "min_synapses_50:AOTU002_c->DNg13"
+          ],
+          "hops": 5,
+          "total_synapses": 210693,
+          "min_relative_input": 0.010078105316200554,
+          "score": 2.7266079012526916e-06
+        },
+        {
+          "id": "q50_r4",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LC10a",
+            "AOTU016_c",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_50:R1-R6->L1",
+            "min_synapses_50:L1->Tm3",
+            "min_synapses_50:Tm3->LC10a",
+            "min_synapses_50:LC10a->AOTU016_c",
+            "min_synapses_50:AOTU016_c->DNg13"
+          ],
+          "hops": 5,
+          "total_synapses": 211427,
+          "min_relative_input": 0.009826152683295541,
+          "score": 2.684863828465143e-06
+        },
+        {
+          "id": "q50_r5",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LoVP92",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_50:R1-R6->L1",
+            "min_synapses_50:L1->Tm3",
+            "min_synapses_50:Tm3->LoVP92",
+            "min_synapses_50:LoVP92->DNg13"
+          ],
+          "hops": 4,
+          "total_synapses": 203591,
+          "min_relative_input": 0.006802721088435374,
+          "score": 2.4896785366831775e-06
+        },
+        {
+          "id": "q50_r6",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "Tm3",
+            "LC10a",
+            "AOTU002_a",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_50:R1-R6->L1",
+            "min_synapses_50:L1->Tm3",
+            "min_synapses_50:Tm3->LC10a",
+            "min_synapses_50:LC10a->AOTU002_a",
+            "min_synapses_50:AOTU002_a->DNg13"
+          ],
+          "hops": 5,
+          "total_synapses": 211116,
+          "min_relative_input": 0.007684555303602922,
+          "score": 2.45906644987581e-06
+        }
+      ]
+    },
+    {
+      "id": "min_synapses_100",
+      "min_type_synapses": 100,
+      "max_hops": 5,
+      "routes": [
+        {
+          "id": "q100_r1",
+          "nodes": [
+            "R1-R6",
+            "L3",
+            "Tm5c",
+            "LoVP92",
+            "VES200m",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_100:R1-R6->L3",
+            "min_synapses_100:L3->Tm5c",
+            "min_synapses_100:Tm5c->LoVP92",
+            "min_synapses_100:LoVP92->VES200m",
+            "min_synapses_100:VES200m->DNg13"
+          ],
+          "hops": 5,
+          "total_synapses": 62268,
+          "min_relative_input": 0.051257181228083266,
+          "score": 3.1855906022892694e-06
+        },
+        {
+          "id": "q100_r2",
+          "nodes": [
+            "R1-R6",
+            "L3",
+            "Tm5c",
+            "LT84",
+            "VES200m",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_100:R1-R6->L3",
+            "min_synapses_100:L3->Tm5c",
+            "min_synapses_100:Tm5c->LT84",
+            "min_synapses_100:LT84->VES200m",
+            "min_synapses_100:VES200m->DNg13"
+          ],
+          "hops": 5,
+          "total_synapses": 61384,
+          "min_relative_input": 0.03133626799970156,
+          "score": 2.853427675840743e-06
+        },
+        {
+          "id": "q100_r3",
+          "nodes": [
+            "R1-R6",
+            "L1",
+            "L5",
+            "MeVP8",
+            "DNpe027",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_100:R1-R6->L1",
+            "min_synapses_100:L1->L5",
+            "min_synapses_100:L5->MeVP8",
+            "min_synapses_100:MeVP8->DNpe027",
+            "min_synapses_100:DNpe027->DNg13"
+          ],
+          "hops": 5,
+          "total_synapses": 188921,
+          "min_relative_input": 0.02855316428723631,
+          "score": 2.409367032921032e-06
+        },
+        {
+          "id": "q100_r4",
+          "nodes": [
+            "R1-R6",
+            "L3",
+            "TmY10",
+            "LoVP100",
+            "VES077",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_100:R1-R6->L3",
+            "min_synapses_100:L3->TmY10",
+            "min_synapses_100:TmY10->LoVP100",
+            "min_synapses_100:LoVP100->VES077",
+            "min_synapses_100:VES077->DNg13"
+          ],
+          "hops": 5,
+          "total_synapses": 39341,
+          "min_relative_input": 0.019523986612123467,
+          "score": 2.274809256662378e-06
+        },
+        {
+          "id": "q100_r5",
+          "nodes": [
+            "R1-R6",
+            "L2",
+            "Tm4",
+            "LT51",
+            "VES200m",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_100:R1-R6->L2",
+            "min_synapses_100:L2->Tm4",
+            "min_synapses_100:Tm4->LT51",
+            "min_synapses_100:LT51->VES200m",
+            "min_synapses_100:VES200m->DNg13"
+          ],
+          "hops": 5,
+          "total_synapses": 219826,
+          "min_relative_input": 0.01073345259391771,
+          "score": 1.8474831401071843e-06
+        },
+        {
+          "id": "q100_r6",
+          "nodes": [
+            "R1-R6",
+            "L3",
+            "Tm5c",
+            "MeVP7",
+            "DNpe027",
+            "DNg13"
+          ],
+          "edges": [
+            "min_synapses_100:R1-R6->L3",
+            "min_synapses_100:L3->Tm5c",
+            "min_synapses_100:Tm5c->MeVP7",
+            "min_synapses_100:MeVP7->DNpe027",
+            "min_synapses_100:DNpe027->DNg13"
+          ],
+          "hops": 5,
+          "total_synapses": 61846,
+          "min_relative_input": 0.026848497762625188,
+          "score": 1.6699007182472173e-06
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "skeletons": {
+      "file": "visual_motor_skeletons.bin",
+      "bytes": 305376,
+      "sha256": "f4096da34340e5fb3614a399d449dbbd1e051f660b2b676ca0d890dcc82c5ea1",
+      "dtype": "<f4",
+      "layout": "segment_pairs_xyz"
+    }
+  },
+  "semantics": {
+    "edge": "EM-derived directed type aggregate; query-specific target-input denominator",
+    "route": "computed structural candidate; not propagation probability or behavior prediction",
+    "playback": "deterministic graph traversal; not neural firing",
+    "neurotransmitter": "source-table type-level prediction; ground truth separately labeled"
+  }
+}
